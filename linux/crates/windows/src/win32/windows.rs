@@ -1,0 +1,191 @@
+//! Windows: the game's, LazyPoe2's own, and which is in front.
+
+use lazypoe2_platform::{self as platform, windows as own};
+
+use super::foundation::{HWND, POINT, RECT};
+use super::number;
+use crate::core::{BOOL, Error, PCWSTR, Result, done};
+
+number!(
+    WINDOW_EX_STYLE(u32),
+    WINDOW_STYLE(u32),
+    WINDOW_LONG_PTR_INDEX(i32),
+    SHOW_WINDOW_CMD(i32),
+    SET_WINDOW_POS_FLAGS(u32),
+    WINDOW_DISPLAY_AFFINITY(u32),
+    GET_ANCESTOR_FLAGS(u32),
+    LAYERED_WINDOW_ATTRIBUTES_FLAGS(u32),
+);
+
+pub const GWL_EXSTYLE: WINDOW_LONG_PTR_INDEX = WINDOW_LONG_PTR_INDEX(-20);
+pub const WS_EX_NOACTIVATE: WINDOW_EX_STYLE = WINDOW_EX_STYLE(own::NO_ACTIVATE as u32);
+pub const WS_EX_TRANSPARENT: WINDOW_EX_STYLE = WINDOW_EX_STYLE(own::TRANSPARENT as u32);
+pub const WS_EX_LAYERED: WINDOW_EX_STYLE = WINDOW_EX_STYLE(0x0008_0000);
+pub const WS_EX_TOOLWINDOW: WINDOW_EX_STYLE = WINDOW_EX_STYLE(0x80);
+pub const WS_EX_TOPMOST: WINDOW_EX_STYLE = WINDOW_EX_STYLE(8);
+pub const WS_POPUP: WINDOW_STYLE = WINDOW_STYLE(0x8000_0000);
+pub const SW_HIDE: SHOW_WINDOW_CMD = SHOW_WINDOW_CMD(0);
+pub const SW_SHOWNOACTIVATE: SHOW_WINDOW_CMD = SHOW_WINDOW_CMD(4);
+pub const SWP_NOSIZE: SET_WINDOW_POS_FLAGS = SET_WINDOW_POS_FLAGS(1);
+pub const SWP_NOMOVE: SET_WINDOW_POS_FLAGS = SET_WINDOW_POS_FLAGS(2);
+pub const SWP_NOACTIVATE: SET_WINDOW_POS_FLAGS = SET_WINDOW_POS_FLAGS(0x10);
+pub const HWND_TOPMOST: HWND = HWND(-1isize as _);
+pub const WDA_EXCLUDEFROMCAPTURE: WINDOW_DISPLAY_AFFINITY = WINDOW_DISPLAY_AFFINITY(0x11);
+pub const GA_ROOTOWNER: GET_ANCESTOR_FLAGS = GET_ANCESTOR_FLAGS(3);
+pub const LWA_ALPHA: LAYERED_WINDOW_ATTRIBUTES_FLAGS = LAYERED_WINDOW_ATTRIBUTES_FLAGS(2);
+
+fn game() -> HWND {
+    HWND(own::GAME as _)
+}
+
+/// Only the game is ever looked for.
+pub unsafe fn FindWindowW(_class: Option<PCWSTR>, title: PCWSTR) -> Result<HWND> {
+    if title.0 != "Path of Exile 2" {
+        return Err(Error::new("only the game can be found on Linux"));
+    }
+    if platform::game_running() { Ok(game()) } else { Err(Error::new("the game isn't running")) }
+}
+
+pub unsafe fn GetForegroundWindow() -> HWND {
+    HWND(own::foreground() as _)
+}
+
+pub unsafe fn SetForegroundWindow(window: HWND) -> BOOL {
+    own::activate(window.id()).into()
+}
+
+/// One of LazyPoe2's windows over the game, or none: upstream only asks whether it is one of those.
+pub unsafe fn WindowFromPoint(point: POINT) -> HWND {
+    HWND(own::over_game_at(point.x, point.y) as _)
+}
+
+/// Nothing here is a dialog of another window; those of LazyPoe2 are known by their process.
+pub unsafe fn GetAncestor(window: HWND, _: GET_ANCESTOR_FLAGS) -> HWND {
+    window
+}
+
+pub unsafe fn GetWindowThreadProcessId(window: HWND, process: Option<*mut u32>) -> u32 {
+    let id = own::process_of(window.id());
+    // SAFETY: the caller's pointer, valid or null.
+    if let Some(process) = process.and_then(|p| unsafe { p.as_mut() }) {
+        *process = id;
+    }
+    id
+}
+
+pub unsafe fn IsIconic(window: HWND) -> BOOL {
+    (window == game() && platform::game_minimized()).into()
+}
+
+pub unsafe fn IsWindowVisible(window: HWND) -> BOOL {
+    own::is_visible(window.id()).into()
+}
+
+/// The game's only: LazyPoe2's own are asked to Tauri.
+pub unsafe fn GetClientRect(window: HWND, rect: *mut RECT) -> Result<()> {
+    let area = (window == game()).then(platform::game_client_rect).flatten();
+    // SAFETY: the caller's pointer, valid or null.
+    let (Some(area), Some(rect)) = (area, unsafe { rect.as_mut() }) else { return done(false) };
+    *rect = RECT { left: 0, top: 0, right: area.width, bottom: area.height };
+    Ok(())
+}
+
+pub unsafe fn GetWindowRect(window: HWND, rect: *mut RECT) -> Result<()> {
+    let bounds = if window == game() {
+        platform::game_client_rect().map(|a| platform::Bounds {
+            left: a.left,
+            top: a.top,
+            right: a.left + a.width,
+            bottom: a.top + a.height,
+        })
+    } else {
+        own::bounds(window.id())
+    };
+    // SAFETY: the caller's pointer, valid or null.
+    let (Some(bounds), Some(rect)) = (bounds, unsafe { rect.as_mut() }) else { return done(false) };
+    *rect = bounds.into();
+    Ok(())
+}
+
+pub unsafe fn GetCursorPos(point: *mut POINT) -> Result<()> {
+    let (x, y) = platform::cursor_pos();
+    // SAFETY: the caller's pointer, valid or null.
+    let Some(point) = (unsafe { point.as_mut() }) else { return done(false) };
+    *point = POINT { x, y };
+    Ok(())
+}
+
+pub unsafe fn GetWindowLongPtrW(window: HWND, index: WINDOW_LONG_PTR_INDEX) -> isize {
+    if index == GWL_EXSTYLE { own::style(window.id()) } else { 0 }
+}
+
+pub unsafe fn SetWindowLongPtrW(window: HWND, index: WINDOW_LONG_PTR_INDEX, value: isize) -> isize {
+    if index == GWL_EXSTYLE { own::set_style(window.id(), value) } else { 0 }
+}
+
+/// Hidden, or shown without the focus.
+pub unsafe fn ShowWindow(window: HWND, how: SHOW_WINDOW_CMD) -> BOOL {
+    let was = own::is_visible(window.id());
+    match how {
+        SW_HIDE => own::hide(window.id()),
+        _ => own::show_inactive(window.id()),
+    };
+    was.into()
+}
+
+/// Only used to put a window above the others, which showing it already did.
+pub unsafe fn SetWindowPos(
+    _window: HWND,
+    _after: Option<HWND>,
+    _x: i32,
+    _y: i32,
+    _width: i32,
+    _height: i32,
+    _: SET_WINDOW_POS_FLAGS,
+) -> Result<()> {
+    Ok(())
+}
+
+pub unsafe fn GetWindowDisplayAffinity(window: HWND, affinity: *mut u32) -> Result<()> {
+    // SAFETY: the caller's pointer, valid or null.
+    let (Some(is), Some(affinity)) = (own::affinity(window.id()), unsafe { affinity.as_mut() }) else {
+        return done(false);
+    };
+    *affinity = is;
+    Ok(())
+}
+
+pub unsafe fn SetWindowDisplayAffinity(window: HWND, affinity: WINDOW_DISPLAY_AFFINITY) -> Result<()> {
+    done(own::set_affinity(window.id(), affinity.0))
+}
+
+// Only named by a test of upstream's that needs real windows on Windows (`#[ignore]`).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct COLORREF(pub u32);
+pub unsafe fn CreateWindowExW(
+    _: WINDOW_EX_STYLE,
+    _class: PCWSTR,
+    _title: PCWSTR,
+    _: WINDOW_STYLE,
+    _x: i32,
+    _y: i32,
+    _width: i32,
+    _height: i32,
+    _parent: Option<HWND>,
+    _menu: Option<isize>,
+    _instance: Option<isize>,
+    _param: Option<*const std::ffi::c_void>,
+) -> Result<HWND> {
+    Err(Error::new("no window of this kind on Linux"))
+}
+pub unsafe fn DestroyWindow(_: HWND) -> Result<()> {
+    done(false)
+}
+pub unsafe fn SetLayeredWindowAttributes(
+    _: HWND,
+    _: COLORREF,
+    _alpha: u8,
+    _: LAYERED_WINDOW_ATTRIBUTES_FLAGS,
+) -> Result<()> {
+    done(false)
+}

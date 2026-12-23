@@ -1,0 +1,9 @@
+[package]
+name = "windows"
+description = "Stand-in for Microsoft's `windows` crate: the calls LazyPoe2 makes, done the Linux way"
+version = "0.101.0"
+edition = "2024"
+
+[dependencies]
+lazypoe2-platform = { path = "../platform" }
+libc = "0.2"

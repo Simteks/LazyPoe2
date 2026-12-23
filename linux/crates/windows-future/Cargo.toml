@@ -1,0 +1,8 @@
+[package]
+name = "windows-future"
+description = "Stand-in for the `windows-future` crate (see ../windows)"
+version = "0.101.0"
+edition = "2024"
+
+[dependencies]
+windows = { path = "../windows" }

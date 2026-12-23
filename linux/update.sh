@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Brings the newest upstream version into this branch, then checks that it works on Linux.
+# Upstream's files are never changed here, so the merge itself has nothing to conflict with.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+upstream=${1:-origin/main}
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "There are uncommitted changes: commit or stash them first." >&2
+  exit 1
+fi
+git fetch "${upstream%%/*}"
+git merge --no-edit "$upstream"
+
+changed=$(git diff --name-only "$upstream" -- . ':!linux')
+if [ -n "$changed" ]; then
+  echo "These files outside linux/ differ from upstream's:" >&2
+  echo "$changed" >&2
+  exit 1
+fi
+
+node linux/sync.mjs
+npm install --no-audit --no-fund
+npm run build
+if ! (cd linux && PATH="$PWD/test-bin:$PATH" cargo test --workspace); then
+  cat >&2 <<'HELP'
+
+The merge is done, but the new version doesn't build or pass its tests on Linux yet.
+"unresolved import" or "no method named": upstream uses a Windows call that has no stand-in.
+Add it in linux/crates (see "When an update doesn't compile" in linux/README.md).
+HELP
+  exit 1
+fi
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Done. Left to commit:"
+  git status --short
+else
+  echo "Done: up to date with $upstream."
+fi

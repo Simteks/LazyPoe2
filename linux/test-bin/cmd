@@ -1,0 +1,3 @@
+#!/bin/sh
+# For the tests only (update.sh): upstream's start Windows' `cmd /c pause`, a program that waits.
+exec cat

@@ -1,0 +1,211 @@
+//! Windows' text recognition (Windows.Media.Ocr) and the image types it takes, with Tesseract.
+
+use std::sync::{Arc, Mutex};
+
+use lazypoe2_platform::ocr::{self, Word};
+
+use crate::core::{Error, HSTRING, Result};
+use crate::future::IAsyncOperation;
+
+pub struct Language(String);
+
+impl Language {
+    pub fn CreateLanguage(tag: &HSTRING) -> Result<Self> {
+        Ok(Self(tag.to_string_lossy()))
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum BitmapPixelFormat {
+    Bgra8,
+}
+
+#[derive(Clone, Copy)]
+pub enum BitmapAlphaMode {
+    Ignore,
+}
+
+#[derive(Clone, Default)]
+pub struct Buffer(Arc<Mutex<Vec<u8>>>);
+
+impl Buffer {
+    pub fn Create(_capacity: u32) -> Result<Self> {
+        Ok(Self::default())
+    }
+
+    fn bytes(&self) -> std::sync::MutexGuard<'_, Vec<u8>> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+/// BGRA pixels, top row first.
+#[derive(Clone)]
+pub struct SoftwareBitmap {
+    width: i32,
+    height: i32,
+    pixels: Vec<u8>,
+}
+
+impl SoftwareBitmap {
+    pub fn CreateCopyFromBuffer(buffer: &Buffer, _: BitmapPixelFormat, width: i32, height: i32) -> Result<Self> {
+        let pixels = buffer.bytes().clone();
+        if width <= 0 || height <= 0 || pixels.len() != width as usize * height as usize * 4 {
+            return Err(Error::new("the image isn't the size it says"));
+        }
+        Ok(Self { width, height, pixels })
+    }
+
+    pub fn PixelWidth(&self) -> Result<i32> {
+        Ok(self.width)
+    }
+
+    pub fn PixelHeight(&self) -> Result<i32> {
+        Ok(self.height)
+    }
+
+    pub fn CopyToBuffer(&self, buffer: &Buffer) -> Result<()> {
+        buffer.bytes().clone_from(&self.pixels);
+        Ok(())
+    }
+}
+
+#[derive(Clone, Default)]
+pub struct InMemoryRandomAccessStream(Buffer);
+
+impl InMemoryRandomAccessStream {
+    pub fn new() -> Result<Self> {
+        Ok(Self::default())
+    }
+
+    pub fn Seek(&self, _position: u64) -> Result<()> {
+        Ok(())
+    }
+}
+
+#[derive(Default)]
+pub struct DataWriter(Buffer);
+
+impl DataWriter {
+    pub fn new() -> Result<Self> {
+        Ok(Self::default())
+    }
+
+    pub fn CreateDataWriter(stream: &InMemoryRandomAccessStream) -> Result<Self> {
+        Ok(Self(stream.0.clone()))
+    }
+
+    pub fn WriteBytes(&self, bytes: &[u8]) -> Result<()> {
+        self.0.bytes().extend_from_slice(bytes);
+        Ok(())
+    }
+
+    pub fn DetachBuffer(&self) -> Result<Buffer> {
+        Ok(self.0.clone())
+    }
+
+    pub fn StoreAsync(&self) -> Result<IAsyncOperation<u32>> {
+        Ok(IAsyncOperation::done(Ok(self.0.bytes().len() as u32)))
+    }
+
+    pub fn DetachStream(&self) -> Result<()> {
+        Ok(())
+    }
+}
+
+pub struct DataReader(Buffer);
+
+impl DataReader {
+    pub fn FromBuffer(buffer: &Buffer) -> Result<Self> {
+        Ok(Self(buffer.clone()))
+    }
+
+    pub fn ReadBytes(&self, out: &mut [u8]) -> Result<()> {
+        let bytes = self.0.bytes();
+        out.copy_from_slice(bytes.get(..out.len()).ok_or_else(|| Error::new("not that many bytes"))?);
+        Ok(())
+    }
+}
+
+/// PNG only: used by upstream's tests on saved screenshots.
+#[derive(Clone)]
+pub struct BitmapDecoder(SoftwareBitmap);
+
+impl BitmapDecoder {
+    pub fn CreateAsync(stream: &InMemoryRandomAccessStream) -> Result<IAsyncOperation<Self>> {
+        let (width, height, pixels) = ocr::load(&stream.0.bytes()).map_err(Error::new)?;
+        Ok(IAsyncOperation::done(Ok(Self(SoftwareBitmap { width: width as i32, height: height as i32, pixels }))))
+    }
+
+    pub fn GetSoftwareBitmapConvertedAsync(
+        &self,
+        _: BitmapPixelFormat,
+        _: BitmapAlphaMode,
+    ) -> Result<IAsyncOperation<SoftwareBitmap>> {
+        Ok(IAsyncOperation::done(Ok(self.0.clone())))
+    }
+}
+
+/// Always there: a missing Tesseract is told when reading, in words that say what to install.
+pub struct OcrEngine(String);
+
+impl OcrEngine {
+    /// A bit more than a 4K screen enlarged twice.
+    pub fn MaxImageDimension() -> Result<u32> {
+        Ok(8192)
+    }
+
+    pub fn IsLanguageSupported(_language: &Language) -> Result<bool> {
+        Ok(true)
+    }
+
+    pub fn TryCreateFromLanguage(language: &Language) -> Result<Self> {
+        Ok(Self(language.0.clone()))
+    }
+
+    pub fn TryCreateFromUserProfileLanguages() -> Result<Self> {
+        Ok(Self("en".into()))
+    }
+
+    pub fn RecognizeAsync(&self, bitmap: &SoftwareBitmap) -> Result<IAsyncOperation<OcrResult>> {
+        let read = ocr::read(&bitmap.pixels, bitmap.width, bitmap.height, &self.0);
+        Ok(IAsyncOperation::done(read.map(OcrResult).map_err(Error::new)))
+    }
+}
+
+#[derive(Clone)]
+pub struct OcrResult(Vec<Vec<Word>>);
+
+impl OcrResult {
+    pub fn Lines(&self) -> Result<Vec<OcrLine>> {
+        Ok(self.0.iter().cloned().map(OcrLine).collect())
+    }
+}
+
+pub struct OcrLine(Vec<Word>);
+
+impl OcrLine {
+    pub fn Text(&self) -> Result<HSTRING> {
+        let words: Vec<&str> = self.0.iter().map(|w| w.text.as_str()).collect();
+        Ok(HSTRING::from(words.join(" ").as_str()))
+    }
+
+    pub fn Words(&self) -> Result<Vec<OcrWord>> {
+        Ok(self.0.iter().cloned().map(OcrWord).collect())
+    }
+}
+
+pub struct OcrWord(Word);
+
+pub struct Rect {
+    pub X: f32,
+    pub Y: f32,
+    pub Width: f32,
+    pub Height: f32,
+}
+
+impl OcrWord {
+    pub fn BoundingRect(&self) -> Result<Rect> {
+        let w = &self.0;
+        Ok(Rect { X: w.x as f32, Y: w.y as f32, Width: w.width as f32, Height: w.height as f32 })
+    }
+}

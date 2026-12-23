@@ -1,0 +1,19 @@
+[package]
+name = "lazypoe2-tauri"
+description = "Tauri as LazyPoe2 knows it on Windows: window handles, and windows drawn over the game"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "tauri"
+
+[features]
+# Set by the Tauri CLI for a release build.
+custom-protocol = ["real/custom-protocol"]
+tray-icon = ["real/tray-icon"]
+
+[dependencies]
+real = { package = "tauri", version = "2" }
+lazypoe2-platform = { path = "../platform" }
+windows = { path = "../windows" }
+raw-window-handle = "0.6"

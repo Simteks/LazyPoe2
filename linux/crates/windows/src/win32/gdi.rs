@@ -1,0 +1,172 @@
+//! Screens, and the screen capture: upstream copies a part of the screen to a bitmap, then reads
+//! the bitmap's pixels.
+
+use std::collections::HashMap;
+use std::ffi::c_void;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicIsize, Ordering};
+
+use lazypoe2_platform as platform;
+
+use super::foundation::{HWND, POINT, RECT};
+use super::number;
+use crate::core::{BOOL, Error, Result};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct HDC(isize);
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct HBITMAP(isize);
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct HGDIOBJ(isize);
+
+impl From<HBITMAP> for HGDIOBJ {
+    fn from(bitmap: HBITMAP) -> Self {
+        Self(bitmap.0)
+    }
+}
+
+/// The screen a point is on: the point.
+#[derive(Clone, Copy, Debug)]
+pub struct HMONITOR(POINT);
+
+number!(ROP_CODE(u32), BI_COMPRESSION(u32), DIB_USAGE(u32), MONITOR_FROM_FLAGS(u32));
+pub const SRCCOPY: ROP_CODE = ROP_CODE(0x00CC_0020);
+pub const CAPTUREBLT: ROP_CODE = ROP_CODE(0x4000_0000);
+pub const BI_RGB: BI_COMPRESSION = BI_COMPRESSION(0);
+pub const DIB_RGB_COLORS: DIB_USAGE = DIB_USAGE(0);
+pub const MONITOR_DEFAULTTONEAREST: MONITOR_FROM_FLAGS = MONITOR_FROM_FLAGS(2);
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct MONITORINFO {
+    pub cbSize: u32,
+    pub rcMonitor: RECT,
+    pub rcWork: RECT,
+    pub dwFlags: u32,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct BITMAPINFOHEADER {
+    pub biSize: u32,
+    pub biWidth: i32,
+    pub biHeight: i32,
+    pub biPlanes: u16,
+    pub biBitCount: u16,
+    pub biCompression: u32,
+    pub biSizeImage: u32,
+    pub biXPelsPerMeter: i32,
+    pub biYPelsPerMeter: i32,
+    pub biClrUsed: u32,
+    pub biClrImportant: u32,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct BITMAPINFO {
+    pub bmiHeader: BITMAPINFOHEADER,
+    pub bmiColors: [u32; 1],
+}
+
+pub unsafe fn ClientToScreen(window: HWND, point: *mut POINT) -> BOOL {
+    if window.id() != platform::windows::GAME || point.is_null() {
+        return false.into();
+    }
+    let Some(game) = platform::game_client_rect() else { return false.into() };
+    // SAFETY: the caller's valid pointer.
+    unsafe {
+        (*point).x += game.left;
+        (*point).y += game.top;
+    }
+    true.into()
+}
+
+pub unsafe fn MonitorFromPoint(point: POINT, _: MONITOR_FROM_FLAGS) -> HMONITOR {
+    HMONITOR(point)
+}
+
+pub unsafe fn GetMonitorInfoW(monitor: HMONITOR, info: *mut MONITORINFO) -> BOOL {
+    let bounds: RECT = platform::monitor_rect(monitor.0.x, monitor.0.y).into();
+    // SAFETY: the caller's pointer, valid or null.
+    let Some(info) = (unsafe { info.as_mut() }) else { return false.into() };
+    info.rcMonitor = bounds;
+    info.rcWork = bounds;
+    true.into()
+}
+
+static NEXT: AtomicIsize = AtomicIsize::new(1);
+/// The pixels of each bitmap (BGRA, top row first), and the bitmap each memory context draws on.
+static BITMAPS: Mutex<Option<HashMap<isize, Vec<u8>>>> = Mutex::new(None);
+static SELECTED: Mutex<Option<HashMap<isize, isize>>> = Mutex::new(None);
+
+fn locked<K, V, R>(map: &Mutex<Option<HashMap<K, V>>>, f: impl FnOnce(&mut HashMap<K, V>) -> R) -> R {
+    f(map.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(HashMap::new))
+}
+
+pub unsafe fn GetDC(_window: Option<HWND>) -> HDC {
+    HDC(0)
+}
+
+pub unsafe fn ReleaseDC(_window: Option<HWND>, _dc: HDC) -> i32 {
+    1
+}
+
+pub unsafe fn CreateCompatibleDC(_dc: Option<HDC>) -> HDC {
+    HDC(NEXT.fetch_add(1, Ordering::SeqCst))
+}
+
+pub unsafe fn DeleteDC(dc: HDC) -> BOOL {
+    locked(&SELECTED, |s| s.remove(&dc.0));
+    true.into()
+}
+
+pub unsafe fn CreateCompatibleBitmap(_dc: HDC, _width: i32, _height: i32) -> HBITMAP {
+    let bitmap = HBITMAP(NEXT.fetch_add(1, Ordering::SeqCst));
+    locked(&BITMAPS, |b| b.insert(bitmap.0, Vec::new()));
+    bitmap
+}
+
+pub unsafe fn SelectObject(dc: HDC, object: HGDIOBJ) -> HGDIOBJ {
+    HGDIOBJ(locked(&SELECTED, |s| s.insert(dc.0, object.0)).unwrap_or(0))
+}
+
+pub unsafe fn DeleteObject(object: HGDIOBJ) -> BOOL {
+    locked(&BITMAPS, |b| b.remove(&object.0)).is_some().into()
+}
+
+/// Only from the screen to the whole of a bitmap: a capture.
+pub unsafe fn BitBlt(
+    to: HDC,
+    _x: i32,
+    _y: i32,
+    width: i32,
+    height: i32,
+    _from: Option<HDC>,
+    left: i32,
+    top: i32,
+    _how: ROP_CODE,
+) -> Result<()> {
+    let bitmap = locked(&SELECTED, |s| s.get(&to.0).copied()).ok_or_else(|| Error::new("no bitmap to draw on"))?;
+    let pixels = platform::capture(platform::Rect { left, top, width, height }).map_err(Error::new)?;
+    locked(&BITMAPS, |b| b.insert(bitmap, pixels));
+    Ok(())
+}
+
+pub unsafe fn GetDIBits(
+    _dc: HDC,
+    bitmap: HBITMAP,
+    _first: u32,
+    rows: u32,
+    out: Option<*mut c_void>,
+    info: *mut BITMAPINFO,
+    _: DIB_USAGE,
+) -> i32 {
+    // SAFETY: the caller's pointer, valid or null.
+    let (Some(out), Some(info)) = (out, unsafe { info.as_ref() }) else { return 0 };
+    let size = info.bmiHeader.biWidth.max(0) as usize * rows as usize * 4;
+    locked(&BITMAPS, |b| match b.get(&bitmap.0) {
+        Some(pixels) if pixels.len() == size => {
+            // SAFETY: as in Windows, the caller's buffer holds `rows` rows of the width it says.
+            unsafe { std::ptr::copy_nonoverlapping(pixels.as_ptr(), out.cast(), size) };
+            rows as i32
+        }
+        _ => 0,
+    })
+}

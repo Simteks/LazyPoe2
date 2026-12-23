@@ -1,0 +1,8 @@
+[package]
+name = "clipboard-win"
+description = "Stand-in for the `clipboard-win` crate: the clipboard's text, on Linux"
+version = "5.5.0"
+edition = "2024"
+
+[dependencies]
+lazypoe2-platform = { path = "../platform" }

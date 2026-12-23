@@ -1,0 +1,63 @@
+# LazyPoe2 on Linux: upstream's sources (../src-tauri), compiled unchanged against stand-ins for the
+# Windows-only crates. See README.md.
+
+[workspace]
+members = ["crates/*"]
+
+[package]
+name = "lazy-poe2"
+description = "LazyPoe2: a Path of Exile 2 crafting overlay"
+authors = ["andyanthoine"]
+edition = "2024"
+build = "../src-tauri/build.rs"
+default-run = "lazy-poe2"
+# Kept as upstream's by sync.mjs.
+version = "0.3.39"
+
+[lib]
+name = "lazy_poe2_lib"
+path = "../src-tauri/src/lib.rs"
+
+[[bin]]
+name = "lazy-poe2"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+lazypoe2-platform = { path = "crates/platform" }
+
+# Stand-ins, under the names upstream uses.
+windows = { path = "crates/windows" }
+windows-future = { path = "crates/windows-future" }
+clipboard-win = { path = "crates/clipboard-win" }
+tauri = { package = "lazypoe2-tauri", path = "crates/tauri", features = ["tray-icon"] }
+tauri-plugin-global-shortcut = { package = "lazypoe2-global-shortcut", path = "crates/tauri-plugin-global-shortcut" }
+
+# The real ones behind two of them: Tauri's build script reads their permissions from here.
+tauri-real = { package = "tauri", version = "2" }
+global-shortcut-real = { package = "tauri-plugin-global-shortcut", version = "2.4.1" }
+
+# upstream (written by sync.mjs from ../src-tauri/Cargo.toml, don't edit)
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+arboard = "3.7.0"
+tauri-plugin-updater = "2.14.1"
+tauri-plugin-process = "2.4.0"
+tauri-plugin-opener = "2.7.3"
+hmac = "0.13.0"
+sha2 = "0.11.3"
+base64 = "0.23.1"
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-http = "2.10.0"
+tauri-plugin-dialog = "2"
+# end of upstream
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
