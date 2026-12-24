@@ -23,7 +23,9 @@ fi
 node linux/sync.mjs
 linux/models.sh
 npm install --no-audit --no-fund
-npm run build
+npx vue-tsc --noEmit
+npx vite build --config linux/vite.config.ts
+npx vitest run linux/web
 if ! (cd linux && PATH="$PWD/test-bin:$PATH" cargo test --workspace); then
   cat >&2 <<'HELP'
 

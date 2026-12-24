@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "build": {
-    "beforeDevCommand": { "script": "npm run dev", "cwd": ".." },
-    "beforeBuildCommand": { "script": "npm run build", "cwd": ".." }
+    "beforeDevCommand": { "script": "npx vite --config linux/vite.config.ts", "cwd": ".." },
+    "beforeBuildCommand": { "script": "npx vue-tsc --noEmit && npx vite build --config linux/vite.config.ts", "cwd": ".." }
   },
   "bundle": {
     "targets": ["deb", "rpm", "appimage"],

@@ -39,6 +39,10 @@ stand-in it belongs to, with the signature of the real crate:
 | `tauri` (`hwnd()`, windows over the game) | `crates/tauri`, the rest is Tauri's own |
 | `tauri-plugin-global-shortcut` | `crates/tauri-plugin-global-shortcut` |
 
+`web/reader.ts` stands in for `src/wealth/reader.ts` in the same way (`vite.config.ts` swaps it): it
+calls upstream's, then reads more of the Currency tab's counts and empty cells in a 1440 px high game.
+If upstream's own reader reads them all one day, delete it.
+
 A new Windows-only dependency needs a new stand-in, and its name in `STAND_INS` in `sync.mjs`.
 
 What compiles can still behave differently: a call that is there but asked something new (another
