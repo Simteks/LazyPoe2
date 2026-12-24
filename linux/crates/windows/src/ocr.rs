@@ -13,6 +13,11 @@ impl Language {
     pub fn CreateLanguage(tag: &HSTRING) -> Result<Self> {
         Ok(Self(tag.to_string_lossy()))
     }
+
+    /// Always Latin: upstream only asks for English and French.
+    pub fn Script(&self) -> Result<HSTRING> {
+        Ok(HSTRING::from("Latn"))
+    }
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -164,6 +169,10 @@ impl OcrEngine {
 
     pub fn TryCreateFromUserProfileLanguages() -> Result<Self> {
         Ok(Self("en".into()))
+    }
+
+    pub fn RecognizerLanguage(&self) -> Result<Language> {
+        Ok(Language(self.0.clone()))
     }
 
     pub fn RecognizeAsync(&self, bitmap: &SoftwareBitmap) -> Result<IAsyncOperation<OcrResult>> {

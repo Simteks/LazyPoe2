@@ -73,6 +73,18 @@ impl From<&str> for HSTRING {
     }
 }
 
+impl PartialEq<str> for HSTRING {
+    fn eq(&self, other: &str) -> bool {
+        self.0 == other
+    }
+}
+
+impl PartialEq<&str> for HSTRING {
+    fn eq(&self, other: &&str) -> bool {
+        self.0 == *other
+    }
+}
+
 /// Any of the string types, as a parameter.
 pub trait Text {
     fn text(&self) -> &str;
