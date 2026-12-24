@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 node linux/sync.mjs --check
+linux/models.sh
 npm install --no-audit --no-fund
 cd linux
 if [ $# -eq 0 ]; then set -- --no-bundle; fi

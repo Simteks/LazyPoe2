@@ -9,10 +9,10 @@
     "createUpdaterArtifacts": false,
     "linux": {
       "deb": {
-        "depends": ["tesseract-ocr", "tesseract-ocr-eng", "libgtk-layer-shell0"]
+        "depends": ["libgtk-layer-shell0"]
       },
       "rpm": {
-        "depends": ["tesseract", "tesseract-langpack-eng", "gtk-layer-shell"]
+        "depends": ["gtk-layer-shell"]
       }
     }
   }

@@ -21,6 +21,7 @@ if [ -n "$changed" ]; then
 fi
 
 node linux/sync.mjs
+linux/models.sh
 npm install --no-audit --no-fund
 npm run build
 if ! (cd linux && PATH="$PWD/test-bin:$PATH" cargo test --workspace); then

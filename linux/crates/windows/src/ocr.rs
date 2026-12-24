@@ -1,8 +1,9 @@
-//! Windows' text recognition (Windows.Media.Ocr) and the image types it takes, with Tesseract.
+//! Windows' text recognition (Windows.Media.Ocr) and the image types it takes, with the
+//! platform's own.
 
 use std::sync::{Arc, Mutex};
 
-use lazypoe2_platform::ocr::{self, Word};
+use lazypoe2_platform::ocr::{self, Line};
 
 use crate::core::{Error, HSTRING, Result};
 use crate::future::IAsyncOperation;
@@ -150,13 +151,14 @@ impl BitmapDecoder {
     }
 }
 
-/// Always there: a missing Tesseract is told when reading, in words that say what to install.
+/// Always there, and the same for every language written in Latin letters.
 pub struct OcrEngine(String);
 
 impl OcrEngine {
-    /// A bit more than a 4K screen enlarged twice.
+    /// So small that upstream never enlarges the image itself: `ocr::read` does, as it needs. Its
+    /// second read is then of the same image, which `ocr::read` knows.
     pub fn MaxImageDimension() -> Result<u32> {
-        Ok(8192)
+        Ok(1)
     }
 
     pub fn IsLanguageSupported(_language: &Language) -> Result<bool> {
@@ -176,13 +178,13 @@ impl OcrEngine {
     }
 
     pub fn RecognizeAsync(&self, bitmap: &SoftwareBitmap) -> Result<IAsyncOperation<OcrResult>> {
-        let read = ocr::read(&bitmap.pixels, bitmap.width, bitmap.height, &self.0);
+        let read = ocr::read(&bitmap.pixels, bitmap.width, bitmap.height);
         Ok(IAsyncOperation::done(read.map(OcrResult).map_err(Error::new)))
     }
 }
 
 #[derive(Clone)]
-pub struct OcrResult(Vec<Vec<Word>>);
+pub struct OcrResult(Vec<Line>);
 
 impl OcrResult {
     pub fn Lines(&self) -> Result<Vec<OcrLine>> {
@@ -190,20 +192,20 @@ impl OcrResult {
     }
 }
 
-pub struct OcrLine(Vec<Word>);
+/// Its words are given as one: upstream only looks at the box around them all.
+pub struct OcrLine(Line);
 
 impl OcrLine {
     pub fn Text(&self) -> Result<HSTRING> {
-        let words: Vec<&str> = self.0.iter().map(|w| w.text.as_str()).collect();
-        Ok(HSTRING::from(words.join(" ").as_str()))
+        Ok(HSTRING::from(self.0.text.as_str()))
     }
 
     pub fn Words(&self) -> Result<Vec<OcrWord>> {
-        Ok(self.0.iter().cloned().map(OcrWord).collect())
+        Ok(vec![OcrWord(self.0.clone())])
     }
 }
 
-pub struct OcrWord(Word);
+pub struct OcrWord(Line);
 
 pub struct Rect {
     pub X: f32,

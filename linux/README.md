@@ -7,14 +7,15 @@ to be merged there: please report Linux problems here, not to upstream's author.
 ## Build and run
 
 You need Rust, Node.js, Tauri's Linux libraries (<https://v2.tauri.app/start/prerequisites/>),
-`gtk-layer-shell`, and Tesseract with its English data for the screen reading.
+and `gtk-layer-shell`. The first build downloads the models of the screen reading (31 MB,
+`linux/models.sh`).
 
 ```sh
 linux/build.sh                       # the program: linux/target/release/lazy-poe2
 linux/build.sh --bundles deb,rpm     # packages too: linux/target/release/bundle/
 ```
 
-To develop: `cd linux && ../node_modules/.bin/tauri dev`.
+To develop: `linux/models.sh` once, then `cd linux && ../node_modules/.bin/tauri dev`.
 
 ## Get a new upstream version
 
@@ -54,6 +55,10 @@ the work and knows nothing of upstream. It has two modes, chosen at start:
   screenshots.
 - **X11** (everywhere else, through XWayland on Wayland): the game must run through XWayland too,
   which is Proton's default.
+
+The screen reading (`crates/platform/src/ocr.rs`) is PaddleOCR's PP-OCRv6 small models, run on four
+processor threads by `rten`: made for text in scenes, where Tesseract, made for pages, misses most
+lines without a dark box behind them.
 
 `LAZYPOE2_BACKEND=kde` or `x11` forces one. The mode, and what doesn't work and why, is in the app's
 log, on the lines with `[linux]`.
