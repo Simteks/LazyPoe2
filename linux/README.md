@@ -65,7 +65,10 @@ log, on the lines with `[linux]`.
   as shortcuts need to read the input devices: `sudo usermod -aG input $USER`, then log in again.
   Any program you run can then read your keyboard. Keys are taken as on a US keyboard there, and a
   mouse button used as a shortcut also reaches the game.
-- KDE mode: copying an item needs write access to `/dev/uinput`.
+- KDE mode: the item copy is pressed through XWayland when the game runs there (Proton's default).
+  KDE asks once whether LazyPoe2 may control the input; to allow it for good, put
+  `XwaylandEisNoPromptApps=lazy-poe2` under `[Xwayland]` in `~/.config/kwinrc`. For a game run as a
+  native Wayland client it needs write access to `/dev/uinput`, and Alt must be let go quickly.
 - Wealth needs a game from 1080 to 2880 pixels high, after the screen's scaling.
 - The trade site's login (travel to a hideout, off by default) is encrypted with a key kept in
   `~/.local/share/lazypoe2-secret/`, readable by you alone, instead of by Windows.

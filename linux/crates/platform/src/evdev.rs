@@ -67,6 +67,20 @@ pub fn available() -> bool {
     with_devices(|files| !files.is_empty())
 }
 
+/// A keyboard is readable: a session often gives the user the mouse and media keys, but not it.
+pub fn has_keyboard() -> bool {
+    with_devices(|files| files.iter().any(is_keyboard))
+}
+
+/// EVIOCGBIT: the device has the keys A and left Alt.
+fn is_keyboard(file: &File) -> bool {
+    let mut bits = [0u8; 96];
+    let request = (2u64 << 30) | ((bits.len() as u64) << 16) | ((b'E' as u64) << 8) | (0x20 + EV_KEY as u64);
+    // SAFETY: EVIOCGBIT writes at most `bits.len()` bytes into the buffer.
+    let result = unsafe { libc::ioctl(file.as_raw_fd(), request as _, bits.as_mut_ptr()) };
+    result >= 0 && [30, 56].iter().all(|&key: &usize| bits[key / 8] & (1 << (key % 8)) != 0)
+}
+
 /// EVIOCGKEY: the device's keys held now, one bit per key code.
 fn held_keys(file: &File) -> Option<[u8; 96]> {
     let mut bits = [0u8; 96];

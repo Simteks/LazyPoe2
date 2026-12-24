@@ -137,6 +137,8 @@ pub fn start(app: &AppHandle) {
             }
             kde::start();
             uinput::init();
+            // The game is usually an XWayland window: its copies are then told of there.
+            x11::start_clipboard_watch();
             wait_for_quit_signal(app.clone());
         }
     }
@@ -255,23 +257,25 @@ pub fn monitor_rect(x: i32, y: i32) -> Bounds {
     }
 }
 
-/// True while a key or mouse button (Windows virtual-key code) is held down. KDE mode: only when
-/// the input devices are readable (the user in the `input` group), else always false.
+/// True while a key or mouse button (Windows virtual-key code) is held down. KDE mode: from the
+/// input devices when they are readable (the user in the `input` group); else, for a key, from
+/// XWayland, which knows those pressed while the game, an X11 window, has the keyboard.
 pub fn is_key_down(vk: u16) -> bool {
     match mode() {
         Mode::X11 => x11::is_key_down(vk),
-        Mode::Kde => evdev::is_down(vk),
+        Mode::Kde => evdev::is_down(vk) || (vk > 0x06 && !evdev::has_keyboard() && x11::is_key_down(vk)),
     }
 }
 
 /// Presses (`up` false) or releases keys (virtual-key codes) in the window in front. Returns how
-/// many were sent.
+/// many were sent. KDE mode: through XWayland when the game is one of its windows. Only there can
+/// a key the user holds be released (the Alt of Alt + V, before Ctrl + C: the game ignores
+/// Ctrl + Alt + C on some items): the kernel drops the release of a key the virtual keyboard
+/// didn't press itself.
 pub fn send_keys(events: &[(u16, bool)]) -> usize {
-    let sent = match mode() {
-        Mode::X11 => x11::send_keys(events, Duration::ZERO),
-        Mode::Kde => uinput::send(events),
-    };
-    clipboard::keys_sent(events);
+    let through_x = mode() == Mode::X11 || x11::front() == Front::Game;
+    let sent = if through_x { x11::send_keys(events, Duration::ZERO) } else { uinput::send(events) };
+    clipboard::keys_sent(events, through_x && x11::clipboard_watched());
     sent
 }
 

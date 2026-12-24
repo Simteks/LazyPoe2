@@ -27,11 +27,30 @@ pub(crate) fn changed() {
     }
 }
 
-pub(crate) fn keys_sent(events: &[(u16, bool)]) {
+/// `told`: every copy of the window that got the keys is told of. The number then never moves by
+/// itself: a copy that failed is known as such, and what was on the clipboard isn't taken for it.
+pub(crate) fn keys_sent(events: &[(u16, bool)], told: bool) {
     const C: u16 = 0x43;
     if events.contains(&(C, false)) {
-        *COPY_SENT.lock().unwrap_or_else(|e| e.into_inner()) = Some((Instant::now(), SEQUENCE.load(Ordering::SeqCst)));
+        let sent = (!told).then(|| (Instant::now(), SEQUENCE.load(Ordering::SeqCst)));
+        *COPY_SENT.lock().unwrap_or_else(|e| e.into_inner()) = sent;
     }
+}
+
+/// KDE mode: an X11 program (the game) copied. Klipper tells of it too once the text has reached
+/// the Wayland clipboard, which is the one read, unless it already had that very text: counted
+/// here if Klipper stays silent.
+pub(crate) fn copied_in_x() {
+    const KLIPPER: Duration = Duration::from_millis(120);
+    let before = SEQUENCE.load(Ordering::SeqCst);
+    let at = Instant::now();
+    while at.elapsed() < KLIPPER {
+        if SEQUENCE.load(Ordering::SeqCst) != before {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    SEQUENCE.fetch_add(1, Ordering::SeqCst);
 }
 
 /// How long after a Ctrl + C the number moves by itself; None when every copy is told of.

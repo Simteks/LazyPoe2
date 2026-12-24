@@ -361,21 +361,40 @@ pub fn is_key_down(vk: u16) -> bool {
     codes.iter().any(|&code| keys[code as usize / 8] & (1 << (code % 8)) != 0)
 }
 
+/// The keycodes `send_keys` pressed and hasn't released.
+static PRESSED: Mutex<std::collections::BTreeSet<u8>> = Mutex::new(std::collections::BTreeSet::new());
+
 /// Presses (`up` false) or releases keys, given as Windows virtual-key codes, with XTest: the
 /// window in front gets them as from the keyboard. `gap`: time between two events. Returns how
 /// many were sent.
 pub fn send_keys(events: &[(u16, bool)], gap: Duration) -> usize {
     let Some(x) = x() else { return 0 };
-    wait_keyboard_free(x);
+    // In KDE mode the shortcuts are KWin's: no grab to wait for.
+    if !crate::native_wayland() {
+        wait_keyboard_free(x);
+    }
     let mut sent = 0;
     for (i, &(vk, up)) in events.iter().enumerate() {
         if i > 0 && !gap.is_zero() {
             std::thread::sleep(gap);
         }
         let Some(&code) = keycodes(vk).first() else { continue };
-        let kind = if up { xproto::KEY_RELEASE_EVENT } else { xproto::KEY_PRESS_EVENT };
-        if x.conn.xtest_fake_input(kind, code, x11rb::CURRENT_TIME, x.root, 0, 0, 0).is_ok() {
+        let fake = |kind| x.conn.xtest_fake_input(kind, code, x11rb::CURRENT_TIME, x.root, 0, 0, 0).is_ok();
+        // KWin, which XWayland hands these to, drops the release of a key this device didn't press:
+        // for one the user holds, the press goes first (the game, where it is down, sees nothing).
+        if up && crate::native_wayland() && !PRESSED.lock().unwrap_or_else(|e| e.into_inner()).remove(&code) {
+            fake(xproto::KEY_PRESS_EVENT);
+            // Nor does XWayland then hear of the user letting it go: without the keyboard's own
+            // device, it counts as let go now, else the overlay would be kept open for it.
+            if !crate::evdev::has_keyboard() {
+                crate::hooks::key(vk, false);
+            }
+        }
+        if fake(if up { xproto::KEY_RELEASE_EVENT } else { xproto::KEY_PRESS_EVENT }) {
             sent += 1;
+            if !up {
+                PRESSED.lock().unwrap_or_else(|e| e.into_inner()).insert(code);
+            }
         }
         let _ = x.conn.flush();
     }
@@ -444,12 +463,27 @@ pub fn start_clipboard_watch() {
         }
         CLIPBOARD_WATCHED.store(true, Ordering::SeqCst);
         while let Ok(event) = conn.wait_for_event() {
-            if let Event::XfixesSelectionNotify(_) = event {
-                crate::clipboard::changed();
+            if let Event::XfixesSelectionNotify(e) = event {
+                if !crate::native_wayland() {
+                    crate::clipboard::changed();
+                } else if e.owner != 0 && !is_window_managers(&conn, root, e.owner) {
+                    crate::clipboard::copied_in_x();
+                }
             }
         }
         CLIPBOARD_WATCHED.store(false, Ordering::SeqCst);
     });
+}
+
+/// The window is the window manager's own: KWin holds X's clipboard for the Wayland programs,
+/// whose copies Klipper tells of.
+fn is_window_managers(conn: &RustConnection, root: Window, window: Window) -> bool {
+    let manager = intern(conn, "_NET_SUPPORTING_WM_CHECK")
+        .and_then(|name| conn.get_property(false, root, name, AtomEnum::WINDOW, 0, 1).ok()?.reply().ok())
+        .and_then(|r| r.value32()?.next());
+    // Windows made by one client differ only in these bits.
+    let client = !conn.setup().resource_id_mask;
+    manager.is_some_and(|manager| manager & client == window & client)
 }
 
 /// Every new copy is told of.
