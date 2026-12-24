@@ -6,9 +6,10 @@ import UtilityCrafts from "./UtilityCrafts.vue";
 import { computed, onUnmounted, ref, watch } from "vue";
 import { modData, readItem } from "../mod-data";
 import { compareEffects, compareTotals, groupEffects } from "../item/compare-effects";
-import { gameName, itemModText, language, t } from "../i18n";
+import { short, gameName, itemModText, t } from "../i18n";
+import { instilledOn } from "../item/instilling";
 import type { ItemSection } from "../settings";
-import { chaosChances, familyChances, familyKey, formatChance, mergeChances, tierShares, type Chances } from "../item/chances";
+import { chanceText, chaosChances, familyChances, familyKey, formatChance, mergeChances, tierShares, type Chances } from "../item/chances";
 import { affixSlots, canBeRare, changesLimits, isFractured, isSimpleCopy, type ParsedItem } from "../item/parser";
 import { weaponDps } from "../item/weapon";
 import { TOOLTIP_HIGHLIGHT } from "../tooltip";
@@ -23,6 +24,7 @@ import {
   findBaseName,
   isRelic,
   possibleMods,
+  weightsDated,
   weightsEstimated,
   type BaseProps,
   type ModFamily,
@@ -105,6 +107,12 @@ const score = computed(() => {
 });
 const scoreVerdict = computed(() => (score.value && props.scoreLevels ? verdict(score.value.total, props.scoreLevels) : undefined));
 
+// Before the watches below: an immediate one runs at once, and reads these through gearSlots (issue 32).
+const data = modData;
+/** Relics (Trial of the Sekhemas): no crafting, possible mods or gear comparison here. */
+const relic = computed(() => isRelic(props.item, data));
+const possible = computed(() => (relic.value ? undefined : possibleMods(props.item, data)));
+
 // My gear: saved by hand from a copy in game (never read from the game: GGG's rules), one per
 // slot (three rings: the Ritualist's third ring), and compared with the item shown.
 // Weapons: two weapon sets (swapped in game), a main hand and an off hand each.
@@ -132,7 +140,7 @@ const mine = computed(() => {
   return text ? readItem(text) : null;
 });
 /** Passives the item allocates, its own or anointed, outside the modifiers. */
-const allocated = computed(() => [...(props.item.allocations ?? []), ...props.item.enchants.filter((l) => l.startsWith("Allocates "))]);
+const allocated = computed(() => [...(props.item.allocations ?? []), ...instilledOn(props.item).map((i) => props.item.enchants[i.index]!)]);
 const effectRows = computed(() => mine.value ? compareEffects(props.item, mine.value, modData) : []);
 const effectGroups = computed(() => groupEffects(effectRows.value));
 const mineScore = computed(() => (mine.value && score.value && props.rules ? itemScore(mine.value, modData, props.rules) : undefined));
@@ -223,7 +231,6 @@ const ruleTitle = (index: number) => {
     ? t("Your rule: {rule}. Click to change it.", { rule: parts.join(" · ") })
     : t("Click to mark which tiers of this modifier are wanted, fair or too low for your build.");
 };
-const data = modData;
 
 /** poe.ninja name of a picked currency at its grade ("Greater Chaos Orb", a bone's own name). */
 function priceName(p: { currency: { name: string }; grade: Grade; outcome: CurrencyOutcome }): string {
@@ -248,9 +255,6 @@ function totalCost(p: { currency: { id: CurrencyId; name: string }; grade: Grade
 const slots = computed(() => affixSlots(props.item));
 /** Possible mods in the item's own language (French game, French lines), whatever the interface. */
 const modText = (english: string) => itemModText(english, props.item.language);
-/** Relics (Trial of the Sekhemas): no crafting, possible mods or gear comparison here. */
-const relic = computed(() => isRelic(props.item, data));
-const possible = computed(() => (relic.value ? undefined : possibleMods(props.item, data)));
 
 const corruptions = computed(() => (possible.value ? corruptionFamilies(possible.value.baseName, data) : []));
 const desecrated = computed(() => desecratedMods(props.item, data));
@@ -570,10 +574,8 @@ watch(
 );
 
 const chanceOf = (family: CombinedFamily, from: Chances | null | undefined = chances.value) => from?.families.get(familyKey(family));
-const chanceLabel = (family: CombinedFamily, from?: Chances | null) => {
-  const c = chanceOf(family, from);
-  return c?.chance === undefined ? "?" : (c.partial ? "≥ " : "") + formatChance(c.chance);
-};
+const chanceLabel = (family: CombinedFamily, from?: Chances | null) =>
+  chanceText(chanceOf(family, from), !!possible.value && weightsDated(possible.value.baseName, data));
 const chanceTitle = computed(() => {
   if (!chances.value && !chancesBy.value) return "";
   const lines = [
@@ -585,6 +587,8 @@ const chanceTitle = computed(() => {
     lines.push(t("Side with room: chance with an Exalted Orb. Full side: chance with a Chaos Orb (it removes a mod first)."));
   if (possible.value && weightsEstimated(possible.value.baseName, data))
     lines.push(t("poe2db has no weights for this item class: estimated from the same mods on other items."));
+  if (possible.value && weightsDated(possible.value.baseName, data))
+    lines.push(t("Approximate: some of these weights are from before the last game patch. Where GGG's notes give the change, it is applied."));
   const incomplete = chances.value ? chances.value.incomplete : chancesBy.value!.some((c) => c.chances?.incomplete);
   if (incomplete) lines.push(t("Some modifiers have no known weight (?): the other chances are a little too high."));
   return lines.join("\n");
@@ -634,7 +638,7 @@ const defenceType = computed(() => {
   const tags = data.bases[baseName.value]?.tags ?? [];
   const tag = tags.find((t) => /^(str|dex|int)(_(str|dex|int))*_(armour|shield)$/.test(t));
   if (!tag) return undefined;
-  return tag.split("_").slice(0, -1).map((a) => DEFENCES[a]).join(" / ");
+  return tag.split("_").slice(0, -1).map((a) => t(DEFENCES[a]!)).join(" / ");
 });
 
 /** Hover text listing every tier of a mod family. */
@@ -642,12 +646,12 @@ const tiersTooltip = (tiers: ModTier[] | undefined, currentTier?: number) => sha
 
 function formatBaseProps(p: BaseProps): string {
   const parts: string[] = [];
-  if (p.armour) parts.push(`${p.armour} Armour`);
-  if (p.evasion) parts.push(`${p.evasion} Evasion`);
-  if (p.energyShield) parts.push(`${p.energyShield} ES`);
-  if (p.physical) parts.push(`${p.physical[0]}-${p.physical[1]} Phys`);
-  if (p.attacksPerSecond) parts.push(`${p.attacksPerSecond} APS`);
-  if (p.critChance) parts.push(`${p.critChance}% Crit`);
+  if (p.armour) parts.push(`${p.armour} ${short("Armour")}`);
+  if (p.evasion) parts.push(`${p.evasion} ${short("Evasion")}`);
+  if (p.energyShield) parts.push(`${p.energyShield} ${short("ES")}`);
+  if (p.physical) parts.push(`${p.physical[0]}-${p.physical[1]} ${short("Phys")}`);
+  if (p.attacksPerSecond) parts.push(`${p.attacksPerSecond} ${short("APS")}`);
+  if (p.critChance) parts.push(`${p.critChance}% ${short("Crit")}`);
   return parts.join(", ");
 }
 
@@ -708,8 +712,7 @@ onUnmounted(() => headObserver.disconnect());
     <p class="meta">
       <span v-if="item.rarity === 'Magic' && baseName !== item.baseType">{{ t("Base: {base} · ", { base: baseLabel(baseName) }) }}</span>
       <span v-else-if="item.baseLabel && item.rarity === 'Magic'">{{ t("Base: {base} · ", { base: baseLabel(baseName) }) }}</span>
-      {{ item.language === "fr" || language === "fr" ? (item.itemClassLabel ?? item.itemClass) : item.itemClass
-      }}<span v-if="defenceType"> ({{ defenceType }})</span> · {{ t(item.rarity) }}
+      {{ item.itemClassLabel ?? item.itemClass }}<span v-if="defenceType"> ({{ defenceType }})</span> · {{ t(item.rarity) }}
       <span v-if="item.itemLevel"> · ilvl {{ item.itemLevel }}</span>
       <span v-if="item.corrupted" class="warn"> · {{ t("Corrupted") }}</span>
       <span v-if="item.unidentified" class="warn">
@@ -1016,7 +1019,7 @@ onUnmounted(() => headObserver.disconnect());
       :title="`${t(gameName(c.name))}\n${t(c.effect)}${currencyErrors[c.id] ? `\n\n${t(currencyErrors[c.id]!)}` : ''}`"
       @click="toggle(c.id)"
     >
-      <img :src="iconOf(c.id)" :alt="gameName(c.name)" />
+      <img :src="iconOf(c.id)" :alt="t(gameName(c.name))" />
     </button>
     </div>
   </aside>

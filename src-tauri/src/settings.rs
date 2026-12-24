@@ -603,7 +603,7 @@ pub struct Settings {
     pub alt_shortcuts: Shortcuts,
     pub overlay: OverlaySettings,
     pub hot_corner: HotCorner,
-    /// Interface language: "auto" (Windows language, English or French), "en", "fr" or "es".
+    /// Interface language: "auto" (Windows language, English or French), "en", "fr", "es" or "ru".
     pub language: String,
     /// Experimental: chance of each possible mod, from poe2db's weights. On by default.
     pub show_chances: bool,
@@ -812,7 +812,7 @@ impl Settings {
 
     /// True when something changed. Minimal can only be a choice: it stays. So do the user's colours.
     fn migrate_theme(&mut self) -> bool {
-        let known = matches!(self.theme.as_str(), "glass" | "amethyst" | "minimal");
+        let known = matches!(self.theme.as_str(), "glass" | "slate" | "amethyst" | "minimal");
         let before = (self.theme.clone(), self.theme_migrated, self.glass_migrated);
         if !self.theme_migrated || !known || (!self.glass_migrated && self.theme == "amethyst") {
             self.theme = "glass".into();
@@ -1297,6 +1297,10 @@ mod theme_tests {
             saved.migrate_theme();
             assert_eq!(saved.theme, "minimal");
             assert_eq!(saved.notepad, vec!["Keep"]);
+            // The sober theme: kept like any other choice.
+            saved.theme = "slate".into();
+            assert!(!saved.migrate_theme());
+            assert_eq!(saved.theme, "slate");
             saved.theme = "invalid".into();
             saved.migrate_theme();
             assert_eq!(saved.theme, "glass");

@@ -1,20 +1,25 @@
-// Interface language: English (default), French or Spanish. Texts are written in English in the code;
-// t() gives their French (FR below) or Spanish (i18n-es.ts) version, and the English one when it is missing. Templates use {name} for values; texts built in code (currency
+// Interface language: English (default), French, Spanish or Russian. Texts are written in English in the
+// code; t() gives their version in DICTIONARIES (French: FR below; a file each for the others), and the
+// English one when it is missing. Templates use {name} for values; texts built in code (currency
 // notes…) are matched against the templates, sentence by sentence.
+// To add a language: LANGUAGES here, its dictionary, its flag (LanguageFlag.vue) and game-words.ts.
 
 import { ref } from "vue";
 import { modData } from "./mod-data";
-import { frenchModText } from "./item/french";
+import { frenchModText, localData, type LocalData } from "./item/french";
 import { ES } from "./i18n-es";
+import { RU } from "./i18n-ru";
 
-export type Language = "en" | "fr" | "es";
+/** Each language of the interface, by its own name, in the order of the language menu. */
+export const LANGUAGES = { en: "English", fr: "Français", es: "Español", ru: "Русский" } as const;
+export type Language = keyof typeof LANGUAGES;
 export type LanguageSetting = "auto" | Language;
 
 export const language = ref<Language>("en");
 
-/** "auto" never picks Spanish yet: a Spanish speaker has to proofread it first. */
+/** "auto" never picks Spanish nor Russian yet: a native speaker has to proofread them first. */
 export function applyLanguage(setting: LanguageSetting | undefined) {
-  language.value = setting === "en" || setting === "fr" || setting === "es" ? setting : navigator.language.startsWith("fr") ? "fr" : "en";
+  language.value = setting && setting !== "auto" && setting in LANGUAGES ? setting : navigator.language.startsWith("fr") ? "fr" : "en";
   document.documentElement.lang = language.value;
 }
 
@@ -67,7 +72,9 @@ const FR: Record<string, string> = {
   "Minimal": "Minimal",
   "Amethyst and gold": "Améthyste et or",
   "Stained glass": "Vitrail",
-  "Choose Stained glass (default), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.": "Choisissez Vitrail (par défaut), Améthyste et or, ou Minimal dans Options > Langue et fenêtre. Le thème est gardé pour toutes les fenêtres ; le style des notes à l'écran et les couleurs que vous avez choisies sont conservés.",
+  "Slate and gold": "Ardoise et or",
+  "Choose Stained glass (default), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.": "Choisissez Vitrail (par défaut), Ardoise et or (sobre : pierre sombre, fins liserés or), Améthyste et or, ou Minimal dans Options > Langue et fenêtre. Le thème est gardé pour toutes les fenêtres ; le style des notes à l'écran et les couleurs que vous avez choisies sont conservés.",
+  "Choose English, French, Spanish or Russian in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish and Russian haven't been checked by a native speaker yet: some names can stay in English.": "Choisissez anglais, français, espagnol ou russe dans Options > Langue et fenêtre. Un objet copié depuis un jeu dans l'une de ces langues est lu quelle que soit la langue de l'interface. L'espagnol et le russe n'ont pas encore été relus par une personne dont c'est la langue maternelle : certains noms peuvent rester en anglais.",
   "Save, edit, delete and copy texts or regex rules exactly. Stored locally on this device.": "Sauvegardez, modifiez, supprimez et copiez exactement vos textes ou règles regex. Stockage local sur cet appareil.",
   "Open Notepad from the main window or assign its shortcut in Options → Shortcuts; no key is assigned by default.": "Ouvrez le Bloc-notes depuis la fenêtre principale ou configurez son raccourci dans Options → Raccourcis ; aucune touche par défaut.",
   "Write text and choose Save text. Edit text updates an entry; Delete removes it. Saved entries persist locally on this device.": "Saisissez un texte puis choisissez Sauvegarder le texte. Modifier le texte met à jour une entrée ; Supprimer la retire. Les entrées restent sauvegardées localement sur cet appareil.",
@@ -114,7 +121,7 @@ const FR: Record<string, string> = {
   "The item's price on the trade site, with its search editable in the overlay.": "Le prix de l'objet sur le site de trade, avec sa recherche modifiable dans l'overlay.",
   "Opens the item's search on the trade site, in your browser.": "Ouvre la recherche de l'objet sur le site de trade, dans votre navigateur.",
   "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build.": "Une pierre de passage ou une tablette copiée avec la vérif. des mods : marquez ses modificateurs bloquants, dangereux ou voulus pour votre build.",
-  "On the Runeshape tome, each rune's price. At the Well of Souls, the tier of each option. Experimental: it reads the screen (Windows OCR) and may miss or misread a line.": "Sur le Runeshape tome, le prix de chaque rune. Au Well of Souls, le tier de chaque option. Expérimental : lit l'écran (OCR de Windows) et peut rater ou mal lire une ligne.",
+  "On the Runeshape tome, each rune's price. In your Currency tab, what each stack is worth. At the Well of Souls, the tier of each option. Experimental: it reads the screen (Windows OCR) and may miss or misread a line.": "Sur le Runeshape tome, le prix de chaque rune. Dans votre onglet Currency, la valeur de chaque pile. Au Well of Souls, le tier de chaque option. Expérimental : lit l'écran (OCR de Windows) et peut rater ou mal lire une ligne.",
   "Types /hideout in the game chat.": "Tape /hideout dans le chat du jeu.",
   "Set a key in the Options": "Choisissez une touche dans les Options",
   "Experimental OCR: a line may be missed or misread": "OCR expérimental : une ligne peut être ratée ou mal lue",
@@ -140,8 +147,10 @@ const FR: Record<string, string> = {
   "Options → Build profiles: one profile per character, each with its own map marks and tier rules.": "Options → Profils de build : un profil par personnage, chacun avec ses marques de cartes et ses règles de tiers.",
   "Options → Backup: export your settings, or only your profiles to share them with a friend. Your account name and supporter code are left out unless you choose otherwise.": "Options → Sauvegarde : exportez vos réglages, ou seulement vos profils pour les partager avec un ami. Votre nom de compte et votre code de soutien sont retirés, sauf si vous choisissez le contraire.",
   "Runeshape tome: open it and press {key}: each reward's price shows beside its line. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.": "Tome Runeshape : ouvrez-le et appuyez sur {key} : le prix de chaque récompense s'affiche à côté de sa ligne. Les prix disparaissent dès que vous appuyez sur une touche, cliquez ou faites défiler, et au plus tard après 10 secondes. Appuyez de nouveau sur {key} pour relire la page.",
+  "Currency tab: open it and press {key}: the price of each stack shows in its cell, the tab's total above, for the tab's own slots (not the free ones at the bottom). “?” is an amount that can't be read for certain, “–” a currency without a price: neither is in the total.": "Onglet de devises : ouvrez-le et appuyez sur {key} : le prix de chaque pile s'affiche dans sa case, le total de l'onglet au-dessus, pour les emplacements propres à l'onglet (pas les emplacements libres du bas). « ? » est une quantité qui ne se lit pas avec certitude, « – » une devise sans prix : ni l'une ni l'autre ne compte dans le total.",
   "Well of Souls: hover the item so that its name shows, then press {key}: each option's tier shows. If the item isn't recognised, hover it and press {mod}, then press {key} again.": "Puits des âmes : survolez l'objet pour que son nom s'affiche, puis appuyez sur {key} : le tier de chaque option s'affiche. Si l'objet n'est pas reconnu, survolez-le et appuyez sur {mod}, puis de nouveau sur {key}.",
   "It reads the screen with Windows OCR, only when you press the key: a line may now and then be missed or misread.": "Elle lit l'écran avec l'OCR de Windows, seulement quand vous appuyez sur la touche : une ligne peut parfois être ratée ou mal lue.",
+  "The game can be in English, French or Spanish. A line that could be two modifiers, or a name that isn't certain, gets no tier or price.": "Le jeu peut être en anglais, en français ou en espagnol. Une ligne qui pourrait être deux modificateurs, ou un nom incertain, n'a ni tier ni prix.",
   "Press {key}: /hideout is typed in the game chat.": "Appuyez sur {key} : /hideout est tapé dans le chat du jeu.",
   "It closes when you click next to it, move the mouse away (hold {keep} to keep it), press {close} or leave the game.": "Il se ferme quand vous cliquez à côté, éloignez la souris (maintenez {keep} pour le garder), appuyez sur {close} ou quittez le jeu.",
   "The pin keeps it open: then move it and resize it from its edges.": "L'épingle le garde ouvert : déplacez-le et redimensionnez-le alors par ses bords.",
@@ -405,6 +414,7 @@ const FR: Record<string, string> = {
   "Chance to be fractured: {chance}": "Chance d'être fissuré : {chance}",
   "Chance when each picked currency adds one modifier (experimental, from poe2db's weights).":
     "Probabilité quand chaque currency cochée ajoute un modificateur (expérimental, d'après les poids de poe2db).",
+  "Approximate: some of these weights are from before the last game patch. Where GGG's notes give the change, it is applied.": "Approximatif : certains de ces poids datent d'avant le dernier patch du jeu. Quand les notes de GGG donnent le changement, il est appliqué.",
   "Some modifiers have no known weight (?): the other chances are a little too high.":
     "Certains modificateurs n'ont pas de poids connu (?) : les autres probabilités sont un peu trop hautes.",
   "Tier odds within this mod:": "Chances de chaque tier pour ce mod :",
@@ -1159,6 +1169,7 @@ const FR: Record<string, string> = {
   "The game is {height} px high: only heights from 1080 to 2880 are supported.": "Le jeu fait {height} px de haut : seules les hauteurs de 1080 à 2880 sont prises en charge.",
   "The game window can be 1080 to 2880 px high, 4K and ultrawide included. An amount that can't be read for certain, often over bright item art, is shown as unreadable and left out of the total. Except at 1080 and 1440, empty slots are shown as unreadable too.": "La fenêtre du jeu peut faire de 1080 à 2880 px de haut, 4K et ultralarge compris. Une quantité qui ne se lit pas avec certitude, souvent sur une image claire, est affichée comme illisible et laissée hors du total. Sauf en 1080 et 1440, les emplacements vides sont aussi affichés comme illisibles.",
   "Reading at this size ({size}) is new and still being tested: compare the counts with the game. Unreadable counters are left out of the total, so it can be too low. “Unreadable” (“Unknown” in the list) is not a wrong count.": "La lecture à cette taille ({size}) est nouvelle et encore en test : comparez les quantités avec le jeu. Les compteurs illisibles ne sont pas dans le total, qui peut donc être trop bas. « Illisible » (« Inconnu » dans la liste) n'est pas une quantité fausse.",
+  "Patch 1.0.1 changed the look of the game's Currency tab. LazyPoe2's reading was checked on it in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.": "Le patch 1.0.1 a changé l'apparence de l'onglet de devises du jeu. La lecture de LazyPoe2 y a été vérifiée dans une fenêtre de 1440 px de haut, pas encore en 1080 : comparez les quantités avec le jeu. Certains emplacements vides sont affichés comme illisibles.",
   "Is a count wrong? Report it on Discord with two screenshots: the full game screen with the Currency tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.": "Une quantité est fausse ? Signalez-la sur Discord avec deux captures : l'écran du jeu en entier avec l'onglet de devises ouvert (PNG, ni redimensionné ni recadré), et le résultat de LazyPoe2 qui montre l'erreur. Donnez aussi la résolution de votre écran et dites si le HDR est activé. Cachez les noms, pas les nombres.",
   "You take the screenshots: LazyPoe2 sends and saves none.": "C'est vous qui faites les captures : LazyPoe2 n'en envoie et n'en enregistre aucune.",
   "Nothing to capture.": "Rien à capturer.",
@@ -1191,9 +1202,12 @@ const FR: Record<string, string> = {
   // ---- Wealth's tables
   "Sort by this column": "Trier selon cette colonne",
   // ---- Language menu
-  "The names of items, currencies and modifiers stay in English for now.": "Les noms des objets, des currencies et des modificateurs restent en anglais pour le moment.",
+  "Copies the hovered item and opens every filter of the trade site, filled from it; with no item under the cursor, an empty search. Nothing is searched until you press Search. Not set by default: the button in the price check does the same.": "Copie l'objet survolé et ouvre tous les filtres du site de commerce, remplis d'après lui ; sans objet sous le curseur, une recherche vide. Rien n'est cherché avant d'appuyer sur Rechercher. Aucune touche par défaut : le bouton de la recherche de prix fait la même chose.",
+  "A native speaker hasn't checked this translation yet.": "Cette traduction n'a pas encore été relue par une personne dont c'est la langue maternelle.",
+  "With the game in Russian, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.": "Avec le jeu en russe, LazyPoe2 ne sait pas encore lire les textes à l'écran (Puits des âmes, tome de Runeshape) ni le temps donné par /played. Les compteurs de l'onglet de devises ne dépendent pas de la langue.",
   // ---- Simulated crafting, screen reading and filtered results
   "Named Skill/Support rewards may have no poe.ninja economy quote. Their level, quality and sockets affect trade prices. Copy the obtained gem and use Price check for a matching trade search; no trade searches are sent automatically for OCR reward rows.": "Les gemmes de compétence ou de soutien nommées peuvent ne pas avoir de prix sur poe.ninja. Leur niveau, leur qualité et leurs châsses influencent leur prix. Copiez la gemme obtenue et utilisez Prix (site d'échange) pour une recherche correspondante ; aucune recherche n'est envoyée automatiquement pour les récompenses lues par OCR.",
+  "On the game's Currency tab: the price of each stack in its cell, and the total.": "Sur l'onglet de devises du jeu : le prix de chaque pile dans sa case, et le total.",
   "Each screen read needs its own key press. The labels hide as soon as you press a key, click or scroll, when you leave the game, and after 10 seconds at most. Press the shortcut again to read the page again.": "Chaque lecture d'écran demande son propre appui sur la touche. Les étiquettes disparaissent dès que vous appuyez sur une touche, cliquez ou faites défiler, quand vous quittez le jeu, et au plus tard après 10 secondes. Appuyez de nouveau sur le raccourci pour relire la page.",
   "{n} fetched listings had no usable price and were omitted.": "{n} annonces récupérées n'avaient pas de prix utilisable et ont été omises.",
   "{shown} shown · {hidden} currency-excluded · {fetched} IDs fetched. Filtered market total unavailable; bounded results may be partial.": "{shown} affichées · {hidden} exclues par leur currency · {fetched} récupérées. Total filtré du marché non disponible ; les résultats, limités, peuvent être partiels.",
@@ -1627,6 +1641,7 @@ const FR: Record<string, string> = {
   "No verified recipe for this item uses this material.": "Aucune recette vérifiée pour cet objet n'utilise ce matériau.",
   "None of the methods this omen changes can be used on the item as it is now.": "Aucune des méthodes que ce présage modifie ne peut être utilisée sur l'objet dans son état actuel.",
   "None yet: pick a method, then the result you got or want.": "Aucune pour l'instant : choisissez une méthode, puis le résultat obtenu ou voulu.",
+  "New: no rules known yet": "Nouveau : règles pas encore connues",
   "Not used on an item: access, progress and encounters": "Ne s'utilise pas sur un objet : accès, progression et rencontres",
   "Nothing matches this search.": "Rien ne correspond à cette recherche.",
   "Omen of Putrefaction: how many Unrevealed modifiers it leaves isn't known, so the simulated item can't continue from it.": "Présage de Putréfaction : on ne sait pas combien de modificateurs non révélés il laisse, l'objet simulé ne peut donc pas continuer à partir de lui.",
@@ -1653,6 +1668,7 @@ const FR: Record<string, string> = {
   "Removes one of the {n} modifiers outlined on the item: removing another one leaves no valid result. The chances in this case aren't established, so none is shown.": "Retire l'un des {n} modificateurs encadrés sur l'objet : en retirer un autre ne laisse aucun résultat valide. Les chances dans ce cas ne sont pas établies, aucune n'est donc affichée.",
   "Removes the modifier outlined on the item: removing another one leaves no valid result.": "Retire le modificateur encadré sur l'objet : en retirer un autre ne laisse aucun résultat valide.",
   "Rerolled": "Relancé",
+  "A patch changed the range of a modifier since this item was copied: the new range is shown.": "Un patch a changé la fourchette d'un modificateur depuis que cet objet a été copié : la nouvelle fourchette est affichée.",
   "Rerolled values are shown as their range: the new values can't be known.": "Les valeurs relancées sont affichées sous forme de fourchette : les nouvelles valeurs ne peuvent pas être connues.",
   "Reset to the copied item": "Revenir à l'objet copié",
   "Revealed: {mod}": "Révélé : {mod}",
@@ -2100,7 +2116,7 @@ const FR: Record<string, string> = {
   "{n} modifiers or groups can't be read: they are left out.": "{n} modificateur(s) ou groupe(s) illisible(s), laissé(s) de côté.",
 };
 
-const DICTIONARIES: Record<Exclude<Language, "en">, Record<string, string>> = { fr: FR, es: ES };
+const DICTIONARIES: Record<Exclude<Language, "en">, Record<string, string>> = { fr: FR, es: ES, ru: RU };
 
 /**
  * Templates with values, as regular expressions (built once): both dictionaries have the same keys.
@@ -2126,8 +2142,24 @@ const TEMPLATES = Object.keys(FR)
     return { key: k, names, re: new RegExp(`^${source}$`) };
   });
 
+const PLURAL = /\{(\w+)\|([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}/g;
+/**
+ * The word agreeing with a number, for languages with three forms: "{n|день|дня|дней}" gives the one for
+ * 1, 21…, for 2 to 4, 22…, and for 5, 11, 20…. With a fraction, the second one ("1,5 дня").
+ */
+function pluralForm(value: string | number | undefined, one: string, few: string, many: string): string {
+  const text = String(value ?? "").replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+  const n = Math.abs(Number(text));
+  if (!text || !Number.isFinite(n)) return many;
+  if (!Number.isInteger(n)) return few;
+  const [ten, hundred] = [n % 10, n % 100];
+  if (ten === 1 && hundred !== 11) return one;
+  return ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14) ? few : many;
+}
 const fill = (text: string, vars: Record<string, string | number>) =>
-  text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
+  text
+    .replace(PLURAL, (_, name, one, few, many) => pluralForm(vars[name], one, few, many))
+    .replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
 
 /** Translation of one sentence built in code, found through the templates; values are translated too. */
 function matchSentence(sentence: string, texts: Record<string, string>): string | undefined {
@@ -2158,10 +2190,61 @@ export function t(english: string, vars?: Record<string, string | number>): stri
 }
 
 /** Game name (currency, omen, essence, bone) in the current interface language. */
-export const gameName = (english: string) => (language.value === "en" ? english : ((language.value === "es" ? modData.es : modData.fr)?.names[english] ?? english));
+export function gameName(english: string): string {
+  const local = localData(modData, language.value);
+  return local?.names[english] ?? uniqueNames(local).get(english) ?? english;
+}
+const UNIQUES = new WeakMap<object, Map<string, string>>();
+/** The unique items' names, English to local. */
+function uniqueNames(local: LocalData | undefined): Map<string, string> {
+  if (!local?.uniques) return NO_NAMES;
+  let names = UNIQUES.get(local);
+  if (!names) UNIQUES.set(local, (names = new Map(Object.entries(local.uniques).map(([name, english]) => [english, name]))));
+  return names;
+}
+const NO_NAMES = new Map<string, string>();
 
-/** Mod text in the current interface language. */
-export const modText = (english: string) => (language.value === "en" ? english : frenchModText(english, language.value === "es" ? modData.es : modData.fr));
-/** Mod text in the copied item language (French or Spanish), else in the interface language. */
+/**
+ * Units and short names written beside a number, where a language has its own; as in English elsewhere.
+ * Apart from the dictionaries: texts this short would also match parts of the sentences built in code.
+ */
+const SHORT: Partial<Record<Language, Record<string, string>>> = {
+  ru: {
+    s: "с", min: "мин", h: "ч", d: "д", div: "бож.", Phys: "физ.", APS: "атак/с", Crit: "крит.", Armour: "броня", Evasion: "уклонение", ES: "энергощит",
+    Divine: "бож.", Exalted: "возв.", Chaos: "хаос", Annul: "отмены", Regal: "царей", Alch: "алх.", Aug: "усил.", Transmute: "превр.", Vaal: "ваал",
+    Mirror: "зеркало", Chance: "удачи", "Greater Exalted": "больш. возв.", "Perfect Exalted": "сов. возв.", "Greater Chaos": "больш. хаос", "Perfect Chaos": "сов. хаос",
+  },
+};
+export const short = (text: string) => SHORT[language.value]?.[text] ?? text;
+
+/** Item class ("Body Armours") in the current interface language, in English where the data has no name for it. */
+export const className = (english: string) => {
+  const classes = localData(modData, language.value)?.classes;
+  if (!classes) return english;
+  return Object.keys(classes).find((local) => classes[local] === english) ?? t(english);
+};
+
+/** Mod text in the current interface language; the parts of a hybrid ("… / …") one by one. */
+export const modText = (english: string) => {
+  const local = localData(modData, language.value);
+  const whole = frenchModText(english, local);
+  return whole === english ? english.split(" / ").map((part) => frenchModText(part, local)).join(" / ") : whole;
+};
+/**
+ * The trade site's own names and modifiers in the interface language, for the languages whose data has them
+ * all (a file in data/local); undefined for the others, which keep the site's English texts.
+ */
+export function tradeTexts(): { language: string; text: (english: string) => string } | undefined {
+  const local = localData(modData, language.value);
+  if (!local?.uniques) return undefined;
+  return {
+    language: language.value,
+    text: (english) => {
+      const name = local.pseudo?.[english] ?? gameName(english);
+      return name === english ? modText(english) : name;
+    },
+  };
+}
+/** Mod text in the copied item's language when it isn't English, else in the interface language. */
 export const itemModText = (english: string, itemLanguage?: string) =>
-  itemLanguage === "es" ? frenchModText(english, modData.es) : itemLanguage === "fr" ? frenchModText(english, modData.fr) : modText(english);
+  frenchModText(english, localData(modData, itemLanguage) ?? localData(modData, language.value));

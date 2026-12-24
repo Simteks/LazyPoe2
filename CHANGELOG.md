@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.3.43
+
+**The gear comparison opens again**
+
+- Fixed: with the “Compare with my gear” shortcut, the item opened without the comparison when it wasn't already on screen.
+- Checked by automatic tests, not yet in the game: tell us if the comparison still doesn't open.
+
+## 0.3.42
+
+**LazyPoe2 in Russian**
+
+- New language: Russian. Choose it yourself in Options → Language and window → Language: it is never picked automatically.
+- Items copied from a game in Russian are read: price check, Advanced Trading, crafting, map check and comparison, with the game's own names.
+- Russian hasn't been reviewed by a native speaker, nor tried with the game running in Russian: corrections are welcome. With the game in Russian, the screen read (Alt + B by default) can't read modifiers or rune names yet, nor can LazyPoe2 read the time given by /played.
+- Screen read (Alt + B) with the game in French or Spanish: the tiers at the Well of Souls and the prices of the Runeshape tome, as in English. A doubtful line gets no tier or price.
+- This hasn't been tried yet at a real Well of Souls or Runeshape tome in French or Spanish: tell us if a line is wrong or missing.
+- Skills granted by items: 217 Spanish names are now recognised in searches, and two recent ones in French (Kinetic Overload, Stormhunt).
+- Patch 1.0.1 data now comes from the game files themselves: seven more Runemastered bases, six more Prospero's Coins, and corrected values on two Coins.
+
+## 0.3.41
+
+**Ready for patch 1.0.1**
+
+- Patch 1.0.1 data: new values and chances on rings and amulets, new bases, essences and Runeforging recipes, reforging modifiers, instilling recipes, and new items in price searches.
+- An item found before the patch keeps its tier. A chance marked “≈” is approximate: GGG only gives rounded figures. What has no known rule yet is said so.
+- Wealth reads the game's Currency tab again: the patch had changed its look.
+- New: the screen read (Alt + B by default) on the Currency tab shows the price of each stack in its cell, and the total. The free slots at the bottom aren't read.
+- This reading was checked in the game at 1440p only. At other sizes (1080p, 4K…), it hasn't been checked yet on real captures of the new tab: compare the counts with the game.
+
+## 0.3.40
+
+**A quieter theme: Slate and gold**
+
+- New theme, Slate and gold, for players who find Stained glass too colourful: dark slate with thin gold lines.
+- Choose it in Options → Language and window → Theme. Stained glass stays the default.
+
 ## 0.3.39
 
 **NOW I HAVE A NEW SKIN HO-HO-HO**
