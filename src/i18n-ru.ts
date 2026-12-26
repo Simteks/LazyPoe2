@@ -93,8 +93,8 @@ export const RU: Record<string, string> = {
   "Slate and gold": "Сланец и золото",
   "Choose Stained glass (default), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.":
     "Выберите «Витраж» (по умолчанию), «Сланец и золото» (строгая: тёмный камень, тонкие золотые линии), «Аметист и золото» или «Минимализм» в «Настройки > Язык и окно». Тема сохраняется для всех окон; стили заметок на экране и выбранные вами цвета не меняются.",
-  "Choose English, French, Spanish or Russian in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish and Russian haven't been checked by a native speaker yet: some names can stay in English.":
-    "Выберите английский, французский, испанский или русский в «Настройки > Язык и окно». Предмет, скопированный из игры на любом из этих языков, читается при любом языке интерфейса. Испанский и русский переводы ещё не проверены носителями языка: некоторые названия могут остаться на английском.",
+  "Choose English, French, Spanish, Russian, Korean or Traditional Chinese in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish, Russian, Korean and Traditional Chinese are in beta: translated by AI, in languages the developer doesn't speak. Mistakes are likely and some names can stay in English: please report them on GitHub or Discord, with the buttons under the language.":
+    "Выберите английский, французский, испанский, русский, корейский или традиционный китайский в «Настройки > Язык и окно». Предмет, скопированный из игры на любом из этих языков, читается при любом языке интерфейса. Испанский, русский, корейский и китайский переводы — бета: они сделаны ИИ, а разработчик не говорит на этих языках. Ошибки вероятны, некоторые названия могут остаться на английском: пожалуйста, сообщайте о них на GitHub или в Discord кнопками под выбором языка.",
   "Save, edit, delete and copy texts or regex rules exactly. Stored locally on this device.":
     "Сохраняйте, изменяйте, удаляйте и копируйте тексты и регулярные выражения без искажений. Всё хранится на этом компьютере.",
   "Open Notepad from the main window or assign its shortcut in Options → Shortcuts; no key is assigned by default.":
@@ -1285,8 +1285,8 @@ export const RU: Record<string, string> = {
   "Open the options": "Открыть настройки",
   "Build profiles and backup": "Профили билдов и резервная копия",
   "Screen read (experimental)": "Чтение экрана (экспериментально)",
-  "In game, hover an item and press {key}: the overlay shows its prefixes and suffixes with their tiers, and every modifier that can still roll.":
-    "В игре наведите курсор на предмет и нажмите {key}: оверлей покажет его префиксы и суффиксы с тирами и все свойства, которые ещё могут выпасть.",
+  "In game, hover an item and press {key}: the overlay shows its prefixes and suffixes with their tiers, its implicits, enchantments, runes and granted skills, and every modifier that can still roll.":
+    "В игре наведите курсор на предмет и нажмите {key}: оверлей покажет его префиксы и суффиксы с тирами, собственные свойства, зачарования, руны и даруемые умения, а также все свойства, которые ещё могут выпасть.",
   "Click a currency in the bar on the right (Exalted, Chaos, essences, Abyssal bones…) to see what it can add or remove. Some have versions (Greater, Perfect) and omens.":
     "Щёлкните валюту на панели справа (возвышения, хаоса, сущности, кости Бездны…), чтобы увидеть, что она может добавить или удалить. У некоторых есть разновидности (большая, совершенная) и предзнаменования.",
   "Your tier rules colour the modifiers: click a modifier to mark its tiers ★ good, ⚠ fair or ⛔ low, for every item or only this item type.":
@@ -1505,10 +1505,16 @@ export const RU: Record<string, string> = {
   "Sort by this column": "Сортировать по этому столбцу",
   "Copies the hovered item and opens every filter of the trade site, filled from it; with no item under the cursor, an empty search. Nothing is searched until you press Search. Not set by default: the button in the price check does the same.":
     "Копирует предмет под курсором и открывает все фильтры торгового сайта, заполненные по нему; без предмета под курсором — пустой поиск. Ничего не ищется, пока вы не нажмёте «Искать». По умолчанию клавиша не назначена: то же делает кнопка в проверке цены.",
-  "A native speaker hasn't checked this translation yet.":
-    "Этот перевод ещё не проверен носителем языка.",
+  "Beta: translated by AI. The developer doesn't speak this language, so mistakes are likely. Please report them!":
+    "Бета: переведено ИИ. Разработчик не говорит на этом языке, поэтому ошибки вероятны. Пожалуйста, сообщайте о них!",
+  "Report on GitHub": "Сообщить на GitHub",
+  "Report on Discord": "Сообщить в Discord",
   "With the game in Russian, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.":
     "Если игра на русском, LazyPoe2 пока не может прочитать тексты с экрана (Колодец душ, том рунотворческих узоров) и время из /played. Счётчики вкладки валюты от языка не зависят.",
+  "With the game in Korean, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.":
+    "Если игра на корейском, LazyPoe2 пока не может прочитать тексты с экрана (Колодец душ, том рунотворческих узоров) и время из /played. Счётчики вкладки валюты от языка не зависят.",
+  "With the game in Traditional Chinese, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.":
+    "Если игра на традиционном китайском, LazyPoe2 пока не может прочитать тексты с экрана (Колодец душ, том рунотворческих узоров) и время из /played. Счётчики вкладки валюты от языка не зависят.",
   "Named Skill/Support rewards may have no poe.ninja economy quote. Their level, quality and sockets affect trade prices. Copy the obtained gem and use Price check for a matching trade search; no trade searches are sent automatically for OCR reward rows.":
     "У наград с названным умением или камнем поддержки может не быть цены на poe.ninja. Их уровень, качество и гнёзда влияют на цену. Скопируйте полученный камень и воспользуйтесь проверкой цены, чтобы найти такой же; для строк наград, прочитанных с экрана, поиск на торговом сайте сам не отправляется.",
   "On the game's Currency tab: the price of each stack in its cell, and the total.":

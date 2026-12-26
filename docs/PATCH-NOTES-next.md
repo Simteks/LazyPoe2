@@ -1,3 +1,20 @@
+# 0.3.45: Korean and Traditional Chinese
+
+- Spanish, Russian, Korean and Traditional Chinese are marked Beta in the language menu and in Options → Language and window, with a sentence in that language and two buttons to report a mistake (GitHub, Discord): translated by AI, in languages the developer doesn't speak.
+- The whole interface in Traditional Chinese: Options → Language and window → Language → 繁體中文. It is chosen by hand, never by itself: a native speaker hasn't checked it yet, corrections are welcome. Simplified Chinese isn't included.
+- Items copied from a game in Traditional Chinese are read: price check, search, Advanced Trading, crafting, map check, comparison, instilling. Names and modifiers are the game's own. A line that isn't certain is left unrecognised.
+- Chinese characters use Microsoft JhengHei, already in Windows: no font is added to the installer.
+- Not read yet with the game in Traditional Chinese: the texts on screen (Well of Souls, Runeshape tome) and the time given by /played. The application says so where it matters.
+- Checked on 78 texts copied by players from a real client, not yet in the game itself.
+- Russian and Korean: gems that share a name are told apart by the copied text. In Russian, the skill gem Elemental Conflux (Слияние стихий) was taken for the support gem Elemental Confluence, and got its price. When the text isn't enough, the gem is left unrecognised.
+- Advanced Trading in Russian: a few more passive skills are shown in Russian.
+
+- The whole interface in Korean: Options → Language and window → Language. It is chosen by hand, never by itself: a native speaker hasn't checked it yet, corrections are welcome.
+- Items copied from a game in Korean are read: price check, search, Advanced Trading, crafting, map check, comparison, instilling. Names and modifiers are the game's own. A line that isn't certain is left unrecognised.
+- Korean letters use Malgun Gothic, already in Windows: the installer doesn't grow for it.
+- Not read yet with the game in Korean: the texts on screen (Well of Souls, Runeshape tome) and the time given by /played. The application says so where it matters.
+- Not tried yet with a real Korean game.
+
 # 0.3.42: Russian, and the screen read in French and Spanish
 
 - The whole interface in Russian: Options → Language and window → Language. It is chosen by hand, never by itself: a native speaker hasn't checked it yet, corrections are welcome.

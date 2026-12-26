@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.46
+
+**The mod check shows runes, enchantments, implicits and granted skills**
+
+- Mod check (Alt + V): the implicits, the enchantments, the granted skills and the effects of runes and other augments are now shown above the prefixes, for every item type and rarity, uniques included. They were missing: 5% increased Movement Speed from a rune in boots, for example. The rune's name is written beside its effect when only one can give it; otherwise the line is shown alone. Tiers, free slots and gear score don't change.
+- Known limit: with a simple copy (Ctrl+C, without the modifiers' types and tiers; the overlay says so), implicits aren't read.
+- Narrow main window: the texts of the home page no longer go past the window (Russian, French, Spanish); they go under their names. The Wealth table fits in Russian.
+
+## 0.3.45
+
+**Korean and Traditional Chinese, in beta**
+
+- New languages: Korean and Traditional Chinese, for the whole interface and for items copied from a game in these languages. Choose the language yourself in Options → Language and window → Language: it is never picked automatically.
+- Spanish, Russian, Korean and Traditional Chinese are now marked Beta: translated by AI. The developer doesn't speak these languages, so mistakes are likely. Please report them! The buttons are under the language, in the options.
+- These translations haven't been reviewed by native speakers, nor tried in the real game. With the game in Russian, Korean or Traditional Chinese, Alt + B can't read the texts on screen yet (Well of Souls, Runeshape tome), and the time given by /played isn't read either.
+- Fixed, with the game in Russian: the skill gem Elemental Conflux (Слияние стихий) was taken for the support gem Elemental Confluence, and got its price. When the copied text can't tell two gems of the same name apart, the gem is left unrecognised.
+- Advanced Trading in Russian: a few more passive skills are shown in Russian.
+
+## 0.3.44
+
+**Backgrounds are back on older WebView2**
+
+- Fixed: with an old version of Microsoft WebView2 (109, for example), the backgrounds of the overlay disappeared and the Background opacity slider did nothing.
+- Options → Overlay → Background opacity now acts on every background of the overlay: header, rows, notices, buttons, icons and the bottom bar. Texts and images stay sharp; at 100 % everything is solid.
+- “Copy diagnostic info” now includes the WebView2 version.
+- Checked in WebView2 109 and in a recent version with sample items, not with the game: tell us if a background is still missing.
+
 ## 0.3.43
 
 **The gear comparison opens again**

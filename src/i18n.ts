@@ -1,5 +1,5 @@
-// Interface language: English (default), French, Spanish or Russian. Texts are written in English in the
-// code; t() gives their version in DICTIONARIES (French: FR below; a file each for the others), and the
+// Interface language: English (default), French, Spanish, Russian, Korean or Traditional Chinese. Texts are written in
+// English in the code; t() gives their version in DICTIONARIES (French: FR below; a file each for the others), and the
 // English one when it is missing. Templates use {name} for values; texts built in code (currency
 // notes…) are matched against the templates, sentence by sentence.
 // To add a language: LANGUAGES here, its dictionary, its flag (LanguageFlag.vue) and game-words.ts.
@@ -7,17 +7,23 @@
 import { ref } from "vue";
 import { modData } from "./mod-data";
 import { frenchModText, localData, type LocalData } from "./item/french";
+import { localInstilled } from "./item/instilling";
 import { ES } from "./i18n-es";
 import { RU } from "./i18n-ru";
+import { KO } from "./i18n-ko";
+import { ZH_HANT } from "./i18n-zh-Hant";
 
 /** Each language of the interface, by its own name, in the order of the language menu. */
-export const LANGUAGES = { en: "English", fr: "Français", es: "Español", ru: "Русский" } as const;
+export const LANGUAGES = { en: "English", fr: "Français", es: "Español", ru: "Русский", ko: "한국어", "zh-Hant": "繁體中文" } as const;
 export type Language = keyof typeof LANGUAGES;
 export type LanguageSetting = "auto" | Language;
+/** Translated by AI, in languages the developer doesn't speak: marked Beta where they are chosen (BetaLanguageNote.vue). */
+export const BETA_LANGUAGES: readonly Language[] = ["es", "ru", "ko", "zh-Hant"];
+export const isBetaLanguage = (code: Language) => BETA_LANGUAGES.includes(code);
 
 export const language = ref<Language>("en");
 
-/** "auto" never picks Spanish nor Russian yet: a native speaker has to proofread them first. */
+/** "auto" never picks Spanish, Russian, Korean nor Traditional Chinese yet: a native speaker has to proofread them first. */
 export function applyLanguage(setting: LanguageSetting | undefined) {
   language.value = setting && setting !== "auto" && setting in LANGUAGES ? setting : navigator.language.startsWith("fr") ? "fr" : "en";
   document.documentElement.lang = language.value;
@@ -74,7 +80,7 @@ const FR: Record<string, string> = {
   "Stained glass": "Vitrail",
   "Slate and gold": "Ardoise et or",
   "Choose Stained glass (default), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.": "Choisissez Vitrail (par défaut), Ardoise et or (sobre : pierre sombre, fins liserés or), Améthyste et or, ou Minimal dans Options > Langue et fenêtre. Le thème est gardé pour toutes les fenêtres ; le style des notes à l'écran et les couleurs que vous avez choisies sont conservés.",
-  "Choose English, French, Spanish or Russian in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish and Russian haven't been checked by a native speaker yet: some names can stay in English.": "Choisissez anglais, français, espagnol ou russe dans Options > Langue et fenêtre. Un objet copié depuis un jeu dans l'une de ces langues est lu quelle que soit la langue de l'interface. L'espagnol et le russe n'ont pas encore été relus par une personne dont c'est la langue maternelle : certains noms peuvent rester en anglais.",
+  "Choose English, French, Spanish, Russian, Korean or Traditional Chinese in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish, Russian, Korean and Traditional Chinese are in beta: translated by AI, in languages the developer doesn't speak. Mistakes are likely and some names can stay in English: please report them on GitHub or Discord, with the buttons under the language.": "Choisissez anglais, français, espagnol, russe, coréen ou chinois traditionnel dans Options > Langue et fenêtre. Un objet copié depuis un jeu dans l'une de ces langues est lu quelle que soit la langue de l'interface. L'espagnol, le russe, le coréen et le chinois traditionnel sont en bêta : traduits par une IA, dans des langues que le développeur ne parle pas. Des erreurs sont probables et certains noms peuvent rester en anglais : merci de les signaler sur GitHub ou Discord, avec les boutons sous la langue.",
   "Save, edit, delete and copy texts or regex rules exactly. Stored locally on this device.": "Sauvegardez, modifiez, supprimez et copiez exactement vos textes ou règles regex. Stockage local sur cet appareil.",
   "Open Notepad from the main window or assign its shortcut in Options → Shortcuts; no key is assigned by default.": "Ouvrez le Bloc-notes depuis la fenêtre principale ou configurez son raccourci dans Options → Raccourcis ; aucune touche par défaut.",
   "Write text and choose Save text. Edit text updates an entry; Delete removes it. Saved entries persist locally on this device.": "Saisissez un texte puis choisissez Sauvegarder le texte. Modifier le texte met à jour une entrée ; Supprimer la retire. Les entrées restent sauvegardées localement sur cet appareil.",
@@ -133,7 +139,7 @@ const FR: Record<string, string> = {
   "Build profiles and backup": "Profils de build et sauvegarde",
   "Screen read (experimental)": "Lecture d'écran (expérimentale)",
   "The overlay": "L'overlay",
-  "In game, hover an item and press {key}: the overlay shows its prefixes and suffixes with their tiers, and every modifier that can still roll.": "En jeu, survolez un objet et appuyez sur {key} : l'overlay montre ses préfixes et suffixes avec leurs tiers, et chaque modificateur qui peut encore apparaître.",
+  "In game, hover an item and press {key}: the overlay shows its prefixes and suffixes with their tiers, its implicits, enchantments, runes and granted skills, and every modifier that can still roll.": "En jeu, survolez un objet et appuyez sur {key} : l'overlay montre ses préfixes et suffixes avec leurs tiers, ses implicites, enchantements, runes et compétences conférées, et chaque modificateur qui peut encore apparaître.",
   "Click a currency in the bar on the right (Exalted, Chaos, essences, Abyssal bones…) to see what it can add or remove. Some have versions (Greater, Perfect) and omens.": "Cliquez une monnaie dans la barre de droite (Exalted, Chaos, essences, os abyssaux…) pour voir ce qu'elle peut ajouter ou retirer. Certaines ont des versions (Greater, Perfect) et des omens.",
   "Your tier rules colour the modifiers: click a modifier to mark its tiers ★ good, ⚠ fair or ⛔ low, for every item or only this item type.": "Vos règles de tiers colorent les modificateurs : cliquez sur un modificateur pour marquer ses tiers ★ bons, ⚠ moyens ou ⛔ faibles, pour tous les objets ou seulement ce type d'objet.",
   "In the mod check, click the Reforging icon in the currency bar: only the materials your item can use show.": "Dans la vérif. des mods, cliquez l'icône Reforgeage de la barre des monnaies : seuls les matériaux utilisables sur votre objet s'affichent.",
@@ -1203,8 +1209,12 @@ const FR: Record<string, string> = {
   "Sort by this column": "Trier selon cette colonne",
   // ---- Language menu
   "Copies the hovered item and opens every filter of the trade site, filled from it; with no item under the cursor, an empty search. Nothing is searched until you press Search. Not set by default: the button in the price check does the same.": "Copie l'objet survolé et ouvre tous les filtres du site de commerce, remplis d'après lui ; sans objet sous le curseur, une recherche vide. Rien n'est cherché avant d'appuyer sur Rechercher. Aucune touche par défaut : le bouton de la recherche de prix fait la même chose.",
-  "A native speaker hasn't checked this translation yet.": "Cette traduction n'a pas encore été relue par une personne dont c'est la langue maternelle.",
+  "Beta: translated by AI. The developer doesn't speak this language, so mistakes are likely. Please report them!": "Bêta : traduit par une IA. Le développeur ne parle pas cette langue : des erreurs sont probables. Merci de les signaler !",
+  "Report on GitHub": "Signaler sur GitHub",
+  "Report on Discord": "Signaler sur Discord",
   "With the game in Russian, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.": "Avec le jeu en russe, LazyPoe2 ne sait pas encore lire les textes à l'écran (Puits des âmes, tome de Runeshape) ni le temps donné par /played. Les compteurs de l'onglet de devises ne dépendent pas de la langue.",
+  "With the game in Korean, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.": "Avec le jeu en coréen, LazyPoe2 ne sait pas encore lire les textes à l'écran (Puits des âmes, tome de Runeshape) ni le temps donné par /played. Les compteurs de l'onglet de devises ne dépendent pas de la langue.",
+  "With the game in Traditional Chinese, LazyPoe2 can't read the texts on screen yet (Well of Souls, Runeshape tome), nor the time given by /played. The Currency tab's counters don't depend on the language.": "Avec le jeu en chinois traditionnel, LazyPoe2 ne sait pas encore lire les textes à l'écran (Puits des âmes, tome de Runeshape) ni le temps donné par /played. Les compteurs de l'onglet de devises ne dépendent pas de la langue.",
   // ---- Simulated crafting, screen reading and filtered results
   "Named Skill/Support rewards may have no poe.ninja economy quote. Their level, quality and sockets affect trade prices. Copy the obtained gem and use Price check for a matching trade search; no trade searches are sent automatically for OCR reward rows.": "Les gemmes de compétence ou de soutien nommées peuvent ne pas avoir de prix sur poe.ninja. Leur niveau, leur qualité et leurs châsses influencent leur prix. Copiez la gemme obtenue et utilisez Prix (site d'échange) pour une recherche correspondante ; aucune recherche n'est envoyée automatiquement pour les récompenses lues par OCR.",
   "On the game's Currency tab: the price of each stack in its cell, and the total.": "Sur l'onglet de devises du jeu : le prix de chaque pile dans sa case, et le total.",
@@ -2116,7 +2126,7 @@ const FR: Record<string, string> = {
   "{n} modifiers or groups can't be read: they are left out.": "{n} modificateur(s) ou groupe(s) illisible(s), laissé(s) de côté.",
 };
 
-const DICTIONARIES: Record<Exclude<Language, "en">, Record<string, string>> = { fr: FR, es: ES, ru: RU };
+const DICTIONARIES: Record<Exclude<Language, "en">, Record<string, string>> = { fr: FR, es: ES, ru: RU, ko: KO, "zh-Hant": ZH_HANT };
 
 /**
  * Templates with values, as regular expressions (built once): both dictionaries have the same keys.
@@ -2186,7 +2196,7 @@ export function t(english: string, vars?: Record<string, string | number>): stri
   if (whole) return whole;
   const sentences = english.split(/(?<=[.!?])\s+/);
   if (sentences.length < 2) return english;
-  return sentences.map((s) => matchSentence(s, texts) ?? s).join(" ");
+  return sentences.map((s) => matchSentence(s, texts) ?? s).join(language.value === "zh-Hant" ? "" : " "); // No space after a full-width "。".
 }
 
 /** Game name (currency, omen, essence, bone) in the current interface language. */
@@ -2214,6 +2224,16 @@ const SHORT: Partial<Record<Language, Record<string, string>>> = {
     Divine: "бож.", Exalted: "возв.", Chaos: "хаос", Annul: "отмены", Regal: "царей", Alch: "алх.", Aug: "усил.", Transmute: "превр.", Vaal: "ваал",
     Mirror: "зеркало", Chance: "удачи", "Greater Exalted": "больш. возв.", "Perfect Exalted": "сов. возв.", "Greater Chaos": "больш. хаос", "Perfect Chaos": "сов. хаос",
   },
+  ko: {
+    s: "초", min: "분", h: "시간", d: "일", div: "신성", Phys: "물리", APS: "초당 공격", Crit: "치명타", Armour: "방어도", Evasion: "회피", ES: "보호막",
+    Divine: "신성", Exalted: "엑잘", Chaos: "카오스", Annul: "소멸", Regal: "제왕", Alch: "연금", Aug: "확장", Transmute: "진화", Vaal: "바알",
+    Mirror: "거울", Chance: "기회", "Greater Exalted": "상위 엑잘", "Perfect Exalted": "완벽 엑잘", "Greater Chaos": "상위 카오스", "Perfect Chaos": "완벽 카오스",
+  },
+  "zh-Hant": {
+    s: "秒", min: "分", h: "小時", d: "天", div: "神聖", Phys: "物理", APS: "每秒攻擊", Crit: "暴擊", Armour: "護甲", Evasion: "閃避", ES: "能量護盾",
+    Divine: "神聖", Exalted: "崇高", Chaos: "混沌", Annul: "無效", Regal: "富豪", Alch: "點金", Aug: "增幅", Transmute: "蛻變", Vaal: "瓦爾",
+    Mirror: "魔鏡", Chance: "機會", "Greater Exalted": "高階崇高", "Perfect Exalted": "完美崇高", "Greater Chaos": "高階混沌", "Perfect Chaos": "完美混沌",
+  },
 };
 export const short = (text: string) => SHORT[language.value]?.[text] ?? text;
 
@@ -2230,6 +2250,7 @@ export const modText = (english: string) => {
   const whole = frenchModText(english, local);
   return whole === english ? english.split(" / ").map((part) => frenchModText(part, local)).join(" / ") : whole;
 };
+const LOCAL_MARK: Partial<Record<Language, string>> = { ko: "(특정)", "zh-Hant": " (部分)" };
 /**
  * The trade site's own names and modifiers in the interface language, for the languages whose data has them
  * all (a file in data/local); undefined for the others, which keep the site's English texts.
@@ -2241,7 +2262,12 @@ export function tradeTexts(): { language: string; text: (english: string) => str
     language: language.value,
     text: (english) => {
       const name = local.pseudo?.[english] ?? gameName(english);
-      return name === english ? modText(english) : name;
+      if (name !== english) return name;
+      // The Korean and Chinese sites mark a modifier of the item itself as the English one does.
+      const mark = LOCAL_MARK[language.value];
+      const bare = mark && english.endsWith(" (Local)") ? english.slice(0, -8) : english;
+      const text = modText(bare);
+      return text === bare ? localInstilled(english, language.value) ?? english : bare === english ? text : text + mark;
     },
   };
 }

@@ -51,7 +51,7 @@ Also 528 uniques of 528, and 963 passives with their effects (17 effect lines, c
 - Texts on screen (Well of Souls, Runeshape tome). The reading runs with Windows' English OCR; a Russian one needs a language pack the player may not have, and its results weren't tested on a real screen.
 - Time given by /played: the log line is only known in English (same for French and Spanish).
 
-The app says both where they matter (`RussianGameNote.vue`). The Currency tab's counters are read by picture: the language changes nothing. Shortcuts are key codes and chat commands are pasted: a Russian keyboard layout changes nothing.
+The app says both where they matter (`UnreadGameNote.vue`). The Currency tab's counters are read by picture: the language changes nothing. Shortcuts are key codes and chat commands are pasted: a Russian keyboard layout changes nothing.
 
 ## Gaps of French and Spanish seen on the way
 
@@ -64,4 +64,4 @@ Left as they are: "Corruption Enhancement" headers are read in no language; in F
 ## Updating, and adding a language
 
 - `node scripts/build-language-data.mjs ru [folder]` builds the file again; a refusal stops it. New Russian names need a release of the app; until then they show in English.
-- New language: one entry in `LANGUAGES` of that script, `LANGUAGES` and the dictionary in `src/i18n.ts`, its flag in `LanguageFlag.vue`, its words in `game-words.ts`. The tests of `src/i18n-dictionaries.test.ts` then apply to it.
+- New language: one entry in `LANGUAGES` of that script (`site` is the full host of its trade site; `ownNumbers` when its texts have numbers the English ones write in words, as in Korean and Chinese: `docs/korean-game-data.md`, `docs/chinese-game-data.md`), `LANGUAGES` and the dictionary in `src/i18n.ts`, its flag in `LanguageFlag.vue`, its words in `game-words.ts`, the header of its copies in `is_item_text` (`src-tauri/src/item_copy.rs`), what can't be read in `UnreadGameNote.vue`, its months in `src/wealth/format.ts`, a font if Windows has none (`theme.css`). The tests of `src/i18n-dictionaries.test.ts` then apply to it.

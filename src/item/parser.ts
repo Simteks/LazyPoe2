@@ -146,8 +146,20 @@ export function markKalguuran(item: ParsedItem) {
   if (item.gem?.kind === "skill" && kalguuran.skills.includes(item.baseType)) item.gem.kalguuran = true;
 }
 
+const MARKS = ALL_WORDS.flatMap((w) => Object.entries(w.marks ?? {}));
+/** The game's own marks around a term ("[Resistance|抗性]"), which some Chinese texts leave on the copy; one of them is never closed. */
+const bareTerms = (line: string) => (line.includes("[") ? line.replace(/\[[^\][|]*\|([^\][|]*)\]/g, "$1").replace(/\[[A-Za-z]+\|/g, "") : line).replace(/(?<=\p{Script=Han})\(\.\.\.\)/u, "");
+/** Full-width digits, "+" and "%" a Chinese text could hold. */
+const halfWidth = (line: string) => line.replace(/[０-９＋％]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+/** "(룬)" → "(rune)": most languages' copies keep the English word. */
+function englishMark(line: string): string {
+  if (!line.includes("(")) return line;
+  const mark = MARKS.find(([local]) => line.includes(` (${local})`));
+  return mark ? line.replace(` (${mark[0]})`, ` (${mark[1]})`) : line;
+}
+
 export function parseItem(text: string): ParsedItem | null {
-  const lines = text.replace(/\r/g, "").replace(/[\u00a0\u202f]/g, " ").split("\n").map((l) => l.trimEnd());
+  const lines = text.replace(/\r/g, "").replace(/[\u00a0\u202f]/g, " ").split("\n").map((l) => englishMark(bareTerms(halfWidth(l.trimEnd()))));
   const sections: string[][] = [];
   let current: string[] = [];
   for (const line of lines) {
@@ -248,7 +260,7 @@ function parseSection(section: string[], item: ParsedItem, labels: GameWords): v
   const headerOf = (l: string) => (labels.header ? localizedModHeader(l, labels.header) : MOD_HEADER.exec(l));
   // Lines under a modifier header belong to that modifier: only the ones before it are read here.
   const firstHeader = section.findIndex((l) => headerOf(l));
-  const loose = (firstHeader < 0 ? section : section.slice(0, firstHeader)).filter((l) => l.startsWith(`${labels.allocates} `));
+  const loose = (firstHeader < 0 ? section : section.slice(0, firstHeader)).filter((l) => l.startsWith(labels.allocatesGlued ? labels.allocates : `${labels.allocates} `));
   const anointed = loose.filter((l) => l.endsWith(" (enchant)"));
   item.enchants.push(...anointed.map((l) => stripSuffix(l, " (enchant)")));
   const allocations = loose.filter((l) => !anointed.includes(l));
@@ -285,7 +297,7 @@ function parseAdvancedMods(section: string[], item: ParsedItem, headerOf: (l: st
         qualifier: qualifier || undefined,
         name: name || undefined,
         tier: tier ? Number(tier) : undefined,
-        tags: tags ? tags.split(", ") : [],
+        tags: tags ? tags.split(/, ?/) : [],
         lines: [],
       };
       item.mods.push(mod);
@@ -340,7 +352,7 @@ function limitChange(lines: string[], side: "prefix" | "suffix"): number {
   for (const line of lines)
     for (const re of LIMIT_LINES) {
       const m = re.exec(line);
-      if (m && isPrefixWord(m[2]) === (side === "prefix")) n += Number(m[1]);
+      if (m && isPrefixWord(m.groups?.side ?? m[2]!) === (side === "prefix")) n += Number(m.groups?.n ?? m[1]);
     }
   return n;
 }

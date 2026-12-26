@@ -23,7 +23,7 @@ const features = computed<Feature[]>(() => {
   const keys = s?.shortcuts;
   const list: (Feature | false)[] = [
     { icon: "palette", name: "Theme", noKey: true, text: "Choose Stained glass (default), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved." },
-    { icon: "globe", name: "Language", noKey: true, text: "Choose English, French, Spanish or Russian in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish and Russian haven't been checked by a native speaker yet: some names can stay in English." },
+    { icon: "globe", name: "Language", noKey: true, text: "Choose English, French, Spanish, Russian, Korean or Traditional Chinese in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish, Russian, Korean and Traditional Chinese are in beta: translated by AI, in languages the developer doesn't speak. Mistakes are likely and some names can stay in English: please report them on GitHub or Discord, with the buttons under the language." },
     { icon: "notebook-pen", name: "Notepad", key: keys?.notepad, text: "Choose title, format and screen style before saving. New notes start with transparent backgrounds. Save plain text, bullets or tasks locally, each with a title; deleting a note asks for confirmation. Pin styled screen notes, with or without their title; drag or resize them while the main menu is focused; otherwise they lock and let clicks pass through." },
     { icon: "coins", name: "Wealth", noKey: true, text: "Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click." },
     {
@@ -122,12 +122,20 @@ const isSet = (b?: Binding) => !!b?.code;
 </template>
 
 <style scoped>
-.guide { color: var(--text2); }
+.guide { container-type: inline-size; color: var(--text2); }
 ul { list-style: none; padding: 0; margin: 0 0 0.6em; display: grid; grid-template-columns: auto auto auto 1fr; row-gap: 0.15em; }
-li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: 0.7em; align-items: center; padding: 0.35em 0.8em; background: var(--pane-solid); border-radius: 5px; }
+li { display: grid; grid-template-columns: 2em 11em 9em 1fr; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: 0.7em; align-items: center; padding: 0.35em 0.8em; background: var(--pane-solid); border-radius: 5px; }
 .icon { text-align: center; }
 .name { color: var(--text); font-weight: 700; white-space: nowrap; }
 .unset { padding: 0.05em 0.5em; background: none; color: var(--warn); outline: 1px dashed var(--line2); outline-offset: -1px; font-size: 0.88em; white-space: nowrap; }
 .detailed { margin: 0 0 0.5em; }
 .closing p { margin: 0.4em 0 0 1em; }
+/* Narrow window: names and keys, which take the width they need in every language, would leave the text
+   less than a word and push it out of the window. It goes under them. */
+@container (max-width: 46em) {
+  ul { grid-template-columns: minmax(0, 1fr); }
+  li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .name { white-space: normal; }
+  .text { grid-column: 2 / -1; }
+}
 </style>

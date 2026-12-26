@@ -232,8 +232,8 @@ const num = (s: string) => Number(s.replace(",", "."));
  * A minus sign counts ("-13% to Cold Resistance"), but not the dash of "1-3" after a digit.
  */
 const ADDS = everyWord((w) => w.adds);
-function lineValue(line: string, data: ModData): { value?: number; range?: [number, number] } {
-  const found = englishOrder(line, [...line.matchAll(VALUE)], data).map((m) => {
+function lineValue(line: string, data: ModData, english?: string): { value?: number; range?: [number, number] } {
+  const found = englishOrder(line, [...line.matchAll(VALUE)], data, english).map((m) => {
     const afterDigit = /\d/.test(line[(m.index ?? 0) - 1] ?? "");
     return {
       v: afterDigit ? Math.abs(num(m[1])) : num(m[1]),
@@ -468,7 +468,8 @@ export function tradeRows(item: ParsedItem, data: ModData): TradeRows {
       mod.kind === "implicit" ? "implicit" : mod.kind === "prefix" || mod.kind === "suffix" || mod.kind === "unique" ? mod.kind : undefined;
     if (!group) return;
     const joined = mod.lines.join(" ");
-    const modLines = knownStat(joined, data) || data.trade?.[oneUse(statKey(joined))] ? [joined] : mod.lines;
+    const whole = bareLine(joined);
+    const modLines = knownStat(whole, data) || data.trade?.[oneUse(statKey(whole))] ? [joined] : mod.lines;
     modLines.forEach((line, l) => {
       // "(implicit)", "(rune)"…, and " — Unscalable Value" (a unique's fixed line): added by the game.
       const bare = bareLine(line);
@@ -478,7 +479,7 @@ export function tradeRows(item: ParsedItem, data: ModData): TradeRows {
       // The same text for several stats, and nothing on the item to tell them apart: any of them.
       const others = relic ? [] : otherStats(bare, data, item).map(idOf).filter((x) => x.id && x.id !== id && x.sign === sign).map((x) => x.id!);
       const alts = others.length ? [...new Set([...(own ?? []), ...others])] : own;
-      const { value, range } = lineValue(line, data);
+      const { value, range } = lineValue(line, data, english);
       if (!id) unknown.push(line);
       const same = id ? lines.find((x) => x.id === id && x.group === group) : undefined;
       if (same && value !== undefined) {
@@ -497,9 +498,10 @@ export function tradeRows(item: ParsedItem, data: ModData): TradeRows {
   // Keys: the line's place in its own list (compare-effects.ts finds the lines again with them).
   const extra = (prefix: string, group: "skill" | "rune" | "enchant", list: string[] | undefined, kind: "explicit" | "rune" | "enchant") =>
     (list ?? []).forEach((line, l) => {
-      const english = (group === "skill" && skillStat(line, item, data)) || (knownStat(line, data, item) ?? statKey(line).replace(/’/g, "'"));
+      const allocated = prefix === "alloc" ? readInstilled(line)?.passives : undefined;
+      const english = (allocated?.length === 1 && statKey(`Allocates ${allocated[0]!.name}`)) || (group === "skill" && skillStat(line, item, data)) || (knownStat(bareLine(line), data, item) ?? statKey(bareLine(line)).replace(/’/g, "'"));
       const { id, sign, alts } = kind === "enchant" ? enchantId(line, english, localStat(english)) : relic ? relicStatId(english, data) : statId(english, kind, localStat(english), data);
-      const { value, range } = lineValue(line, data);
+      const { value, range } = lineValue(line, data, english);
       if (!id) return unknown.push(line);
       const more = kind === "enchant" ? { range, alts, reduced: sign < 0 } : {};
       lines.push({ key: `${prefix}${l}`, line, english, group, id, value: (value ?? 0) * sign, flag: value === undefined, ...more });
