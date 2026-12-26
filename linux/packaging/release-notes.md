@@ -12,4 +12,4 @@ This is an unofficial build: upstream only supports Windows, so please don't rep
 
 The `.tar.gz` holds the program alone, for packagers. `SHA256SUMS` has the checksums; the packages aren't signed.
 
-KDE Plasma on Wayland and X11/XWayland are supported: see [what differs from Windows](https://github.com/phillipo6/LazyPoe2/blob/linux/linux/README.md#what-differs-from-windows).
+KDE Plasma on Wayland and X11/XWayland are supported: see [what differs from Windows](https://github.com/phillipo6/LazyPoe2/blob/main/linux/README.md#what-differs-from-windows).

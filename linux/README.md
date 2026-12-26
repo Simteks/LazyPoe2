@@ -36,7 +36,7 @@ Commit what it changed in `linux/`.
 ## Publish a release
 
 ```sh
-git push fork linux                                        # builds and tries the packages only
+git push fork main                                         # builds and tries the packages only
 git tag linux-v0.3.46-1 && git push fork linux-v0.3.46-1   # publishes them too
 ```
 

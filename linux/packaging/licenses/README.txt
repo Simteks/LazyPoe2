@@ -1,5 +1,5 @@
 LazyPoe2 is free software under the GNU General Public License, version 3 (LICENSE).
-Source code of this build: https://github.com/phillipo6/LazyPoe2 (branch "linux", the release's tag).
+Source code of this build: https://github.com/phillipo6/LazyPoe2 (the release's tag).
 Made for Windows by andyanthoine: https://github.com/andyanthoine/LazyPoe2
 
 Built into the program:

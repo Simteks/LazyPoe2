@@ -4,7 +4,7 @@ name: Linux packages
 
 on:
   push:
-    branches: [linux]
+    branches: [main]
     tags: ["linux-v*"]
     paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
