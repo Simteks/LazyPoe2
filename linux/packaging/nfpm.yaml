@@ -1,0 +1,43 @@
+# The .deb and the .rpm, made by nfpm from the tree package.sh prepares.
+name: lazypoe2
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: ${RELEASE}
+section: games
+priority: optional
+maintainer: phillipo6 <phillipo6@users.noreply.github.com>
+description: |
+  Path of Exile 2 crafting overlay
+  Hover an item and press a key: its tiers, the modifiers it can still get and their chances.
+  Unofficial Linux build of LazyPoe2, which is made for Windows.
+homepage: https://github.com/phillipo6/LazyPoe2
+license: GPL-3.0-only
+contents:
+  - src: ${TREE}/usr
+    dst: /usr
+    type: tree
+    expand: true
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.35)
+      - libwebkit2gtk-4.1-0
+      - libgtk-3-0
+      - libgtk-layer-shell0
+      - libayatana-appindicator3-1
+    suggests:
+      - kde-spectacle
+  rpm:
+    # By library: Fedora and openSUSE name the packages differently.
+    depends:
+      - libwebkit2gtk-4.1.so.0()(64bit)
+      - libgtk-3.so.0()(64bit)
+      - libgtk-layer-shell.so.0()(64bit)
+      - libayatana-appindicator3.so.1()(64bit)
+    suggests:
+      - spectacle
+deb:
+  compression: xz
+rpm:
+  compression: zstd

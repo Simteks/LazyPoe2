@@ -13,7 +13,7 @@ fi
 git fetch "${upstream%%/*}"
 git merge --no-edit "$upstream"
 
-changed=$(git diff --name-only "$upstream" -- . ':!linux')
+changed=$(git diff --name-only "$upstream" -- . ':!linux' ':!.github/workflows/linux-packages.yml')
 if [ -n "$changed" ]; then
   echo "These files outside linux/ differ from upstream's:" >&2
   echo "$changed" >&2

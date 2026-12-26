@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LazyPoe2
+Comment=Path of Exile 2 crafting overlay
+Exec=lazy-poe2
+Icon=lazy-poe2
+StartupWMClass=lazy-poe2
+Terminal=false
+Categories=Game;
+Keywords=poe;poe2;crafting;overlay;trade;

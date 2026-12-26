@@ -1,0 +1,145 @@
+# Linux only (see linux/README.md): builds the packages and tries them on real distributions.
+# A tag such as linux-v0.3.46-1 also publishes them as a GitHub release, then on the AUR.
+name: Linux packages
+
+on:
+  push:
+    branches: [linux]
+    tags: ["linux-v*"]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-packages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+env:
+  # Empty on a branch: the packages are built and tried, not published.
+  TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: linux/packaging/setup-ubuntu.sh
+      - run: node linux/sync.mjs --check
+      - run: linux/models.sh
+      - run: npm ci --no-audit --no-fund
+      - run: npx vitest run
+      # The Rust code is given the built pages.
+      - run: npx vite build --config linux/vite.config.ts
+      - run: PATH="$PWD/test-bin:$PATH" cargo test --workspace --locked
+        working-directory: linux
+
+  build:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # Before the long part: a tag that doesn't match the version stops here.
+      - run: linux/packaging/version.sh "$TAG"
+      - run: linux/packaging/setup-ubuntu.sh
+      - run: linux/packaging/package.sh "$TAG"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: built
+          path: linux/target/packages/
+          if-no-files-found: error
+          retention-days: 3
+
+  arch:
+    needs: build
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: built
+          path: packages
+      - run: linux/packaging/arch.sh "$TAG" packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: packages/
+          if-no-files-found: error
+          retention-days: 14
+
+  check:
+    needs: arch
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:22.04", "ubuntu:24.04", "debian:12", "debian:13", "fedora:latest", "opensuse/tumbleweed", "archlinux:latest"]
+        kind: [package]
+        include:
+          - { image: "ubuntu:24.04", kind: appimage }
+          - { image: "fedora:latest", kind: appimage }
+          - { image: "archlinux:latest", kind: appimage }
+    steps:
+      # What the actions themselves need there.
+      - if: startsWith(matrix.image, 'opensuse')
+        run: zypper -q -n install tar gzip
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      - run: linux/packaging/check.sh packages ${{ matrix.kind }}
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [test, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          eval "$(linux/packaging/version.sh "$TAG")"
+          sed "s/@VERSION@/$VERSION/g; s/@RELEASE@/$RELEASE/g" linux/packaging/release-notes.md > notes.md
+          cd packages
+          sha256sum lazypoe2-* > SHA256SUMS
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title "LazyPoe2 $VERSION for Linux ($RELEASE)" --notes-file ../notes.md \
+            lazypoe2-* SHA256SUMS
+
+  aur:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      - name: Publish on the AUR
+        env:
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+        run: linux/packaging/publish-aur.sh packages/aur

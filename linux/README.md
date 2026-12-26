@@ -1,8 +1,15 @@
 # LazyPoe2 on Linux
 
 A wrapper around [LazyPoe2](https://github.com/andyanthoine/LazyPoe2), which is made for Windows.
-Everything about Linux is in this folder; every other file is upstream's, unchanged. It isn't meant
-to be merged there: please report Linux problems here, not to upstream's author.
+Everything about Linux is in this folder, but `.github/workflows/linux-packages.yml` (GitHub only takes
+workflows from there); every other file is upstream's, unchanged. It isn't meant to be merged there: please report Linux problems here, not to upstream's author.
+
+## Install
+
+The [releases](https://github.com/phillipo6/LazyPoe2/releases) have a `.deb` (Debian 12, Ubuntu 22.04
+and newer), an `.rpm` (Fedora, openSUSE), a `.pkg.tar.zst` (Arch) and an `.AppImage` (others), for
+x86_64. There is no Flatpak: its sandbox keeps out what the overlay needs (KWin, the input devices,
+Spectacle).
 
 ## Build and run
 
@@ -12,7 +19,6 @@ and `gtk-layer-shell`. The first build downloads the models of the screen readin
 
 ```sh
 linux/build.sh                       # the program: linux/target/release/lazy-poe2
-linux/build.sh --bundles deb,rpm     # packages too: linux/target/release/bundle/
 ```
 
 To develop: `linux/models.sh` once, then `cd linux && ../node_modules/.bin/tauri dev`.
@@ -27,7 +33,31 @@ It merges, checks that nothing outside this folder differs from upstream, brings
 and dependencies into `linux/Cargo.toml` (`sync.mjs`), then builds and runs all the Rust tests.
 Commit what it changed in `linux/`.
 
-### When an update doesn't compile
+## Publish a release
+
+```sh
+git push fork linux                                        # builds and tries the packages only
+git tag linux-v0.3.46-1 && git push fork linux-v0.3.46-1   # publishes them too
+```
+
+The tag is upstream's version, which must be the one in `linux/Cargo.toml`, then our own count for it:
+`-2` for a second release of the same version. The workflow runs the tests, builds on Ubuntu 22.04 (what
+is built there runs on newer systems too), installs and starts each package in containers of seven
+distributions, and only then publishes. The steps are the scripts in `packaging/`, which also run in
+a local container.
+
+### The AUR
+
+The release also goes to the AUR as `lazypoe2-bin` once the repository has the key for it:
+
+1. Make an account on <https://aur.archlinux.org>, and a key for this alone:
+   `ssh-keygen -t ed25519 -N "" -C "LazyPoe2 releases" -f ~/.ssh/aur-lazypoe2`
+2. Put `~/.ssh/aur-lazypoe2.pub` in the account's settings, "SSH Public Key".
+3. `gh secret set AUR_SSH_KEY --repo phillipo6/LazyPoe2 < ~/.ssh/aur-lazypoe2`
+
+Without it that step is left out. For a release published before: run its "aur" job again.
+
+## When an update doesn't compile
 
 Upstream then uses a Windows call it didn't use before. The compiler names it; add it to the
 stand-in it belongs to, with the signature of the real crate:
@@ -84,4 +114,4 @@ log, on the lines with `[linux]`.
 - Wealth needs a game from 1080 to 2880 pixels high, after the screen's scaling.
 - The trade site's login (travel to a hideout, off by default) is encrypted with a key kept in
   `~/.local/share/lazypoe2-secret/`, readable by you alone, instead of by Windows.
-- The built-in updater only has Windows versions: use `linux/update.sh`.
+- The built-in updater only has Windows versions: install the new package, or use `linux/update.sh`.

@@ -1,0 +1,21 @@
+# Maintainer: phillipo6 <phillipo6@users.noreply.github.com>
+# Written by linux/packaging/arch.sh in https://github.com/phillipo6/LazyPoe2: change it there.
+pkgname=lazypoe2-bin
+pkgver=@VERSION@
+pkgrel=@RELEASE@
+pkgdesc="Path of Exile 2 crafting overlay (unofficial Linux build)"
+arch=('x86_64')
+url="https://github.com/phillipo6/LazyPoe2"
+license=('GPL-3.0-only')
+depends=('cairo' 'dbus' 'gcc-libs' 'gdk-pixbuf2' 'glib2' 'glibc' 'gtk-layer-shell' 'gtk3' 'libayatana-appindicator' 'libsoup3' 'webkit2gtk-4.1')
+optdepends=('spectacle: screen reading on KDE Plasma (Wayland)')
+provides=('lazypoe2')
+conflicts=('lazypoe2')
+options=('!strip' '!debug')
+source=("$url/releases/download/linux-v$pkgver-$pkgrel/lazypoe2-$pkgver-$pkgrel-x86_64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+  cp -r "lazypoe2-$pkgver-$pkgrel-x86_64/usr" "$pkgdir/"
+  mv "$pkgdir/usr/share/licenses/lazypoe2" "$pkgdir/usr/share/licenses/$pkgname"
+}
