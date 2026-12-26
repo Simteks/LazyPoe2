@@ -43,6 +43,9 @@ stand-in it belongs to, with the signature of the real crate:
 calls upstream's, then reads more of the Currency tab's counts and empty cells in a 1440 px high game.
 If upstream's own reader reads them all one day, delete it.
 
+`web/compact.ts` makes the downloaded mod data small enough for WebKit's local storage;
+`vite.config.ts` puts it where `src/mod-data.ts` saves it, and stops the build if that line changes.
+
 A new Windows-only dependency needs a new stand-in, and its name in `STAND_INS` in `sync.mjs`.
 
 What compiles can still behave differently: a call that is there but asked something new (another

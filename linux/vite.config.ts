@@ -1,4 +1,5 @@
-// Upstream's build, with web/reader.ts in the place of src/wealth/reader.ts.
+// Upstream's build, with web/reader.ts in the place of src/wealth/reader.ts, and the mod data made
+// smaller by web/compact.ts before it is saved.
 import { fileURLToPath } from "node:url";
 import { defineConfig, mergeConfig, type Plugin } from "vite";
 import upstream from "../vite.config";
@@ -25,6 +26,22 @@ function standIn(): Plugin {
   };
 }
 
+const MOD_DATA = path("../src/mod-data.ts");
+const SAVE = "localStorage.setItem(STORAGE_KEY, JSON.stringify(remote))";
+
+function compactModData(): Plugin {
+  return {
+    name: "linux-compact-mod-data",
+    enforce: "pre",
+    transform(code, id) {
+      if (id !== MOD_DATA) return null;
+      if (code.split(SAVE).length !== 2) this.error("src/mod-data.ts saves the mod data in another way: see linux/web/compact.ts");
+      const saved = code.replace(SAVE, "localStorage.setItem(STORAGE_KEY, compactJson(JSON.stringify(remote)))");
+      return { code: `${saved}\nimport { compactJson } from ${JSON.stringify(path("./web/compact.ts"))};\n`, map: null };
+    },
+  };
+}
+
 export default defineConfig((env) =>
-  mergeConfig(upstream(env), { root: path(".."), plugins: [standIn()] }),
+  mergeConfig(upstream(env), { root: path(".."), plugins: [standIn(), compactModData()] }),
 );
