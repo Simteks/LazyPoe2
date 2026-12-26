@@ -34,7 +34,8 @@ jobs:
       - run: node linux/sync.mjs --check
       - run: linux/models.sh
       - run: npm ci --no-audit --no-fund
-      - run: npx vitest run
+      # Without the one test about the layout of upstream's README: ours is another.
+      - run: npx vitest run -t '^(?!.*the README says it before the first section)'
       # The Rust code is given the built pages.
       - run: npx vite build --config linux/vite.config.ts
       - run: PATH="$PWD/test-bin:$PATH" cargo test --workspace --locked

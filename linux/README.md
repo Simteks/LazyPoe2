@@ -1,8 +1,9 @@
 # LazyPoe2 on Linux
 
 A wrapper around [LazyPoe2](https://github.com/andyanthoine/LazyPoe2), which is made for Windows.
-Everything about Linux is in this folder, but `.github/workflows/linux-packages.yml` (GitHub only takes
-workflows from there); every other file is upstream's, unchanged. It isn't meant to be merged there: please report Linux problems here, not to upstream's author.
+Everything about Linux is in this folder, but the main `README.md` and
+`.github/workflows/linux-packages.yml` (GitHub only takes workflows from there); every other file is
+upstream's, unchanged. It isn't meant to be merged there: please report Linux problems here, not to upstream's author.
 
 ## Install
 
