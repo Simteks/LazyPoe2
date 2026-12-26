@@ -1,0 +1,152 @@
+# Linux only (see linux/README.md): looks every hour for a new upstream release, merges it with
+# linux/update.sh and, when it builds and passes its tests, pushes it to main. "Linux packages" then
+# builds the packages; publishing them stays a tag made by hand. When it fails, it opens an issue.
+name: Linux update
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-update
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      # To re-enable this workflow on each run (see the last step).
+      actions: write
+    outputs:
+      tag: ${{ steps.look.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: look
+        run: |
+          tag=$(gh api repos/andyanthoine/LazyPoe2/releases/latest --jq .tag_name)
+          if ! [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "The newest release has an unexpected tag: $tag" >&2
+            exit 1
+          fi
+          eval "$(linux/packaging/version.sh)"
+          if [ "$(printf '%s\n' "$VERSION" "${tag#v}" | sort -V | tail -1)" = "$VERSION" ]; then
+            echo "Nothing to do: upstream's newest release is $tag, main has $VERSION."
+            exit 0
+          fi
+          # One try for each release: while its issue is open, only a run started by hand tries again.
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            open=$(gh issue list --repo "$GITHUB_REPOSITORY" --author "app/github-actions" --limit 100 \
+              --json number,title --jq ".[] | select(.title == \"Update to $tag failed\") | .number")
+            if [ -n "$open" ]; then
+              echo "$tag failed before, see issue $open. Close it to try again."
+              exit 0
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      # GitHub turns schedules off after 60 days without activity in the repository.
+      - name: Keep the schedule alive
+        if: always()
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/linux-update.yml/enable" || true
+
+  # Runs upstream's code, so it has no key and can't write: it hands the commits to the next job.
+  update:
+    needs: look
+    if: needs.look.outputs.tag != ''
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ needs.look.outputs.tag }}
+    steps:
+      # Without git, the checkout has no history to merge into.
+      - run: apt-get update -qq && apt-get install -qq -y --no-install-recommends git ca-certificates >/dev/null
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: linux/packaging/setup-ubuntu.sh
+      - name: Merge, build and test
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # update.sh takes upstream from "origin".
+          git remote set-url origin https://github.com/andyanthoine/LazyPoe2
+          mkdir -p /tmp/update
+          {
+            linux/update.sh "$TAG"
+            linux/packaging/version.sh "linux-$TAG-1"
+          } 2>&1 | tee /tmp/update/update.log
+          git add linux
+          git diff --cached --quiet || git commit -m "Linux wrapper: upstream ${TAG#v}"
+          git bundle create /tmp/update/update.bundle "$GITHUB_SHA..HEAD"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: update
+          path: /tmp/update/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  push:
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The workflow's own token can't change workflow files, and its pushes start no other workflow.
+      - env:
+          KEY: ${{ secrets.UPDATE_DEPLOY_KEY }}
+        run: '[ -n "$KEY" ] || { echo "The secret UPDATE_DEPLOY_KEY is missing: see linux/README.md." >&2; exit 1; }'
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.UPDATE_DEPLOY_KEY }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: update
+          path: ${{ runner.temp }}/update
+      # Refused if main has moved in the meantime.
+      - run: |
+          git fetch "$RUNNER_TEMP/update/update.bundle" HEAD
+          git push origin FETCH_HEAD:refs/heads/main
+
+  report:
+    needs: [look, update, push]
+    if: failure() && needs.look.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.look.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: update
+          path: update
+      - run: |
+          {
+            echo "Upstream's $TAG was not brought into \`main\`: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo "To do it by hand: \`linux/update.sh $TAG\`, then see \"When an update doesn't compile\" in \`linux/README.md\`."
+            echo "While this issue is open the update isn't tried again; close it to retry."
+            if [ -f update/update.log ]; then
+              printf '\nThe end of the log:\n\n~~~~~~text\n'
+              sed 's/\x1b\[[0-9;]*[A-Za-z]//g' update/update.log | tail -n 80 | tail -c 30000
+              printf '\n~~~~~~\n'
+            fi
+          } > body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Update to $TAG failed" --body-file body.md

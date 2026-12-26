@@ -2,7 +2,7 @@
 
 A wrapper around [LazyPoe2](https://github.com/andyanthoine/LazyPoe2), which is made for Windows.
 Everything about Linux is in this folder, but the main `README.md` and
-`.github/workflows/linux-packages.yml` (GitHub only takes workflows from there); every other file is
+`.github/workflows/linux-*.yml` (GitHub only takes workflows from there); every other file is
 upstream's, unchanged. It isn't meant to be merged there: please report Linux problems here, not to upstream's author.
 
 ## Install
@@ -27,12 +27,29 @@ To develop: `linux/models.sh` once, then `cd linux && ../node_modules/.bin/tauri
 ## Get a new upstream version
 
 ```sh
-linux/update.sh        # merges origin/main (another branch: linux/update.sh origin/beta)
+linux/update.sh        # merges origin/main (or: linux/update.sh origin/beta, linux/update.sh v0.3.46)
 ```
 
 It merges, checks that nothing outside this folder differs from upstream, brings upstream's version
 and dependencies into `linux/Cargo.toml` (`sync.mjs`), then builds and runs all the Rust tests.
 Commit what it changed in `linux/`.
+
+### Automatically
+
+`.github/workflows/linux-update.yml` does this every hour when upstream has a new release, and pushes
+the result to `main` if it builds and passes the tests. The packages are then built and tried, not
+published: try the new version, then make the tag (below). If it fails, nothing is pushed and an issue
+has the log; that release is tried again once the issue is closed, or with
+`gh workflow run linux-update.yml --repo phillipo6/LazyPoe2`.
+
+It needs issues turned on, and a key that may push:
+
+```sh
+gh repo edit phillipo6/LazyPoe2 --enable-issues
+ssh-keygen -t ed25519 -N "" -C "LazyPoe2 updates" -f ~/.ssh/lazypoe2-update
+gh repo deploy-key add ~/.ssh/lazypoe2-update.pub --allow-write --title "Linux update" --repo phillipo6/LazyPoe2
+gh secret set UPDATE_DEPLOY_KEY --repo phillipo6/LazyPoe2 < ~/.ssh/lazypoe2-update
+```
 
 ## Publish a release
 
