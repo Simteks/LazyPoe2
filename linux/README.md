@@ -48,14 +48,16 @@ a local container.
 
 ### The AUR
 
-The release also goes to the AUR as `lazypoe2-bin` once the repository has the key for it:
+Off for now: the AUR takes no new accounts (December 2026). Once it does, releases also go there as
+`lazypoe2-bin`, after this:
 
 1. Make an account on <https://aur.archlinux.org>, and a key for this alone:
    `ssh-keygen -t ed25519 -N "" -C "LazyPoe2 releases" -f ~/.ssh/aur-lazypoe2`
 2. Put `~/.ssh/aur-lazypoe2.pub` in the account's settings, "SSH Public Key".
 3. `gh secret set AUR_SSH_KEY --repo phillipo6/LazyPoe2 < ~/.ssh/aur-lazypoe2`
+4. `gh variable set AUR_PUBLISH --body true --repo phillipo6/LazyPoe2`
 
-Without it that step is left out. For a release published before: run its "aur" job again.
+The next release then publishes it.
 
 ## When an update doesn't compile
 
