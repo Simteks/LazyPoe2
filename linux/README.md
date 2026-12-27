@@ -37,10 +37,12 @@ Commit what it changed in `linux/`.
 ### Automatically
 
 `.github/workflows/linux-update.yml` does this every hour when upstream has a new release, and pushes
-the result to `main` if it builds and passes the tests. The packages are then built and tried, not
-published: try the new version, then make the tag (below). If it fails, nothing is pushed and an issue
-has the log; that release is tried again once the issue is closed, or with
-`gh workflow run linux-update.yml --repo phillipo6/LazyPoe2`.
+the result to `main` if it builds and passes the tests, with its release tag (`linux-v0.3.46-1`). The
+packages are then built, tried and published as below; the release links to upstream's. A version that
+`main` already has but that was never tagged is tagged too. If the update fails, nothing is pushed and an
+issue has the log; that release is tried again once the issue is closed, or with
+`gh workflow run linux-update.yml --repo phillipo6/LazyPoe2`. If the packages fail after the tag, there is
+no release: run the failed jobs of "Linux packages" again, or fix it and tag `-2`.
 
 It needs issues turned on, and a key that may push:
 
@@ -53,9 +55,11 @@ gh secret set UPDATE_DEPLOY_KEY --repo phillipo6/LazyPoe2 < ~/.ssh/lazypoe2-upda
 
 ## Publish a release
 
+New upstream versions are published by themselves (above). By hand, for a change of our own:
+
 ```sh
 git push fork main                                         # builds and tries the packages only
-git tag linux-v0.3.46-1 && git push fork linux-v0.3.46-1   # publishes them too
+git tag linux-v0.3.46-2 && git push fork linux-v0.3.46-2   # publishes them too
 ```
 
 The tag is upstream's version, which must be the one in `linux/Cargo.toml`, then our own count for it:
