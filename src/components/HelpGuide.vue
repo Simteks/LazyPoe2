@@ -80,6 +80,12 @@ const features = computed<Feature[]>(() => {
       key: keys?.hideout,
       text: "Types /hideout in the game chat.",
     },
+    {
+      icon: "settings",
+      name: "Your own chat commands and messages",
+      noKey: true,
+      text: "Optional: in Options → Chat commands, give a command such as /kills, or a message such as thanks, a key or a mouse button. One press sends it once, only while the game is in front. A message can be public.",
+    },
   ];
   return list.filter((f): f is Feature => !!f);
 });
