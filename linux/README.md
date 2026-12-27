@@ -71,6 +71,22 @@ is built there runs on newer systems too), installs and starts each package in c
 distributions, and only then publishes. The steps are the scripts in `packaging/`, which also run in
 a local container.
 
+### The key of the updates
+
+The app only installs an update signed with the key whose public half is
+`crates/tauri-plugin-updater/update.pub`. The release signs the packages with the private half, the
+secret `UPDATE_SIGNING_KEY`, and stops if it is missing or another one:
+
+```sh
+gh secret set UPDATE_SIGNING_KEY --repo phillipo6/LazyPoe2 < ~/.config/lazypoe2-release/update.key
+```
+
+Keep a copy of `update.key` somewhere safe, and never in the repository: GitHub doesn't give a secret
+back, and without the key the installed copies take no update any more (each must be installed by hand
+once). To replace it: `node_modules/.bin/tauri signer generate`, then its public half in `update.pub`.
+
+To try an update before there is one, build a package with `LAZYPOE2_UPDATE_LIST=http://…/latest.json`.
+
 ### The AUR
 
 Off for now: the AUR takes no new accounts (December 2026). Once it does, releases also go there as
@@ -95,6 +111,7 @@ stand-in it belongs to, with the signature of the real crate:
 | `clipboard-win` | `crates/clipboard-win` |
 | `tauri` (`hwnd()`, windows over the game) | `crates/tauri`, the rest is Tauri's own |
 | `tauri-plugin-global-shortcut` | `crates/tauri-plugin-global-shortcut` |
+| `tauri-plugin-updater` | `crates/tauri-plugin-updater` |
 
 `web/reader.ts` stands in for `src/wealth/reader.ts` in the same way (`vite.config.ts` swaps it): it
 calls upstream's, then reads more of the Currency tab's counts and empty cells in a 1440 px high game.
@@ -141,4 +158,6 @@ log, on the lines with `[linux]`.
 - Wealth needs a game from 1080 to 2880 pixels high, after the screen's scaling.
 - The trade site's login (travel to a hideout, off by default) is encrypted with a key kept in
   `~/.local/share/lazypoe2-secret/`, readable by you alone, instead of by Windows.
-- The built-in updater only has Windows versions: install the new package, or use `linux/update.sh`.
+- "Check for updates" looks at this fork's releases. A package is installed by the distribution's
+  package manager, after asking for the password; an AppImage replaces itself. A program you built
+  yourself doesn't update: use `linux/update.sh`.

@@ -117,6 +117,12 @@ jobs:
         with:
           name: packages
           path: packages
+      # Tauri's CLI, for the signatures: the version in package-lock.json, and nothing of it runs yet.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Sign the packages for the app's updater
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node linux/packaging/latest-json.mjs "$TAG" packages
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -127,7 +133,7 @@ jobs:
           sha256sum lazypoe2-* > SHA256SUMS
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "LazyPoe2 $VERSION for Linux ($RELEASE)" --notes-file ../notes.md \
-            lazypoe2-* SHA256SUMS
+            lazypoe2-* SHA256SUMS latest.json
 
   # Off while the AUR takes no new accounts: on with the repository variable AUR_PUBLISH = true.
   aur:

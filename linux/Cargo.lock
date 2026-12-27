@@ -2157,6 +2157,7 @@ dependencies = [
  "lazypoe2-global-shortcut",
  "lazypoe2-platform",
  "lazypoe2-tauri",
+ "lazypoe2-updater",
  "serde",
  "serde_json",
  "sha2",
@@ -2211,6 +2212,18 @@ dependencies = [
  "raw-window-handle",
  "tauri",
  "windows 0.101.0",
+]
+
+[[package]]
+name = "lazypoe2-updater"
+version = "0.1.0"
+dependencies = [
+ "lazypoe2-platform",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin-updater",
+ "tempfile",
 ]
 
 [[package]]

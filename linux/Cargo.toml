@@ -34,16 +34,17 @@ windows-future = { path = "crates/windows-future" }
 clipboard-win = { path = "crates/clipboard-win" }
 tauri = { package = "lazypoe2-tauri", path = "crates/tauri", features = ["tray-icon"] }
 tauri-plugin-global-shortcut = { package = "lazypoe2-global-shortcut", path = "crates/tauri-plugin-global-shortcut" }
+tauri-plugin-updater = { package = "lazypoe2-updater", path = "crates/tauri-plugin-updater" }
 
-# The real ones behind two of them: Tauri's build script reads their permissions from here.
+# The real ones behind three of them: Tauri's build script reads their permissions from here.
 tauri-real = { package = "tauri", version = "2" }
 global-shortcut-real = { package = "tauri-plugin-global-shortcut", version = "2.4.1" }
+updater-real = { package = "tauri-plugin-updater", version = "2.14.1" }
 
 # upstream (written by sync.mjs from ../src-tauri/Cargo.toml, don't edit)
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 arboard = "3.7.0"
-tauri-plugin-updater = "2.14.1"
 tauri-plugin-process = "2.4.0"
 tauri-plugin-opener = "2.7.3"
 hmac = "0.13.0"

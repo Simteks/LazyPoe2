@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const file = (path) => fileURLToPath(new URL(path, import.meta.url));
-const STAND_INS = ["windows", "windows-future", "clipboard-win", "tauri", "tauri-plugin-global-shortcut"];
+const STAND_INS = ["windows", "windows-future", "clipboard-win", "tauri", "tauri-plugin-global-shortcut", "tauri-plugin-updater"];
 
 const upstream = readFileSync(file("../src-tauri/Cargo.toml"), "utf8").replaceAll("\r\n", "\n");
 const version = upstream.match(/^version = "(.+)"$/m)?.[1];

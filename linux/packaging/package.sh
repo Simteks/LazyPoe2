@@ -8,6 +8,8 @@ name="lazypoe2-$VERSION-$RELEASE-x86_64"
 out="$PWD/linux/target/packages"
 rm -rf "$out"
 mkdir -p "$out"
+# For the updater: which of our releases of this version the program is.
+export LAZYPOE2_RELEASE=$RELEASE
 
 # linuxdeploy is an AppImage itself, and containers have no FUSE.
 APPIMAGE_EXTRACT_AND_RUN=1 linux/build.sh --bundles appimage --config packaging/appimage.conf.json -- --locked
