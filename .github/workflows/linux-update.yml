@@ -1,6 +1,7 @@
 # Linux only (see linux/README.md): looks every hour for a new upstream release, merges it with
-# linux/update.sh and, when it builds and passes its tests, pushes it to main. "Linux packages" then
-# builds the packages; publishing them stays a tag made by hand. When it fails, it opens an issue.
+# linux/update.sh and, when it builds and passes its tests, pushes it to main with its release tag
+# (linux-v0.3.46-1). For that tag "Linux packages" builds and tries the packages, then publishes them
+# as a GitHub release that links to upstream's. When the update fails, it opens an issue.
 name: Linux update
 
 on:
@@ -25,6 +26,7 @@ jobs:
       actions: write
     outputs:
       tag: ${{ steps.look.outputs.tag }}
+      release: ${{ steps.look.outputs.release }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -38,6 +40,15 @@ jobs:
           fi
           eval "$(linux/packaging/version.sh)"
           if [ "$(printf '%s\n' "$VERSION" "${tag#v}" | sort -V | tail -1)" = "$VERSION" ]; then
+            # Merged by hand, for instance: main has the version, but no tag of ours was made for it.
+            if [ "v$VERSION" = "$tag" ]; then
+              tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/linux-$tag-" --jq length)
+              if [ "$tags" = 0 ]; then
+                echo "main has $VERSION, not released yet: tagging it."
+                echo "release=linux-$tag-1" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
             echo "Nothing to do: upstream's newest release is $tag, main has $VERSION."
             exit 0
           fi
@@ -100,7 +111,7 @@ jobs:
           retention-days: 14
 
   push:
-    needs: update
+    needs: [look, update]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -116,10 +127,33 @@ jobs:
         with:
           name: update
           path: ${{ runner.temp }}/update
-      # Refused if main has moved in the meantime.
-      - run: |
+      # Both or neither: refused if main has moved in the meantime.
+      - env:
+          TAG: ${{ needs.look.outputs.tag }}
+        run: |
           git fetch "$RUNNER_TEMP/update/update.bundle" HEAD
-          git push origin FETCH_HEAD:refs/heads/main
+          commit=$(git rev-parse FETCH_HEAD)
+          git push --atomic origin "$commit:refs/heads/main" "$commit:refs/tags/linux-$TAG-1"
+
+  # Only the tag, for a version that main already has.
+  tag:
+    needs: look
+    if: needs.look.outputs.release != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # With the key too: a tag pushed with the workflow's own token starts no other workflow.
+      - env:
+          KEY: ${{ secrets.UPDATE_DEPLOY_KEY }}
+        run: '[ -n "$KEY" ] || { echo "The secret UPDATE_DEPLOY_KEY is missing: see linux/README.md." >&2; exit 1; }'
+      - uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.UPDATE_DEPLOY_KEY }}
+      - env:
+          RELEASE_TAG: ${{ needs.look.outputs.release }}
+        run: |
+          linux/packaging/version.sh "$RELEASE_TAG"
+          git push origin "HEAD:refs/tags/$RELEASE_TAG"
 
   report:
     needs: [look, update, push]
