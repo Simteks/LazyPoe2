@@ -1,12 +1,11 @@
 # Linux only (see linux/README.md): builds the packages and tries them on real distributions.
-# A tag such as linux-v0.3.46-1 also publishes them as a GitHub release, then on the AUR.
+# Runs for a tag such as linux-v0.3.46-1, and publishes them as a GitHub release, then on the AUR.
+# Started by hand on a branch, it only builds and tries them.
 name: Linux packages
 
 on:
   push:
-    branches: [main]
     tags: ["linux-v*"]
-    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 permissions:

@@ -58,9 +58,12 @@ gh secret set UPDATE_DEPLOY_KEY --repo phillipo6/LazyPoe2 < ~/.ssh/lazypoe2-upda
 New upstream versions are published by themselves (above). By hand, for a change of our own:
 
 ```sh
-git push fork main                                         # builds and tries the packages only
-git tag linux-v0.3.46-2 && git push fork linux-v0.3.46-2   # publishes them too
+git push fork main
+git tag linux-v0.3.46-2 && git push fork linux-v0.3.46-2   # builds, tries and publishes the packages
 ```
+
+A push to `main` alone builds nothing. To build and try the packages without publishing them:
+`gh workflow run linux-packages.yml --repo phillipo6/LazyPoe2`.
 
 The tag is upstream's version, which must be the one in `linux/Cargo.toml`, then our own count for it:
 `-2` for a second release of the same version. The workflow runs the tests, builds on Ubuntu 22.04 (what
