@@ -62,6 +62,7 @@ const sections = computed<Section[]>(() => {
       key: k?.advancedCrafting,
       steps: [
         "Open it with the hammer button on an item, with the Advanced Crafting button of its price check, or with its own shortcut: it has none until you choose one in Options → Shortcuts.",
+        "At first, only the methods that work on the item as it is now are listed. Untick “Only what works on this item” to see the others, each with the reason.",
         "Open a family or search a method. ✓ works on the item as it is now, ? depends on something the copy doesn't say, ✗ doesn't work and says why.",
         "Pick a method, its omens, then the result: the simulated item changes and the next methods follow it. Undo last step, Reset to the copied item, and the total cost are beside it.",
         "Two opposite omens can't be active together: the last one clicked stays. An omen that would do nothing on the item is greyed out, says why and isn't counted in the cost.",
@@ -95,7 +96,10 @@ const sections = computed<Section[]>(() => {
       steps: [
         "Hover an item and press {key}: its modifiers show as rows, the best ones already ticked.",
         "Untick a row, move a slider or type a value, then search: the cheapest offers show in the overlay.",
+        "The same search asked again shortly after shows the same result, with its age, and sends nothing: Refresh asks the trade site again. When the site asks to wait, the seconds left are shown.",
+        "Open a listing's item with the eye, then “Compare with my item”: what you gain, lose or change by taking it instead of the item you copied. Nothing more is sent to the trade site.",
         "Corrupted, Mirrored, Sanctified, Fractured: the search leaves none out at first, whatever the state of your item. To keep only these items, or leave them out, choose Yes or No in the lists.",
+        "Normal (white) and magic (blue) items are searched among items of the same rarity; rare ones whatever the rarity. Change it in the Rarity list, or in Options → Price check.",
         "Enchantments and instilled passive skills have their own rows, unticked at first: tick one to search for it.",
         "The item's sockets have their own rows too, unticked at first. The copy doesn't say if one holds a Socket-Bound augment: the total counts those, Augmentable Sockets doesn't.",
         "Currency, runes, essences, fragments…: their poe.ninja price with the last 7 days, and the exchange's sellers.",
@@ -114,6 +118,8 @@ const sections = computed<Section[]>(() => {
       steps: [
         "Off by default, and at your own risk: read the warning and More information about this in Options → Price check. Tick the box, turn it on, then save your trade-site login.",
         "A house button then shows next to the Instant Buyout offers and the exchange's sellers. One click sends one travel request; none is sent without your click.",
+        "While it is on and a login is saved, your login also goes to the trade site with your price checks and searches, not only with a travel.",
+        "When the site recognises the account, it allows more searches: up to 60 in 5 minutes instead of 30, but still 15 a minute (measured on 27 December 2026). This isn't guaranteed: GGG can change these limits, and you may still have to wait. Travel remains at your own risk: don't turn it on just for this.",
         "When the trade site refuses or asks to wait, LazyPoe2 says so and doesn't try again by itself.",
         "Turn off, in the same place, removes the buttons and deletes your login from this PC.",
       ].map((step) => t(step)),

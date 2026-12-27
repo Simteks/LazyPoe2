@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.3.47
+
+**A listing compared with your item**
+
+- Price check and Advanced Trading: once a listing's item is opened with the eye, "Compare with my item" puts it side by side with the item you copied; a second click closes it. What you gain, lose or change by taking the listing: damage and defences (at 20% quality on both sides while the item can still be improved), attack speed, critical hit chance, block, Runic Ward, sockets, life, mana, attributes and resistances, every other line of the modifiers, runes, enchantments, implicits and granted skills, and both gear scores when the score is on. The site adds up the lines of a same stat: your item's are added up the same way, and lines are matched by the trade site's own number for the stat, so an item copied in another language is compared too. The lines of your item LazyPoe2 can't name are listed as not compared, never as lost.
+- It reads the answer the overlay already has: no request to the trade site. No button without a copied item, for currency and gems, nor with an unidentified item or a simple copy (Ctrl + C, without the modifiers).
+- The gear score of a listing counts each modifier once, as on your own item: a modifier the site writes on two lines counted twice, and two modifiers added up in one line counted as one.
+
+**Normal and magic items searched in their own rarity**
+
+- A normal (white) item is now searched among normal items, and a magic (blue) one among magic items, everywhere a search starts from a copied item: the price check, the trade site, Advanced Trading. Rare items are searched as before (every rarity but unique), and uniques don't change. The kinds of items that don't come in several rarities (currency, gems, keys, coins…) get no filter.
+- A third choice in Options → Price check → Rarity searched at first, on by default. It is also turned on once for existing players who had "No rarity filter", the former default; "The item's own rarity" is kept, and a "No rarity filter" chosen from now on stays. The rarity can still be changed for each search.
+
+**The bases of the same type, in the price check too**
+
+- Price check (Alt + F): hovering the item's name lists the bases of the same type with their level and base values, the item's own marked, as in the mod check (Alt + V). Items without a known base (gems, currency…) have no list.
+
+**Advanced Crafting lists what works first**
+
+- "Only what works on this item" is now ticked at first. How many methods it hides is written above the list, also when a search only finds methods that don't work on the item: untick the box to see them, each with the reason.
+
+**Fewer wasted trade searches**
+
+- The same search asked again within two minutes (the price check closed and opened again on the same item, a view left and opened again, Search pressed twice) is no longer sent to the trade site: the result is shown again, with its age. The new Refresh button, above the listings, sends it for real. Nothing is refreshed by itself.
+- When the trade site asks to wait, the time left is counted down, in minutes and seconds. A wait is never shortened by a later answer, nor by signing in or out.
+- LazyPoe2 now follows the trade site's own count of your requests when it is higher than its own, to stop before the site blocks searches for minutes. Several limits in one answer (by account, by internet address) are read whatever their case and spaces.
+- Travel to a seller's hideout (optional, off by default): while it is on and a login is saved, your login now also goes with the searches, no longer only with a travel and the offers. There is nothing to set: a login saved, searches go with your account; none, without. To avoid it, sign out or turn travel off in Options → Price check. The warning, the explanation, the help and the README say so. Idea: FXKrueger (pull request 14).
+- When the site recognises the account, it allows more searches: measured on 27 December 2026, up to 60 in 5 minutes instead of 30, and 600 in 3 hours instead of 6; still 15 a minute, and at most 3 in 5 seconds for the account. This isn't guaranteed: GGG can change these limits, and waits remain possible. LazyPoe2 follows all of them at once, and starts with the lower ones until the site has answered. Travel remains at your own risk: don't turn it on just for this.
+- The log now has one line per search sent, with the limits the site gives, whether it recognised the account and how long the answer took, and a shorter one for its offers: nothing about you or your search.
+- If the trade site refuses the login (401 or 403), or no longer recognises it (several Instant Buyout offers of several sellers, and not one travel ticket), it isn't sent any more: searches go without your account, and a short note asks for a new one, in the price check and in the options. Nothing extra is sent to find out, and the saved login isn't deleted. Options → Price check says whether searches go with your account.
+- The search of the crafting methods is faster.
+
+**Other fixes**
+
+- Fixed: Lesser, normal and Greater essences were offered on a magic item that already has a modifier of the guaranteed one's family, though the game refuses them (Greater Essence of Opulence on a ring with an item rarity suffix; the rarity prefix is another family and doesn't prevent it). The same for a Perfect or Corrupted essence, an alloy or an emotion when that modifier can't be the one removed (Fractured, for example). Advanced Crafting and the currency bar say why.
+- Fixed: when the price of an essence, an alloy or a liquid emotion was missing (poe.ninja unavailable, or no price known), a long message squeezed the modifier it guarantees out of its frame. The list now says "price unknown", and in a narrow window the modifier goes under its name. The same happened with prices shown in several currencies.
+
 ## 0.3.46
 
 **The mod check shows runes, enchantments, implicits and granted skills**

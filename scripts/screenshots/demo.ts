@@ -136,6 +136,7 @@ const settings = {
   theme: params.get("theme") ?? "glass",
   themeMigrated: true,
   glassMigrated: true,
+  rarityMigrated: true,
   language: params.get("lang") ?? "en",
   showChances: true,
   // &marks=1: a few waystone mods marked, and a second profile.
@@ -200,7 +201,7 @@ const settings = {
   defaultCurrencies: (params.get("pick") ?? "").split(",").filter(Boolean),
   currencyMulti: params.get("multi") === "1",
   prices: { enabled: true, league: "", units: (params.get("units") ?? "exalted").split(",") },
-  trade: { sameBase: false, minPercent: 100, saleType: "securable", tickTierMin: 1, tickTier: 2, bestTiers: 2, listings: 10, totals: "both", uniqueTicks: "rolled", alwaysTick: [], startTicks: "settings", account: "", rarityFilter: "none" },
+  trade: { sameBase: false, minPercent: 100, saleType: "securable", tickTierMin: 1, tickTier: 2, bestTiers: 2, listings: 10, totals: "both", uniqueTicks: "rolled", alwaysTick: [], startTicks: "settings", account: "", rarityFilter: "normal-magic" },
   chatCommands: params.get("chat") === "1",
   travelAccepted: 0,
   playedCommand: params.get("played") === "1",
@@ -226,7 +227,7 @@ mockWindows(view === "overlay" ? "overlay" : "main");
 interface Saved { id: string; kind: string; name: string; [key: string]: unknown }
 /** The saved crafts and trades, kept while the page is open. */
 let saved: Saved[] = [];
-let travel = { on: !!params.get("travel"), login: params.get("travel") === "login" };
+let travel = { on: !!params.get("travel"), login: params.get("travel") === "login", state: params.get("login") ?? "unknown" };
 mockIPC(
   (cmd, args) => {
     switch (cmd) {
@@ -282,18 +283,18 @@ mockIPC(
             ...stashNames.map((id, i) => ({ id, primaryValue: 0.0002 * (i + 1) ** 2 })),
           ],
         };
-      // &travel=on|login: turned on, without or with a (made up) login.
+      // &travel=on|login: turned on, without or with a (made up) login. &login=recognised|ignored|refused.
       case "travel_status":
         return travel;
       case "travel_turn_on":
-        travel = { on: true, login: false };
+        travel = { on: true, login: false, state: "unknown" };
         return travel;
       case "travel_turn_off":
-        travel = { on: false, login: false };
+        travel = { on: false, login: false, state: "unknown" };
         return travel;
       case "travel_sign_in":
       case "travel_sign_out":
-        travel = { on: true, login: cmd === "travel_sign_in" };
+        travel = { on: true, login: cmd === "travel_sign_in", state: "unknown" };
         return travel;
       case "trade_travel":
         // &refuse=…: the error of the app.
@@ -318,6 +319,9 @@ mockIPC(
           ),
         };
       case "trade_search":
+        // &wait=…: the trade site asks to wait. &age=…: the same search, reused (Refresh sends it).
+        if (params.get("wait")) throw `wait:${params.get("wait")}`;
+        if (params.get("age") && !(args as { fresh: boolean }).fresh) return { id: "demo", total: 1234, result: Array.from({ length: 30 }, (_, i) => `l${i}`), age: Number(params.get("age")) };
         return { id: "demo", total: 1234, result: Array.from({ length: 30 }, (_, i) => `l${i}`) };
       case "trade_fetch":
         return (args as { ids: string[] }).ids.map((id, i) => ({
@@ -333,10 +337,13 @@ mockIPC(
             ilvl: 80,
             name: ["Eagle Core", "Storm Bolt", "Dread Thirst"][i % 3],
             typeLine: "Siege Crossbow",
+            baseType: "Siege Crossbow",
+            rarity: "Rare",
             properties: [
               { name: "[Crossbow]", values: [] },
               { name: "[Quality]", values: [["+20%", 1]] },
               { name: "[Physical] Damage", values: [["48-191", 1]] },
+              { name: "[Critical|Critical Hit] Chance", values: [["5.00%", 0]] },
               { name: "Attacks per Second", values: [["1.65", 0]] },
             ],
             implicitMods: ["Grenade Skills have +1 Cooldown Use"],

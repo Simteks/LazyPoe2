@@ -235,6 +235,16 @@ export const ES: Record<string, string> = {
   "Ring 1": "Anillo 1",
   "Ring 2": "Anillo 2",
   "Ring 3": "Anillo 3",
+  "Open a listing's item with the eye, then “Compare with my item”: what you gain, lose or change by taking it instead of the item you copied. Nothing more is sent to the trade site.": "Abra el objeto de un anuncio con el ojo y luego «Comparar con mi objeto»: lo que gana, pierde o cambia al elegirlo en lugar del objeto copiado. No se envía nada más al sitio de comercio.",
+  "Compare with my item": "Comparar con mi objeto",
+  "Compare this listing with the item you copied: what you gain and lose by taking it.": "Comparar este anuncio con el objeto que copió: lo que gana y pierde al elegirlo.",
+  "This listing": "Este anuncio",
+  "Your item: {name}": "Su objeto: {name}",
+  "No difference between these two items.": "Ninguna diferencia entre estos dos objetos.",
+  "Not compared: lines of your item LazyPoe2 doesn't recognise. A gain above can be one of them.": "Sin comparar: líneas de su objeto que LazyPoe2 no reconoce. Una ganancia de arriba puede ser una de ellas.",
+  "The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Nothing here says which one is better for your character.": "La diferencia es este anuncio − su objeto. Las defensas y el DPS son los de 20% de calidad mientras el objeto aún se pueda mejorar. Nada aquí indica cuál es mejor para su personaje.",
+  "Critical Hit Chance": "Probabilidad de golpe crítico",
+  "Block Chance": "Probabilidad de bloqueo",
   "Compare with my gear ({slot})": "Comparar con mi equipo ({slot})",
   "Replace my gear ({slot})": "Reemplazar mi equipo ({slot})",
   "This is my gear ({slot})": "Este es mi equipo ({slot})",
@@ -653,6 +663,10 @@ export const ES: Record<string, string> = {
   "Colour of the highlight": "Color del resaltado",
   "Its price label is drawn in this colour, so the best reward of a list (tome, stash tab…) shows at a glance.": "Su etiqueta de precio se dibuja en este color, para ver de un vistazo la mejor recompensa de una lista (tomo, pestaña de alijo…).",
   "Rarity searched at first (it can be changed in the price check)": "Rareza buscada al inicio (se puede cambiar en la consulta de precio)",
+  "Normal items as Normal, magic items as Magic; rare items: no rarity filter":
+    "Objetos normales como Normal, objetos mágicos como Mágico; objetos raros: sin filtro de rareza",
+  "Normal (white) and magic (blue) items are searched among items of the same rarity; rare ones whatever the rarity. Change it in the Rarity list, or in Options → Price check.":
+    "Los objetos normales (blancos) y mágicos (azules) se buscan entre los objetos de la misma rareza; los raros, sea cual sea la rareza. Cámbielo en la lista Rareza o en Opciones → Consulta de precio.",
   "No rarity filter: magic and rare items alike": "Sin filtro de rareza: objetos mágicos y raros por igual",
   "The item's own rarity (a magic item: magic items only)": "La rareza del propio objeto (un objeto mágico: solo objetos mágicos)",
   "no key": "sin tecla",
@@ -847,11 +861,39 @@ export const ES: Record<string, string> = {
   "Leave it off, and use the button on the official trade site.": "Déjelo desactivado y use el botón del sitio de comercio oficial.",
   "What LazyPoe2 does with your login": "Qué hace LazyPoe2 con su sesión",
   "It is encrypted on this PC: only your Windows account can read it.": "Está cifrada en este PC: solo su cuenta de Windows puede leerla.",
-  "It is sent only to www.pathofexile.com, over HTTPS: when you travel and, while this is on, with the offers of your price checks and searches, because the site only gives the travel ticket to a logged-in account.": "Solo se envía a www.pathofexile.com, por HTTPS: cuando viaja y, mientras esto esté activado, cuando sus consultas de precio y búsquedas piden las ofertas, porque el sitio solo da el boleto de viaje a una cuenta con la sesión iniciada.",
+  "It is sent only to www.pathofexile.com, over HTTPS: when you travel and, while this is on, with each of your price checks and searches and the offers they ask for. The site only gives the travel ticket to a logged-in account.":
+    "Solo se envía a www.pathofexile.com, por HTTPS: cuando viaja y, mientras esto esté activado, con cada una de sus consultas de precio y búsquedas y con las ofertas que piden. El sitio solo da el boleto de viaje a una cuenta con la sesión iniciada.",
+  "The trade site limits searches: try again in {min} min {secs} s.":
+    "El sitio de comercio limita las búsquedas: inténtelo de nuevo en {min} min {secs} s.",
+  "The wait asked by the trade site is over: you can search again.":
+    "La espera pedida por el sitio de comercio ha terminado: puede buscar de nuevo.",
+  "Same search as {age} ago: result reused, nothing sent.":
+    "La misma búsqueda que hace {age}: resultado reutilizado, no se ha enviado nada.",
+  "Searched {age} ago.":
+    "Búsqueda hecha hace {age}.",
+  "Sends this search to the trade site again, for the current offers. It counts towards the site's limit.":
+    "Envía de nuevo esta búsqueda al sitio de comercio, para ver las ofertas actuales. Cuenta para el límite del sitio.",
+  "While a login is saved here, it doesn't only go with a travel: it also goes to www.pathofexile.com with each price check and each search, so the site can link them to your account. To avoid it, sign out or turn this off: searches then go without an account.":
+    "Mientras haya una sesión guardada aquí, no solo se envía con un viaje: también se envía a www.pathofexile.com con cada consulta de precio y cada búsqueda, así que el sitio puede vincularlas a su cuenta. Para evitarlo, cierre la sesión o desactive esto: las búsquedas se envían entonces sin cuenta.",
+  "Login not recognised or expired: searches go without your account. Save a new one in Options → Price check.":
+    "Sesión no reconocida o caducada: las búsquedas se envían sin su cuenta. Guarde una nueva en Opciones → Consulta de precio.",
+  "Searches: with your account.":
+    "Búsquedas: con su cuenta.",
+  "Searches: with your account, recognised by the trade site.":
+    "Búsquedas: con su cuenta, reconocida por el sitio de comercio.",
+  "Searches: without an account.":
+    "Búsquedas: sin cuenta.",
+  "When the site recognises the account, it allows more searches: up to 60 in 5 minutes instead of 30, but still 15 a minute (measured on 27 December 2026). This isn't guaranteed: GGG can change these limits, and you may still have to wait. Travel remains at your own risk: don't turn it on just for this.":
+    "Cuando el sitio reconoce la cuenta, permite más búsquedas: hasta 60 en 5 minutos en lugar de 30, pero siguen siendo 15 por minuto (medido el 27 de diciembre de 2026). No está garantizado: GGG puede cambiar estos límites y es posible que aún tenga que esperar. El viaje sigue siendo bajo su propia responsabilidad: no lo active solo para esto.",
+  "While it is on and a login is saved, your login also goes to the trade site with your price checks and searches, not only with a travel.":
+    "Mientras esté activado y haya una sesión guardada, esta también se envía al sitio de comercio con sus consultas de precio y búsquedas, no solo con un viaje.",
+  "The same search asked again shortly after shows the same result, with its age, and sends nothing: Refresh asks the trade site again. When the site asks to wait, the seconds left are shown.":
+    "La misma búsqueda repetida poco después muestra el mismo resultado, con su antigüedad, y no envía nada: Actualizar vuelve a preguntar al sitio de comercio. Cuando el sitio pide esperar, se muestran los segundos restantes.",
   "It is never written in the logs, the exported files or the diagnostic info.": "Nunca se escribe en los registros, los archivos exportados ni la información de diagnóstico.",
   "“Turn off” and “Sign out” delete it from this PC.": "«Desactivar» y «Cerrar sesión» la eliminan de este PC.",
   "Official pages read on 23 December 2026: they may have changed since.": "Páginas oficiales leídas el 23 de diciembre de 2026: pueden haber cambiado desde entonces.",
-  "Optional, off by default, at your own risk: a house button next to the offers. GGG hasn't documented it for other apps, and your account could be sanctioned. Read Options → Price check before turning it on.": "Opcional, desactivado de forma predeterminada, bajo su propia responsabilidad: un botón con una casa junto a las ofertas. GGG no lo ha documentado para otras aplicaciones y su cuenta podría ser sancionada. Lea Opciones → Consulta de precio antes de activarlo.",
+  "Optional, off by default, at your own risk: a house button next to the offers. It needs your trade-site login, which then also goes with your searches. GGG hasn't documented it for other apps, and your account could be sanctioned. Read Options → Price check before turning it on.":
+    "Opcional, desactivado de forma predeterminada, bajo su propia responsabilidad: un botón con una casa junto a las ofertas. Requiere su sesión del sitio de comercio, que entonces también se envía con sus búsquedas. GGG no lo ha documentado para otras aplicaciones y su cuenta podría ser sancionada. Lea Opciones → Consulta de precio antes de activarlo.",
   "Off by default, and at your own risk: read the warning and More information about this in Options → Price check. Tick the box, turn it on, then save your trade-site login.": "Desactivado de forma predeterminada y bajo su propia responsabilidad: lea la advertencia y «Más información sobre esto» en Opciones → Consulta de precio. Marque la casilla, actívelo y guarde su sesión del sitio de comercio.",
   "A house button then shows next to the Instant Buyout offers and the exchange's sellers. One click sends one travel request; none is sent without your click.": "Entonces aparece un botón con una casa junto a las ofertas de Compra inmediata y a los vendedores del intercambio. Un clic envía una solicitud de viaje; ninguna sale sin su clic.",
   "When the trade site refuses or asks to wait, LazyPoe2 says so and doesn't try again by itself.": "Cuando el sitio de comercio rechaza o pide esperar, LazyPoe2 lo dice y no vuelve a intentarlo por sí solo.",
@@ -1580,6 +1622,10 @@ export const ES: Record<string, string> = {
   "Omens": "Augurios",
   "Omens that change it": "Augurios que lo cambian",
   "Only a suffix can take a Bloodmark.": "Solo un sufijo puede recibir una marca de sangre.",
+  "Hidden: {n}. They don't work on this item as it is now, or are only for information. Untick “Only what works on this item” to see them.":
+    "Ocultos: {n}. No funcionan en este objeto tal como está, o solo son informativos. Desmarque «Solo lo que funciona en este objeto» para verlos.",
+  "At first, only the methods that work on the item as it is now are listed. Untick “Only what works on this item” to see the others, each with the reason.":
+    "Al inicio solo se muestran los métodos que funcionan en el objeto tal como está. Desmarque «Solo lo que funciona en este objeto» para ver los demás, cada uno con el motivo.",
   "Only what works on this item": "Solo lo que funciona en este objeto",
   "Open a family or search a method. ✓ works on the item as it is now, ? depends on something the copy doesn't say, ✗ doesn't work and says why.": "Abra una familia o busque un método. ✓ funciona en el objeto tal como está ahora, ? depende de algo que la copia no indica, ✗ no funciona e indica por qué.",
   "Open it with the hammer button on an item, with the Advanced Crafting button of its price check, or with its own shortcut: it has none until you choose one in Options → Shortcuts.": "Ábrala con el botón del martillo de un objeto, con el botón Fabricación avanzada de su consulta de precio o con su propio atajo: no tiene ninguno hasta que usted elija uno en Opciones → Atajos.",

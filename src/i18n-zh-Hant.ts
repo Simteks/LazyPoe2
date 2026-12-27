@@ -252,6 +252,16 @@ export const ZH_HANT: Record<string, string> = {
   "Ring 1": "戒指 1",
   "Ring 2": "戒指 2",
   "Ring 3": "戒指 3",
+  "Open a listing's item with the eye, then “Compare with my item”: what you gain, lose or change by taking it instead of the item you copied. Nothing more is sent to the trade site.": "用眼睛按鈕開啟販售物品，再按「與我的物品比較」：選擇它而非你複製的物品時，會得到、失去或改變什麼。不會再向交易網站送出任何內容。",
+  "Compare with my item": "與我的物品比較",
+  "Compare this listing with the item you copied: what you gain and lose by taking it.": "將此販售物品與你複製的物品比較：選擇它會得到與失去什麼。",
+  "This listing": "此販售物品",
+  "Your item: {name}": "你的物品：{name}",
+  "No difference between these two items.": "這兩件物品沒有差異。",
+  "Not compared: lines of your item LazyPoe2 doesn't recognise. A gain above can be one of them.": "未比較：LazyPoe2 無法辨識你物品上的這些詞綴。上方的提升可能就是其中之一。",
+  "The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Nothing here says which one is better for your character.": "差異為此販售物品 − 你的物品。只要物品仍可改良，防禦與 DPS 皆以 20% 品質計算。此處不會說明哪一件更適合你的角色。",
+  "Critical Hit Chance": "暴擊率",
+  "Block Chance": "格擋率",
   "Compare with my gear ({slot})": "與我的裝備比較（{slot}）",
   "Replace my gear ({slot})": "取代我的裝備（{slot}）",
   "This is my gear ({slot})": "這是我的裝備（{slot}）",
@@ -751,6 +761,10 @@ export const ZH_HANT: Record<string, string> = {
   "Its price label is drawn in this colour, so the best reward of a list (tome, stash tab…) shows at a glance.":
     "它的價格標籤會以此顏色繪製，讓清單（典籍、倉庫頁…）中最好的獎勵一目了然。",
   "Rarity searched at first (it can be changed in the price check)": "一開始搜尋的稀有度（可在查價中變更）",
+  "Normal items as Normal, magic items as Magic; rare items: no rarity filter":
+    "普通物品搜尋普通，魔法物品搜尋魔法；稀有物品：不篩選稀有度",
+  "Normal (white) and magic (blue) items are searched among items of the same rarity; rare ones whatever the rarity. Change it in the Rarity list, or in Options → Price check.":
+    "普通（白色）與魔法（藍色）物品會在相同稀有度的物品中搜尋；稀有物品則不限稀有度。可在「稀有度」清單或「選項 → 查價」中變更。",
   "No rarity filter: magic and rare items alike": "不篩選稀有度：魔法與稀有物品皆可",
   "The item's own rarity (a magic item: magic items only)": "物品本身的稀有度（魔法物品：僅限魔法物品）",
   "no key": "無按鍵",
@@ -998,15 +1012,41 @@ export const ZH_HANT: Record<string, string> = {
   "What LazyPoe2 does with your login": "LazyPoe2 如何處理您的登入",
   "It is encrypted on this PC: only your Windows account can read it.":
     "它在這台電腦上加密：只有您的 Windows 帳戶能讀取。",
-  "It is sent only to www.pathofexile.com, over HTTPS: when you travel and, while this is on, with the offers of your price checks and searches, because the site only gives the travel ticket to a logged-in account.":
-    "它只會透過 HTTPS 傳送到 www.pathofexile.com：在您前往時，以及此功能開啟期間隨查價與搜尋的刊登一起傳送，因為網站只向已登入的帳號提供前往憑證。",
+  "It is sent only to www.pathofexile.com, over HTTPS: when you travel and, while this is on, with each of your price checks and searches and the offers they ask for. The site only gives the travel ticket to a logged-in account.":
+    "它只會透過 HTTPS 傳送到 www.pathofexile.com：在您前往時，以及此功能開啟期間，隨您的每次查價與搜尋及其刊登一起傳送。網站只向已登入的帳號提供前往憑證。",
+  "The trade site limits searches: try again in {min} min {secs} s.":
+    "交易網站限制搜尋次數：請在 {min} 分 {secs} 秒後再試。",
+  "The wait asked by the trade site is over: you can search again.":
+    "交易網站要求的等待已結束：您可以再次搜尋。",
+  "Same search as {age} ago: result reused, nothing sent.":
+    "與 {age}前的搜尋相同：沿用原結果，未傳送任何內容。",
+  "Searched {age} ago.":
+    "{age}前搜尋。",
+  "Sends this search to the trade site again, for the current offers. It counts towards the site's limit.":
+    "將此搜尋再次傳送到交易網站，以取得目前的刊登。這會計入網站的次數限制。",
+  "While a login is saved here, it doesn't only go with a travel: it also goes to www.pathofexile.com with each price check and each search, so the site can link them to your account. To avoid it, sign out or turn this off: searches then go without an account.":
+    "只要這裡儲存了登入，它不只在前往時傳送：每次查價與每次搜尋也會一併傳送到 www.pathofexile.com，因此網站可以將它們與您的帳號連結。若要避免，請登出或關閉此功能：之後的搜尋就不會使用帳號。",
+  "Login not recognised or expired: searches go without your account. Save a new one in Options → Price check.":
+    "登入未被識別或已過期：搜尋不會使用您的帳號。請在「選項 → 查價」中儲存新的登入。",
+  "Searches: with your account.":
+    "搜尋：使用您的帳號。",
+  "Searches: with your account, recognised by the trade site.":
+    "搜尋：使用您的帳號，交易網站已識別。",
+  "Searches: without an account.":
+    "搜尋：不使用帳號。",
+  "When the site recognises the account, it allows more searches: up to 60 in 5 minutes instead of 30, but still 15 a minute (measured on 27 December 2026). This isn't guaranteed: GGG can change these limits, and you may still have to wait. Travel remains at your own risk: don't turn it on just for this.":
+    "網站識別帳號時，會允許更多搜尋：5 分鐘內最多 60 次，而非 30 次，但每分鐘仍為 15 次（2026 年 12 月 27 日測得）。這並非保證：GGG 可能會更改這些限制，您仍可能需要等待。前往功能的風險仍由您自負：請勿只為此而開啟。",
+  "While it is on and a login is saved, your login also goes to the trade site with your price checks and searches, not only with a travel.":
+    "此功能開啟且已儲存登入時，您的登入也會隨查價與搜尋傳送到交易網站，而不只是在前往時。",
+  "The same search asked again shortly after shows the same result, with its age, and sends nothing: Refresh asks the trade site again. When the site asks to wait, the seconds left are shown.":
+    "短時間內再次進行相同的搜尋，會顯示相同的結果及其經過時間，且不會傳送任何內容：「重新整理」會再次詢問交易網站。網站要求等待時，會顯示剩餘秒數。",
   "It is never written in the logs, the exported files or the diagnostic info.":
     "它絕不會寫入記錄檔、匯出的檔案或診斷資訊。",
   "“Turn off” and “Sign out” delete it from this PC.": "「關閉」與「登出」會將它從這台電腦刪除。",
   "Official pages read on 23 December 2026: they may have changed since.":
     "官方頁面閱讀於 2026 年 12 月 23 日：之後可能已有變更。",
-  "Optional, off by default, at your own risk: a house button next to the offers. GGG hasn't documented it for other apps, and your account could be sanctioned. Read Options → Price check before turning it on.":
-    "選用功能，預設關閉，風險自負：刊登旁的房屋按鈕。GGG 未向其他應用程式公開說明此功能，您的帳號可能受到處分。開啟前請先閱讀「選項 → 查價」。",
+  "Optional, off by default, at your own risk: a house button next to the offers. It needs your trade-site login, which then also goes with your searches. GGG hasn't documented it for other apps, and your account could be sanctioned. Read Options → Price check before turning it on.":
+    "選用功能，預設關閉，風險自負：刊登旁的房屋按鈕。這需要您的交易網站登入，該登入也會隨您的搜尋一起傳送。GGG 未向其他應用程式公開說明此功能，您的帳號可能受到處分。開啟前請先閱讀「選項 → 查價」。",
   "Off by default, and at your own risk: read the warning and More information about this in Options → Price check. Tick the box, turn it on, then save your trade-site login.":
     "預設關閉，風險自負：請閱讀「選項 → 查價」中的警告與「關於此事的更多資訊」。勾選方塊、開啟功能，然後儲存您的交易網站登入。",
   "A house button then shows next to the Instant Buyout offers and the exchange's sellers. One click sends one travel request; none is sent without your click.":
@@ -1983,6 +2023,10 @@ export const ZH_HANT: Record<string, string> = {
   "Omens": "預兆",
   "Omens that change it": "會改變它的預兆",
   "Only a suffix can take a Bloodmark.": "只有後綴可以使用鮮血標記。",
+  "Hidden: {n}. They don't work on this item as it is now, or are only for information. Untick “Only what works on this item” to see them.":
+    "已隱藏：{n}。它們不適用於此物品目前的狀態，或僅供參考。取消勾選「僅顯示適用於此物品的」即可查看。",
+  "At first, only the methods that work on the item as it is now are listed. Untick “Only what works on this item” to see the others, each with the reason.":
+    "一開始只列出適用於物品目前狀態的方法。取消勾選「僅顯示適用於此物品的」即可查看其他方法及其原因。",
   "Only what works on this item": "僅顯示適用於此物品的",
   "Open a family or search a method. ✓ works on the item as it is now, ? depends on something the copy doesn't say, ✗ doesn't work and says why.":
     "開啟一個類別或搜尋方法。✓ 適用於物品目前的狀態，? 取決於複製內容未說明的條件，✗ 不適用並說明原因。",

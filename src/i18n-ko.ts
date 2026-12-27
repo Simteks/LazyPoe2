@@ -254,6 +254,16 @@ export const KO: Record<string, string> = {
   "Ring 1": "반지 1",
   "Ring 2": "반지 2",
   "Ring 3": "반지 3",
+  "Open a listing's item with the eye, then “Compare with my item”: what you gain, lose or change by taking it instead of the item you copied. Nothing more is sent to the trade site.": "눈 버튼으로 매물의 아이템을 연 뒤 ‘내 아이템과 비교’를 누르세요. 복사한 아이템 대신 선택하면 무엇을 얻고 잃고 바뀌는지 보여 줍니다. 거래 사이트에 추가로 보내는 것은 없습니다.",
+  "Compare with my item": "내 아이템과 비교",
+  "Compare this listing with the item you copied: what you gain and lose by taking it.": "이 매물을 복사한 아이템과 비교합니다. 선택하면 무엇을 얻고 잃는지 보여 줍니다.",
+  "This listing": "이 매물",
+  "Your item: {name}": "내 아이템: {name}",
+  "No difference between these two items.": "두 아이템 사이에 차이가 없습니다.",
+  "Not compared: lines of your item LazyPoe2 doesn't recognise. A gain above can be one of them.": "비교하지 않음: LazyPoe2가 인식하지 못한 내 아이템의 줄입니다. 위의 이득이 그중 하나일 수 있습니다.",
+  "The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Nothing here says which one is better for your character.": "차이는 이 매물 − 내 아이템입니다. 방어 수치와 DPS는 아이템을 아직 개선할 수 있으면 퀄리티 20% 기준입니다. 어느 쪽이 내 캐릭터에 더 좋은지는 알려 주지 않습니다.",
+  "Critical Hit Chance": "치명타 명중 확률",
+  "Block Chance": "막기 확률",
   "Compare with my gear ({slot})": "내 장비와 비교 ({slot})",
   "Replace my gear ({slot})": "내 장비 교체 ({slot})",
   "This is my gear ({slot})": "이것이 내 장비 ({slot})",
@@ -770,6 +780,10 @@ export const KO: Record<string, string> = {
     "가격 표시가 이 색으로 그려져 목록(고서, 보관함 탭…)에서 가장 좋은 보상이 한눈에 보입니다.",
   "Rarity searched at first (it can be changed in the price check)":
     "처음에 검색되는 희귀도 (가격 확인에서 바꿀 수 있음)",
+  "Normal items as Normal, magic items as Magic; rare items: no rarity filter":
+    "일반 아이템은 일반으로, 마법 아이템은 마법으로; 희귀 아이템: 희귀도 필터 없음",
+  "Normal (white) and magic (blue) items are searched among items of the same rarity; rare ones whatever the rarity. Change it in the Rarity list, or in Options → Price check.":
+    "일반(흰색) 및 마법(파란색) 아이템은 같은 희귀도의 아이템 중에서 검색하고, 희귀 아이템은 희귀도와 관계없이 검색합니다. 희귀도 목록이나 옵션 → 가격 확인에서 바꿀 수 있습니다.",
   "No rarity filter: magic and rare items alike": "희귀도 필터 없음: 마법과 희귀 아이템 모두",
   "The item's own rarity (a magic item: magic items only)": "아이템 자신의 희귀도 (마법 아이템: 마법 아이템만)",
   "no key": "키 없음",
@@ -1030,15 +1044,41 @@ export const KO: Record<string, string> = {
   "What LazyPoe2 does with your login": "LazyPoe2가 로그인을 다루는 방법",
   "It is encrypted on this PC: only your Windows account can read it.":
     "이 PC에서 암호화됩니다. 내 Windows 계정만 읽을 수 있습니다.",
-  "It is sent only to www.pathofexile.com, over HTTPS: when you travel and, while this is on, with the offers of your price checks and searches, because the site only gives the travel ticket to a logged-in account.":
-    "HTTPS로 www.pathofexile.com에만 보냅니다. 이동할 때, 그리고 이 기능이 켜져 있는 동안 가격 확인과 검색의 매물을 가져올 때 보내는데, 사이트가 로그인한 계정에만 이동 티켓을 주기 때문입니다.",
+  "It is sent only to www.pathofexile.com, over HTTPS: when you travel and, while this is on, with each of your price checks and searches and the offers they ask for. The site only gives the travel ticket to a logged-in account.":
+    "HTTPS로 www.pathofexile.com에만 보냅니다. 이동할 때, 그리고 이 기능이 켜져 있는 동안 가격 확인과 검색을 할 때마다, 또 그 매물을 가져올 때 보냅니다. 사이트는 로그인한 계정에만 이동 티켓을 줍니다.",
+  "The trade site limits searches: try again in {min} min {secs} s.":
+    "거래소가 검색 횟수를 제한하고 있습니다. {min}분 {secs}초 뒤에 다시 시도하세요.",
+  "The wait asked by the trade site is over: you can search again.":
+    "거래소가 요구한 대기 시간이 끝났습니다. 다시 검색할 수 있습니다.",
+  "Same search as {age} ago: result reused, nothing sent.":
+    "{age} 전과 같은 검색입니다. 결과를 다시 사용했으며 아무것도 보내지 않았습니다.",
+  "Searched {age} ago.":
+    "{age} 전에 검색했습니다.",
+  "Sends this search to the trade site again, for the current offers. It counts towards the site's limit.":
+    "현재 매물을 보기 위해 이 검색을 거래소에 다시 보냅니다. 거래소의 검색 제한에 포함됩니다.",
+  "While a login is saved here, it doesn't only go with a travel: it also goes to www.pathofexile.com with each price check and each search, so the site can link them to your account. To avoid it, sign out or turn this off: searches then go without an account.":
+    "여기에 로그인이 저장되어 있는 동안 로그인은 이동할 때만 보내지는 것이 아닙니다. 가격 확인과 검색을 할 때마다 www.pathofexile.com에 함께 보내지므로, 사이트가 이를 내 계정과 연결할 수 있습니다. 원하지 않으면 로그아웃하거나 이 기능을 끄세요. 그러면 계정 없이 검색합니다.",
+  "Login not recognised or expired: searches go without your account. Save a new one in Options → Price check.":
+    "로그인이 인식되지 않거나 만료되었습니다. 계정 없이 검색합니다. 옵션 → 가격 확인에서 새로 저장하세요.",
+  "Searches: with your account.":
+    "검색: 내 계정으로.",
+  "Searches: with your account, recognised by the trade site.":
+    "검색: 내 계정으로, 거래소가 인식함.",
+  "Searches: without an account.":
+    "검색: 계정 없이.",
+  "When the site recognises the account, it allows more searches: up to 60 in 5 minutes instead of 30, but still 15 a minute (measured on 27 December 2026). This isn't guaranteed: GGG can change these limits, and you may still have to wait. Travel remains at your own risk: don't turn it on just for this.":
+    "사이트가 계정을 인식하면 더 많은 검색을 허용합니다. 5분에 30회 대신 최대 60회이지만, 분당 15회는 그대로입니다(2026년 12월 27일 측정). 보장되는 것은 아닙니다. GGG가 이 제한을 바꿀 수 있으며 여전히 기다려야 할 수도 있습니다. 이동 기능의 위험은 여전히 본인 부담이므로 이것만을 위해 켜지 마세요.",
+  "While it is on and a login is saved, your login also goes to the trade site with your price checks and searches, not only with a travel.":
+    "이 기능이 켜져 있고 로그인이 저장되어 있으면, 이동할 때뿐 아니라 가격 확인과 검색을 할 때도 로그인을 거래소에 보냅니다.",
+  "The same search asked again shortly after shows the same result, with its age, and sends nothing: Refresh asks the trade site again. When the site asks to wait, the seconds left are shown.":
+    "같은 검색을 잠시 뒤 다시 하면 같은 결과를 경과 시간과 함께 보여 주고 아무것도 보내지 않습니다. 새로 고침을 누르면 거래소에 다시 요청합니다. 거래소가 대기를 요구하면 남은 초가 표시됩니다.",
   "It is never written in the logs, the exported files or the diagnostic info.":
     "로그, 내보낸 파일, 진단 정보에는 절대 기록되지 않습니다.",
   "“Turn off” and “Sign out” delete it from this PC.": "“끄기”와 “로그아웃”은 이 PC에서 로그인을 삭제합니다.",
   "Official pages read on 23 December 2026: they may have changed since.":
     "공식 페이지는 2026년 12월 23일에 읽었으며, 이후 바뀌었을 수 있습니다.",
-  "Optional, off by default, at your own risk: a house button next to the offers. GGG hasn't documented it for other apps, and your account could be sanctioned. Read Options → Price check before turning it on.":
-    "선택 사항이며 기본으로 꺼져 있고 위험은 본인 부담입니다: 매물 옆의 집 버튼. GGG가 다른 앱을 위해 문서화하지 않았으며 계정이 제재될 수 있습니다. 켜기 전에 옵션 → 가격 확인을 읽으세요.",
+  "Optional, off by default, at your own risk: a house button next to the offers. It needs your trade-site login, which then also goes with your searches. GGG hasn't documented it for other apps, and your account could be sanctioned. Read Options → Price check before turning it on.":
+    "선택 사항이며 기본으로 꺼져 있고 위험은 본인 부담입니다: 매물 옆의 집 버튼. 거래소 로그인이 필요하며, 이 로그인은 검색할 때도 함께 보내집니다. GGG가 다른 앱을 위해 문서화하지 않았으며 계정이 제재될 수 있습니다. 켜기 전에 옵션 → 가격 확인을 읽으세요.",
   "Off by default, and at your own risk: read the warning and More information about this in Options → Price check. Tick the box, turn it on, then save your trade-site login.":
     "기본으로 꺼져 있으며 위험은 본인 부담입니다. 옵션 → 가격 확인에서 경고와 이에 대한 자세한 정보를 읽으세요. 확인란을 선택하고 켠 다음 거래소 로그인을 저장하세요.",
   "A house button then shows next to the Instant Buyout offers and the exchange's sellers. One click sends one travel request; none is sent without your click.":
@@ -2052,6 +2092,10 @@ export const KO: Record<string, string> = {
   "Omens": "징조",
   "Omens that change it": "이 방법을 바꾸는 징조",
   "Only a suffix can take a Bloodmark.": "피의 징표는 접미어에만 쓸 수 있습니다.",
+  "Hidden: {n}. They don't work on this item as it is now, or are only for information. Untick “Only what works on this item” to see them.":
+    "숨김: {n}. 현재 상태의 이 아이템에 쓸 수 없거나 정보용입니다. 보려면 “이 아이템에 쓸 수 있는 것만”을 선택 해제하세요.",
+  "At first, only the methods that work on the item as it is now are listed. Untick “Only what works on this item” to see the others, each with the reason.":
+    "처음에는 현재 상태의 아이템에 쓸 수 있는 방법만 표시됩니다. 나머지를 이유와 함께 보려면 “이 아이템에 쓸 수 있는 것만”을 선택 해제하세요.",
   "Only what works on this item": "이 아이템에 쓸 수 있는 것만",
   "Open a family or search a method. ✓ works on the item as it is now, ? depends on something the copy doesn't say, ✗ doesn't work and says why.":
     "종류를 열거나 방법을 검색하세요. ✓는 지금 상태의 아이템에 작용함, ?는 복사본에 없는 정보에 달려 있음, ✗는 작용하지 않으며 이유가 나옵니다.",
