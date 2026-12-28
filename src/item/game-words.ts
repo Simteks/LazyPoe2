@@ -137,7 +137,8 @@ export const GAME_WORDS: Record<GameLanguage, GameWords> = {
     unidentified: "Sin identificar",
     unidentifiedTier: /\(Grado ?:? ?(\d+)\)$/,
     rarities: { Normal: "Normal", Mágico: "Magic", Raro: "Rare", Único: "Unique" },
-    gems: {},
+    // The game files' own names of these classes, not yet seen on a real copy (French too).
+    gems: { "Gemas de habilidad": "skill", "Gemas de asistencia": "support" },
     header: {
       prefix: /prefijo/i, suffix: /sufijo/i, implicit: /implícito/i, unique: /único/i,
       fractured: /fracturado/i, desecrated: /profanado/i, crafted: /fabricación/i, tier: /Grado ?: ?(\d+)/,
@@ -183,7 +184,7 @@ export const GAME_WORDS: Record<GameLanguage, GameWords> = {
     unidentified: "Non identifié",
     unidentifiedTier: /\((?:Palier|Rang) ?:? ?(\d+)\)$/,
     rarities: { Normal: "Normal", Magique: "Magic", Rare: "Rare", Unique: "Unique" },
-    gems: {},
+    gems: { "Gemmes d'aptitude": "skill", "Gemmes de soutien": "support" },
     header: {
       prefix: /pr[ée]fixe/i, suffix: /suffixe/i, implicit: /implicite/i, unique: /unique/i,
       fractured: /fissur[ée]/i, desecrated: /profan[ée]/i, crafted: /artisanat/i, tier: /(?:Palier|Rang) ?: ?(\d+)/,
@@ -406,6 +407,11 @@ export const everyWord = (pick: (words: GameWords) => RegExp | undefined): RegEx
 /** "賦予技能: 等級 16 錨落 (最大等級 18)". */
 const MAX_LEVEL = /\s*[(（]最大等級 ?\d+[)）]$/;
 const UNSCALABLE = everyWord((w) => w.unscalable);
+/** The modifier line without the advanced copy's notes: "(...)" or "()", put after a choice drawn from a list
+ *  ("Grants Lesser Molten Affinity(...)", "Passives in Radius of Emergency Aid() can be Allocated") where a
+ *  number has its range, and " — Unscalable Value". */
+export const withoutNotes = (line: string): string =>
+  UNSCALABLE.reduce((text, re) => text.replace(re, ""), line.replace(/\s*\((?:\.\.\.|…)?\)/g, ""));
 /** The line without what the game adds after it: "(implicit)", "(rune)"…, " — Unscalable Value". */
 export const bareLine = (line: string): string =>
   UNSCALABLE.reduce((text, re) => text.replace(re, ""), line).replace(MAX_LEVEL, "").replace(/\s*\((?:implicit|implicite|rune|enchant|crafted|fractured|desecrated|augmented)\)$/i, "");

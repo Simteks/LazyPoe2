@@ -195,8 +195,7 @@ export function searchFromQuery(source: object): AdvancedSearch {
       ...range(g.value ?? {}),
       ...(g.disabled ? { disabled: true } : {}),
       rows: g.filters.map((f: any): StatRow => ({
-        // The price check asks a stat with choices ("Allocates …") as id and option; the site's own list, as "id|option".
-        id: f.value?.option !== undefined ? `${f.id}|${f.value.option}` : f.id,
+        id: f.id,
         ...range(f.value ?? {}),
         ...(f.value?.weight !== undefined ? { weight: f.value.weight } : {}),
         ...(f.disabled ? { disabled: true } : {}),
@@ -403,10 +402,12 @@ export function startFromPriceCheck(item: ParsedItem, found: TradeRows, picks: P
   const slide = (key: string, a: Adjustable | undefined) => { if (a) (sliders[key] ??= []).push(a); };
   const first = search.stats[0]!;
   for (const r of found.rows) {
+    // The item's quality, with its other plain values below.
+    if (r.target.kind === "type") continue;
     for (const key of r.target.kind === "equipment" ? [`equipment_filters.${r.target.id}`] : [r.target.id, ...(r.target.alts ?? [])]) slide(key, adjustable(r));
     if (r.target.kind === "equipment") hints[`equipment_filters.${r.target.id}`] = r.value;
     else if (!picks[r.key]?.checked && !item.gem) {
-      first.rows.push({ id: r.target.id, disabled: true, ...(r.target.id.includes("|") ? {} : range(picks[r.key] ?? {})) });
+      first.rows.push({ id: r.target.id, disabled: true, ...range(picks[r.key] ?? {}) });
     }
   }
   const hint = (key: string, value: number | undefined) => {

@@ -36,13 +36,13 @@ const features = computed<Feature[]>(() => {
       icon: "coins",
       name: "Price check",
       key: keys?.tradeSearch,
-      text: "The item's price on the trade site, with its search editable in the overlay. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.",
+      text: "The item's price on the trade site, with its search editable in the overlay. On a normal or magic item, the item level is ticked at first, and what makes the base exceptional: quality above 20% or an extra socket. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.",
     },
     {
       icon: "hammer",
       name: "Advanced Crafting",
       key: keys?.advancedCrafting,
-      text: "Every crafting method in one place, by family, with a search: what works on the item, why not, and its possible results. Chain steps on a simulated copy with their cost. Method 1, experimental, guides you towards the item you choose. Open it with the hammer on an item or in its price check, or give it a shortcut. Nothing is crafted in the game.",
+      text: "Every crafting method in one place, by family, with a search: what works on the item, why not, and its possible results. Chain steps on a simulated copy with their cost. Method 1 and the guided recipes (ring, Energy Shield helmet, body armour), experimental, tell you the next step towards the item you want. Open it with the hammer on an item or in its price check, or give it a shortcut. Nothing is crafted in the game.",
     },
     {
       icon: "search",

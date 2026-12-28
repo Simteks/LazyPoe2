@@ -199,8 +199,8 @@ describe("unique with runes and a granted skill", () => {
     expect(row("Curses you inflict can affect Hexproof Enemies")).toMatchObject({ group: "unique", target: { id: "explicit.stat_1367119630" }, flag: true });
     expect(row("Withered you inflict has infinite Duration").target.id).toBe("explicit.stat_1354656031");
     // Fixed: not ticked by "rolled", ticked by "all".
-    expect(ticked({})).not.toContain("Curses you inflict have infinite Duration — Unscalable Value");
-    expect(ticked({ uniqueTicks: "all" })).toContain("Curses you inflict have infinite Duration — Unscalable Value");
+    expect(ticked({})).not.toContain("Curses you inflict have infinite Duration");
+    expect(ticked({ uniqueTicks: "all" })).toContain("Curses you inflict have infinite Duration");
   });
 
   it("ticks the rolled lines, all of them, or none, as the options say", () => {
@@ -236,7 +236,7 @@ describe("always ticked rows", () => {
       const picks = presetPicks(found, preset, { ...OPTIONS, alwaysTick: ["defences"], startTicks });
       return found.rows.filter((r) => picks[r.key].checked).length;
     };
-    // Sockets are only ticked by hand.
+    // Sockets are only ticked by hand, but on an exceptional base (exceptional.test.ts).
     expect(start("all")).toBe(found.rows.filter((r) => r.group !== "socket").length);
     expect(start("none")).toBe(0);
     expect(start("all", "base")).toBe(0);
@@ -368,7 +368,8 @@ Requires: Level 73, 171 Str, 62 Dex
 Item Level: 81
 --------
 25% increased Melee Strike Range with this weapon`)!;
-  const query = (options: Partial<TradeOptions>) => (tradeSearch(item, data, options).query as Query).query;
+  // Rare: a base still to be crafted starts with its own item level (exceptional.test.ts).
+  const query = (options: Partial<TradeOptions>) => (tradeSearch({ ...item, rarity: "Rare" }, data, options).query as Query).query;
   it("keeps equip requirements independent and excludes ilvl 79 by its lower bound", () => {
     const q = query({ minItemLevel: item.itemLevel });
     expect(q.filters.type_filters.filters.ilvl).toEqual({ min: 81 });
