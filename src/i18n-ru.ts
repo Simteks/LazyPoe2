@@ -1471,10 +1471,6 @@ export const RU: Record<string, string> = {
   "Played time received. Now Refresh.": "Время игры получено. Теперь нажмите «Обновить».",
   "Step 1 is only for the rate per hour.": "Шаг 1 нужен только для дохода в час.",
   "Pin this window to keep it in view.": "Закрепите это окно, чтобы оно оставалось на виду.",
-  "Name your Currency tab once. Then open it in the game and click Refresh.":
-    "Один раз назовите свою вкладку валюты. Затем откройте её в игре и нажмите «Обновить».",
-  "Open the tab in the game, then click Refresh.":
-    "Откройте вкладку в игре, затем нажмите «Обновить».",
   "Confirm": "Подтвердить",
   "Delete all Wealth data, in every league?": "Удалить все данные «Богатства» во всех лигах?",
   "Remove “{name}” and its history?": "Убрать «{name}» и всю историю этой вкладки?",
@@ -1506,6 +1502,19 @@ export const RU: Record<string, string> = {
     "Ни один счётчик не удалось прочитать в обоих чтениях.",
   "The history keeps the last 200 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
     "В истории хранятся последние 200 чтений каждой лиги, только на этом ПК. Сверх этого самое старое чтение лиги удаляется; другие лиги сохраняют свои.",
+  "Breach: Catalysts": "Разлом: катализаторы",
+  "Abyss": "Бездна",
+  "Kalguuran Runes": "Калгууранские руны",
+  "Ancient Augments": "Древние усилители",
+  "Add another Currency tab": "Добавить ещё одну вкладку валюты",
+  "Other tabs, recognised by themselves": "Другие вкладки, распознаются автоматически",
+  "Read: {name}": "Прочитано: {name}",
+  "Open one of these stash tabs in the game, then click Refresh.": "Откройте одну из этих вкладок тайника в игре и нажмите «Обновить».",
+  "Stash tabs that can be read": "Вкладки тайника, которые можно прочитать",
+  "Open the tab, or the page of it, then click Refresh once for each. One tab of each kind is kept, except for Currency.": "Откройте вкладку или её страницу и нажмите «Обновить» один раз для каждой. Хранится одна вкладка каждого вида, кроме вкладок валюты.",
+  "Not yet: the Wombgifts page of Breach, the Tablets and Trials pages of Fragments.": "Пока нет: страница Wombgifts вкладки «Разлом», страницы Tablets и Trials вкладки «Фрагменты».",
+  "No supported stash tab found. Open one of those listed below in the game, with nothing over it.": "Поддерживаемая вкладка тайника не найдена. Откройте в игре одну из перечисленных ниже так, чтобы её ничего не закрывало.",
+  "The game is minimized. Show it with the stash tab open.": "Игра свёрнута. Разверните её с открытой вкладкой тайника.",
   "Choose the tab open in the game.": "Выберите вкладку, открытую в игре.",
   "No prices for {league} yet. Nothing was saved.":
     "Пока нет цен для лиги {league}. Ничего не сохранено.",
@@ -1516,24 +1525,20 @@ export const RU: Record<string, string> = {
     "Сохранённые данные «Богатства» повреждены. Экспортируйте их, затем удалите, чтобы начать заново.",
   "Unsupported game dimensions: the window must be 1080 to 2880 px high and wide enough (16:9, 16:10 or ultrawide), at the default UI scale.":
     "Неподдерживаемый размер игры: окно должно быть от 1080 до 2880 пикс. в высоту и достаточно широким (16:9, 16:10 или сверхширокое), с масштабом интерфейса по умолчанию.",
-  "Currency tab layout not found. Open the tab in the game, with nothing over it.":
-    "Вкладка валюты не найдена. Откройте её в игре так, чтобы её ничего не закрывало.",
   "Windows can't leave LazyPoe2 out of the screen read (Windows 10 2004 or later needed).":
     "Windows не может исключить LazyPoe2 из чтения экрана (нужна Windows 10 2004 или новее).",
   "A Refresh is already running.": "Обновление уже идёт.",
   "Path of Exile 2 isn't running.": "Path of Exile 2 не запущена.",
-  "The game is minimized. Show it with the Currency tab open.":
-    "Игра свёрнута. Разверните её с открытой вкладкой валюты.",
   "The game is {height} px high: only heights from 1080 to 2880 are supported.":
     "Высота игры {height} пикс.: поддерживается только высота от 1080 до 2880.",
   "The game window can be 1080 to 2880 px high, 4K and ultrawide included. An amount that can't be read for certain, often over bright item art, is shown as unreadable and left out of the total. An empty slot counts as 0; one that isn't recognised for certain is shown as unreadable too.":
     "Окно игры может быть высотой от 1080 до 2880 пикс., включая 4K и сверхширокие экраны. Количество, которое нельзя прочитать точно (часто поверх яркого рисунка предмета), отмечается как непрочитанное и не входит в сумму. Пустая ячейка считается за 0; если она не распознана наверняка, она тоже отмечается как непрочитанная.",
   "Reading at this size ({size}) is new and still being tested: compare the counts with the game. Unreadable counters are left out of the total, so it can be too low. “Unreadable” (“Unknown” in the list) is not a wrong count.":
     "Чтение при таком размере ({size}) новое и ещё проверяется: сравните количество с игрой. Непрочитанные счётчики не входят в сумму, поэтому она может быть занижена. «Не прочитано» («Неизвестно» в списке) не означает неверное количество.",
-  "Patch 1.0.1 changed the look of the game's Currency tab. LazyPoe2's reading was checked on it in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
-    "Обновление 1.0.1 изменило вид вкладки валюты в игре. Чтение LazyPoe2 проверено на ней в окне высотой 1440 пикс., но ещё не при 1080: сравните количество с игрой. Некоторые пустые ячейки отмечаются как непрочитанные.",
-  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with the Currency tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
-    "Количество неверно? Сообщите об этом в Discord с двумя снимками экрана: весь экран игры с открытой вкладкой валюты (PNG, без изменения размера и обрезки) и результат LazyPoe2 с ошибкой. Укажите также разрешение экрана и включён ли HDR. Скройте имена, но не числа.",
+  "Patch 1.0.1 changed the look of the game's stash tabs. LazyPoe2's reading was checked on them in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
+    "Обновление 1.0.1 изменило вид вкладок тайника. Чтение LazyPoe2 проверено на них в окне высотой 1440 пикс., но ещё не при 1080: сравните количество с игрой. Некоторые пустые ячейки отмечаются как непрочитанные.",
+  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with that stash tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
+    "Количество неверно? Сообщите об этом в Discord с двумя снимками экрана: весь экран игры с этой открытой вкладкой (PNG, без изменения размера и обрезки) и результат LazyPoe2 с ошибкой. Укажите также разрешение экрана и включён ли HDR. Скройте имена, но не числа.",
   "You take the screenshots: LazyPoe2 sends and saves none.":
     "Снимки делаете вы сами: LazyPoe2 ничего не отправляет и не сохраняет.",
   "Nothing to capture.": "Нечего снимать.",

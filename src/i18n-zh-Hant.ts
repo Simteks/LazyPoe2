@@ -1340,9 +1340,6 @@ export const ZH_HANT: Record<string, string> = {
   "Played time received. Now Refresh.": "已收到遊玩時間。現在請按「重新整理」。",
   "Step 1 is only for the rate per hour.": "步驟 1 僅用於計算每小時收益。",
   "Pin this window to keep it in view.": "釘選此視窗以保持可見。",
-  "Name your Currency tab once. Then open it in the game and click Refresh.":
-    "先為您的通貨倉庫頁命名一次。然後在遊戲中開啟它，並點擊「重新整理」。",
-  "Open the tab in the game, then click Refresh.": "在遊戲中開啟該倉庫頁，然後點擊「重新整理」。",
   "Confirm": "確認",
   "Delete all Wealth data, in every league?": "刪除所有聯盟的全部財富資料？",
   "Remove “{name}” and its history?": "移除「{name}」及其歷史記錄？",
@@ -1371,6 +1368,19 @@ export const ZH_HANT: Record<string, string> = {
   "No counter was readable in both readings.": "沒有任何計數在兩次讀取中都能辨識。",
   "The history keeps the last 200 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
     "歷史記錄僅在這台電腦上保留每個聯盟最近 200 次讀取。超過後會移除該聯盟最舊的讀取；其他聯盟保留各自的記錄。",
+  "Breach: Catalysts": "裂痕：催化劑",
+  "Abyss": "深淵",
+  "Kalguuran Runes": "卡爾葛符文",
+  "Ancient Augments": "遠古強化物",
+  "Add another Currency tab": "新增另一個通貨倉庫頁",
+  "Other tabs, recognised by themselves": "其他倉庫頁，會自動辨識",
+  "Read: {name}": "已讀取：{name}",
+  "Open one of these stash tabs in the game, then click Refresh.": "在遊戲中開啟以下任一倉庫頁，然後點擊「重新整理」。",
+  "Stash tabs that can be read": "可讀取的倉庫頁",
+  "Open the tab, or the page of it, then click Refresh once for each. One tab of each kind is kept, except for Currency.": "開啟倉庫頁或其中的分頁，然後各點擊一次「重新整理」。除通貨外，每種倉庫頁只保留一個。",
+  "Not yet: the Wombgifts page of Breach, the Tablets and Trials pages of Fragments.": "尚未支援：裂痕的 Wombgifts 分頁、碎片的 Tablets 與 Trials 分頁。",
+  "No supported stash tab found. Open one of those listed below in the game, with nothing over it.": "找不到支援的倉庫頁。請在遊戲中開啟下方列出的其中一個，且上方不要有任何遮擋。",
+  "The game is minimized. Show it with the stash tab open.": "遊戲已最小化。請顯示遊戲並開啟倉庫頁。",
   "Choose the tab open in the game.": "請選擇遊戲中已開啟的倉庫頁。",
   "No prices for {league} yet. Nothing was saved.": "尚無 {league} 的價格。未儲存任何內容。",
   "Give the tab a name.": "請為倉庫頁命名。",
@@ -1380,23 +1390,20 @@ export const ZH_HANT: Record<string, string> = {
     "已儲存的財富資料已損毀。請先匯出，再刪除以重新開始。",
   "Unsupported game dimensions: the window must be 1080 to 2880 px high and wide enough (16:9, 16:10 or ultrawide), at the default UI scale.":
     "不支援的遊戲尺寸：視窗高度須為 1080 到 2880 像素且寬度足夠（16:9、16:10 或超寬），並使用預設介面縮放。",
-  "Currency tab layout not found. Open the tab in the game, with nothing over it.":
-    "找不到通貨倉庫頁的版面。請在遊戲中開啟該頁，且上方不要有任何遮擋。",
   "Windows can't leave LazyPoe2 out of the screen read (Windows 10 2004 or later needed).":
     "Windows 無法將 LazyPoe2 排除在畫面讀取之外（需要 Windows 10 2004 或更新版本）。",
   "A Refresh is already running.": "已有一次重新整理正在進行。",
   "Path of Exile 2 isn't running.": "Path of Exile 2 未執行。",
-  "The game is minimized. Show it with the Currency tab open.": "遊戲已最小化。請顯示遊戲並開啟通貨倉庫頁。",
   "The game is {height} px high: only heights from 1080 to 2880 are supported.":
     "遊戲高度為 {height} 像素：僅支援 1080 到 2880 的高度。",
   "The game window can be 1080 to 2880 px high, 4K and ultrawide included. An amount that can't be read for certain, often over bright item art, is shown as unreadable and left out of the total. An empty slot counts as 0; one that isn't recognised for certain is shown as unreadable too.":
     "遊戲視窗高度可為 1080 到 2880 像素，包含 4K 與超寬螢幕。無法確定讀取的數量（常見於明亮的物品圖示上）會顯示為無法讀取，且不計入總計。空欄位計為 0；無法確定辨識的空欄位也會顯示為無法讀取。",
   "Reading at this size ({size}) is new and still being tested: compare the counts with the game. Unreadable counters are left out of the total, so it can be too low. “Unreadable” (“Unknown” in the list) is not a wrong count.":
     "此尺寸（{size}）的讀取是新功能，仍在測試中：請與遊戲核對數量。無法讀取的計數不計入總計，因此總計可能偏低。「無法讀取」（清單中的「不明」）並不是錯誤的數量。",
-  "Patch 1.0.1 changed the look of the game's Currency tab. LazyPoe2's reading was checked on it in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
-    "更新檔 1.0.1 變更了遊戲通貨倉庫頁的外觀。LazyPoe2 的讀取已在 1440 像素高的視窗中驗證，尚未在 1080 驗證：請與遊戲核對數量。部分空欄位會顯示為無法讀取。",
-  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with the Currency tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
-    "數量有誤嗎？請在 Discord 上附兩張螢幕截圖回報：開啟通貨倉庫頁的完整遊戲畫面（PNG，不縮放也不裁切），以及顯示錯誤的 LazyPoe2 結果。也請提供您的螢幕解析度以及是否開啟 HDR。請遮住名稱，不要遮住數字。",
+  "Patch 1.0.1 changed the look of the game's stash tabs. LazyPoe2's reading was checked on them in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
+    "更新檔 1.0.1 變更了遊戲倉庫頁的外觀。LazyPoe2 的讀取已在 1440 像素高的視窗中驗證，尚未在 1080 驗證：請與遊戲核對數量。部分空欄位會顯示為無法讀取。",
+  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with that stash tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
+    "數量有誤嗎？請在 Discord 上附兩張螢幕截圖回報：開啟該倉庫頁的完整遊戲畫面（PNG，不縮放也不裁切），以及顯示錯誤的 LazyPoe2 結果。也請提供您的螢幕解析度以及是否開啟 HDR。請遮住名稱，不要遮住數字。",
   "You take the screenshots: LazyPoe2 sends and saves none.": "螢幕截圖由您自行拍攝：LazyPoe2 不會傳送也不會儲存任何截圖。",
   "Nothing to capture.": "沒有可擷取的內容。",
   "Screen capture failed.": "螢幕擷取失敗。",

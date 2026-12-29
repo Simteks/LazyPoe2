@@ -1376,9 +1376,6 @@ export const KO: Record<string, string> = {
   "Played time received. Now Refresh.": "플레이 시간을 받았습니다. 이제 새로 고침을 누르세요.",
   "Step 1 is only for the rate per hour.": "1단계는 시간당 수익을 계산할 때만 필요합니다.",
   "Pin this window to keep it in view.": "이 창을 고정하면 계속 볼 수 있습니다.",
-  "Name your Currency tab once. Then open it in the game and click Refresh.":
-    "화폐 탭의 이름을 한 번 정하세요. 그런 다음 게임에서 탭을 열고 새로 고침을 클릭하세요.",
-  "Open the tab in the game, then click Refresh.": "게임에서 탭을 연 다음 새로 고침을 클릭하세요.",
   "Confirm": "확인",
   "Delete all Wealth data, in every league?": "모든 리그의 재산 데이터를 전부 삭제할까요?",
   "Remove “{name}” and its history?": "“{name}” 항목과 그 기록을 제거할까요?",
@@ -1408,6 +1405,19 @@ export const KO: Record<string, string> = {
   "No counter was readable in both readings.": "두 번 모두 읽을 수 있었던 칸이 없습니다.",
   "The history keeps the last 200 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
     "기록은 리그마다 최근 200회를 이 PC에만 보관합니다. 이를 넘으면 해당 리그의 가장 오래된 기록이 제거되며 다른 리그의 기록은 유지됩니다.",
+  "Breach: Catalysts": "균열: 기폭제",
+  "Abyss": "심연",
+  "Kalguuran Runes": "칼구르 룬",
+  "Ancient Augments": "고대 강화물",
+  "Add another Currency tab": "다른 화폐 탭 추가",
+  "Other tabs, recognised by themselves": "자동으로 인식되는 다른 탭",
+  "Read: {name}": "읽음: {name}",
+  "Open one of these stash tabs in the game, then click Refresh.": "게임에서 이 보관함 탭 중 하나를 연 다음 새로 고침을 클릭하세요.",
+  "Stash tabs that can be read": "읽을 수 있는 보관함 탭",
+  "Open the tab, or the page of it, then click Refresh once for each. One tab of each kind is kept, except for Currency.": "탭 또는 그 안의 페이지를 열고 각각 새로 고침을 한 번씩 클릭하세요. 화폐를 제외하고 종류마다 탭 하나만 보관됩니다.",
+  "Not yet: the Wombgifts page of Breach, the Tablets and Trials pages of Fragments.": "아직 지원하지 않음: 균열의 Wombgifts 페이지, 조각의 Tablets 및 Trials 페이지.",
+  "No supported stash tab found. Open one of those listed below in the game, with nothing over it.": "지원되는 보관함 탭을 찾지 못했습니다. 아래에 나열된 탭 중 하나를 게임에서 열고 그 위에 아무것도 가리지 않게 하세요.",
+  "The game is minimized. Show it with the stash tab open.": "게임이 최소화되어 있습니다. 보관함 탭을 연 상태로 표시하세요.",
   "Choose the tab open in the game.": "게임에 열려 있는 탭을 고르세요.",
   "No prices for {league} yet. Nothing was saved.": "{league} 가격이 아직 없습니다. 아무것도 저장하지 않았습니다.",
   "Give the tab a name.": "탭에 이름을 붙이세요.",
@@ -1417,24 +1427,20 @@ export const KO: Record<string, string> = {
     "저장된 재산 데이터가 손상되었습니다. 내보낸 다음 삭제하고 다시 시작하세요.",
   "Unsupported game dimensions: the window must be 1080 to 2880 px high and wide enough (16:9, 16:10 or ultrawide), at the default UI scale.":
     "지원하지 않는 게임 크기입니다: 기본 UI 크기에서 창 높이가 1080~2880픽셀이고 충분히 넓어야 합니다(16:9, 16:10 또는 울트라와이드).",
-  "Currency tab layout not found. Open the tab in the game, with nothing over it.":
-    "화폐 탭의 배치를 찾지 못했습니다. 게임에서 탭을 열고 그 위에 아무것도 가리지 않게 하세요.",
   "Windows can't leave LazyPoe2 out of the screen read (Windows 10 2004 or later needed).":
     "Windows가 화면 읽기에서 LazyPoe2를 제외할 수 없습니다(Windows 10 2004 이상 필요).",
   "A Refresh is already running.": "이미 새로 고치는 중입니다.",
   "Path of Exile 2 isn't running.": "Path of Exile 2가 실행 중이 아닙니다.",
-  "The game is minimized. Show it with the Currency tab open.":
-    "게임이 최소화되어 있습니다. 화폐 탭을 연 상태로 표시하세요.",
   "The game is {height} px high: only heights from 1080 to 2880 are supported.":
     "게임 높이가 {height}픽셀입니다. 1080에서 2880까지만 지원합니다.",
   "The game window can be 1080 to 2880 px high, 4K and ultrawide included. An amount that can't be read for certain, often over bright item art, is shown as unreadable and left out of the total. An empty slot counts as 0; one that isn't recognised for certain is shown as unreadable too.":
     "게임 창 높이는 1080~2880픽셀이면 되며 4K와 울트라와이드도 포함됩니다. 확실히 읽을 수 없는 수량은(주로 밝은 아이템 그림 위) 읽을 수 없음으로 표시되고 합계에서 빠집니다. 빈 칸은 0으로 계산됩니다. 확실히 인식되지 않은 빈 칸도 읽을 수 없음으로 표시됩니다.",
   "Reading at this size ({size}) is new and still being tested: compare the counts with the game. Unreadable counters are left out of the total, so it can be too low. “Unreadable” (“Unknown” in the list) is not a wrong count.":
     "이 크기({size})에서 읽는 기능은 새로 추가되어 아직 시험 중입니다. 수량을 게임과 비교하세요. 읽을 수 없는 칸은 합계에서 빠지므로 합계가 실제보다 낮을 수 있습니다. “읽을 수 없음”(목록에서는 “알 수 없음”)은 잘못 센 것이 아닙니다.",
-  "Patch 1.0.1 changed the look of the game's Currency tab. LazyPoe2's reading was checked on it in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
-    "1.0.1 패치에서 게임의 화폐 탭 모양이 바뀌었습니다. LazyPoe2의 읽기는 높이 1440픽셀 창에서 확인했으며 1080에서는 아직 확인하지 못했습니다. 수량을 게임과 비교하세요. 일부 빈 칸은 읽을 수 없음으로 표시됩니다.",
-  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with the Currency tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
-    "수량이 틀렸나요? Discord에 스크린샷 두 장과 함께 알려 주세요: 화폐 탭을 연 게임 전체 화면(PNG, 크기를 바꾸거나 자르지 않은 것)과 오류가 보이는 LazyPoe2의 결과. 화면 해상도와 HDR 사용 여부도 적어 주세요. 이름은 가리고 숫자는 가리지 마세요.",
+  "Patch 1.0.1 changed the look of the game's stash tabs. LazyPoe2's reading was checked on them in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
+    "1.0.1 패치에서 게임의 보관함 탭 모양이 바뀌었습니다. LazyPoe2의 읽기는 높이 1440픽셀 창에서 확인했으며 1080에서는 아직 확인하지 못했습니다. 수량을 게임과 비교하세요. 일부 빈 칸은 읽을 수 없음으로 표시됩니다.",
+  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with that stash tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
+    "수량이 틀렸나요? Discord에 스크린샷 두 장과 함께 알려 주세요: 해당 탭을 연 게임 전체 화면(PNG, 크기를 바꾸거나 자르지 않은 것)과 오류가 보이는 LazyPoe2의 결과. 화면 해상도와 HDR 사용 여부도 적어 주세요. 이름은 가리고 숫자는 가리지 마세요.",
   "You take the screenshots: LazyPoe2 sends and saves none.":
     "스크린샷은 직접 찍어야 합니다. LazyPoe2는 보내거나 저장하지 않습니다.",
   "Nothing to capture.": "캡처할 것이 없습니다.",

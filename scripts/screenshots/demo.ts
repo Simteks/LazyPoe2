@@ -546,7 +546,7 @@ mockIPC(
 
 // &unread=n: that many more currencies the last read couldn't read.
 // &wealth=1: sample Wealth data (never over existing data), and its panel opened. &played=1: with its button.
-if (params.get("wealth") && !localStorage.getItem("lazypoe2-wealth-v2")) {
+if (params.get("wealth") && !["lazypoe2-wealth-v2", "lazypoe2-wealth-v3"].some((key) => localStorage.getItem(key))) {
   const league = "Conquerors of Wraeclast", day = 86_400_000, start = Date.now() - 3 * day;
   const values = { "Orb of Transmutation": 0.0018, "Chaos Orb": 0.0383, "Exalted Orb": 0.00667, "Divine Orb": 1, "Regal Orb": 0.0021 };
   const exact = (value: number) => ({ kind: "exact", value });
