@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import AppIcon from "./AppIcon.vue";
 import { roleOf, tierClass } from "../glass";
-import { readable } from "../readable-color";
 // Price check in the overlay: the item as rows to tick (defences or DPS, totals, implicits,
 // prefixes, suffixes), each with its lowest value, pre-ticked by tier. The cheapest listings are
 // searched on the trade site (addresses GGG doesn't document), without a login unless Travel to hideout is on; one click opens the same search in
@@ -16,11 +15,12 @@ import LoginNote from "./LoginNote.vue";
 import SearchAge from "./SearchAge.vue";
 import TradeError from "./TradeError.vue";
 import TradeListings from "./TradeListings.vue";
+import GearScore from "./GearScore.vue";
 import ListingSortNote from "./ListingSortNote.vue";
 import { nextSort, recentAnswers, withSort, type ListingSort } from "../item/listing-sort";
 import ValueSlider from "./ValueSlider.vue";
 import { adjustable } from "../item/value-slider";
-import { gradeColourOf, itemGrades, itemVerdict, type ItemRules } from "../item/item-rules";
+import { gradeColourOf, itemGrades, shownScore, type ItemRules } from "../item/item-rules";
 import { basesTooltip } from "../item/bases-tooltip";
 import { tiersTooltip } from "../item/tiers-tooltip";
 import { currentModTiers } from "../item/possible-mods";
@@ -87,7 +87,7 @@ const emit = defineEmits<{ back: [];
 // This item's own gear score and verdict, and its colours for the title bar or border, as in the
 // item view.
 // Hidden modifiers have none.
-const ownScore = computed(() => (!props.item.unidentified && props.ownLevels && props.gradeRules ? itemVerdict(props.item, modData, props.gradeRules, props.ownLevels) : undefined));
+const ownScore = computed(() => (!props.item.unidentified && props.ownLevels && props.gradeRules ? shownScore(props.item, modData, props.gradeRules, props.ownLevels) : undefined));
 const ownGrade = computed(() => (props.gradeRules ? gradeColourOf(itemGrades(props.item, modData, props.gradeRules)) : undefined));
 watch(
   () => ({ grade: ownGrade.value, score: ownScore.value?.verdict?.color }),
@@ -470,9 +470,7 @@ watch([found, () => props.league], () => {
         <button type="button" class="small" :disabled="loading" @click="showUnique()">{{ t("Back to the unidentified item") }}</button>
       </div>
     </section>
-    <p v-if="ownScore" class="pane own-score" :style="{ color: readable(ownScore.verdict?.color ?? 'var(--muted)') }">
-      <b>{{ t("Gear score") }} {{ ownScore.total }}</b><template v-if="ownScore.verdict"> · {{ t(ownScore.verdict.label) }}</template>
-    </p>
+    <GearScore v-if="ownScore" class="pane own-score" :score="ownScore" />
 
     <div class="tools">
     <p class="pane craft-row">

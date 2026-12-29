@@ -124,7 +124,7 @@ const myGear = computed(() =>
   Object.entries(settings.value?.myGear ?? {})
     .map(([slot, text]) => {
       const item = readItem(text);
-      // Its gear score and verdict, as the overlay shows them (none for uniques).
+      // Its gear score and that score's verdict: what is worn counts as it is, without its potential.
       const scored = item && settings.value?.itemCheck?.showScore && !scoreSkipped(item, settings.value.itemCheck.scoreSkip) ? itemVerdict(item, modData, rules.value, levels.value) : undefined;
       const inactive = inactiveSlot(slot, settings.value?.itemCheck?.weaponSets, settings.value?.itemCheck?.activeSet);
       return { slot, name: item?.name || item?.baseType || t("Unknown item"), base: item?.name ? item.baseType : "", rarity: item?.rarity ?? "", scored, inactive };
@@ -253,6 +253,7 @@ onUnmounted(() => unlisten?.());
             <span class="help">{{
               t("Every modifier's tiers are worth points: 100 for T1, 90 for T2, 80 for T3… The item's score is the sum of its modifiers' points, shown at the top of the item with a verdict, and on the price check's listings. Change a modifier's points in its \"pts\" box (the best tier's points, each lower tier 10% less; \"per tier\" to type them one by one, 0 to ignore it).")
             }}</span>
+            <span class="help">{{ t("Gear score potential: an unfinished item also shows the score it would have if its free slots were filled with modifiers as good, on average, as the ones it has. Its verdict and colour then follow the potential. It is an estimate, not a promise of what crafting will give. It needs at least 3 modifiers with points, and an item that can still be modified. The comparison, your saved gear and the price check's listings keep the score alone.") }}</span>
             <span class="note-warn endgame">{{ t(ENDGAME_WARNING) }}</span>
           </span>
         </label>
