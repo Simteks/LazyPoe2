@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.3.55
+
+**New: Heart of the Well at the Well of Souls (Alt + B)**
+
+- The three modifiers the Well of Souls offers for Heart of the Well are recognised, whatever item you checked before. Each has a single range and no tiers: LazyPoe2 shows the range and where the value falls in it (57 in 40-60: 85%). The window opens beside the options, not over them.
+- One click opens the whole list of what it can be offered: 35 prefixes and 38 suffixes with their ranges, one side at a time, the side offered first and the modifiers read at the top. Pinned, the window stays where you put it while you play, and Alt + B updates the options read in it, even when you check other items meanwhile. Five of the 73 have a weight of 0 in the game's data: they are listed last and say so.
+- Heart of the Well is named only when what is read proves it: its name on screen, or options no other item could be offered together. With the game in English, French or Spanish; a game in Russian, Korean or Traditional Chinese can't be read by Alt + B yet.
+- Tested on screenshots of the game, not in the game itself yet; so were the empty slots of Wealth, below.
+
+**Fixed: Alt + B at the Well of Souls**
+
+- When nothing read can be on the last item you checked, the message no longer names that item: it asks you to hover yours, check it and read again.
+- A modifier written on two or three lines is read whole, with its tier.
+- Small values: "2%" read as "20/0" by Windows is understood, a lone digit missed by one of the two reads is taken from the other, and a value that can't be read says so instead of being guessed.
+- Modifiers the game writes from the highest value ("(45-41)% reduced Duration of Bleeding on You") now get their tier.
+- The note about games in a language Alt + B can't read shows again in "Read on screen".
+
+**Fixed: the price check's filters for jewels, charms and flasks**
+
+- "Recover #% of maximum Mana on Kill" on a jewel (Heart of the Well included) searches the trade site's "(Jewel)" filter: it searched the one of other items, which no jewel has, without a word about it. An amulet's Desecrated one, which the site files under the same filter, is found too.
+- "#% increased Duration" on a charm or a flask was said to be missing from the trade site: it now uses the filter the site marks "(Charm)" or "(Flask)".
+- Also searched now: a belt's "Has 2 Charm Slots" and "+1 Charm Slot", and a tablet's "increased Gold found in Map".
+- In every game language, for the price check, Advanced Trading and the comparison with a listing. A filter the site marks this way later works with the daily data, without an update.
+
+**Fixed: changes and answers arriving late (#18)**
+
+- Map and item profiles: two changes made close together, one in the overlay and one in the options, are both kept, on different profiles or on the same one. The later one used to put back the other profiles as it had read them. Your profiles, old settings files and exports are read as before.
+- Alt + T, when the current league isn't known yet: the page opens for the item it was pressed on, and no longer opens once you checked another item or closed the overlay.
+- The main window's item price follows the league chosen in the options, as the overlay does. While the current league isn't known it says so, instead of opening the exchange in Standard.
+- With prices turned off, or just after a change of league, the prices kept from another league are no longer shown for an item.
+
+**Fixed: notes changed in two places at once**
+
+- A change made in Notepad no longer puts back the other notes, or the rest of the same note, as Notepad had read them: a note moved, resized or closed with its × on screen meanwhile stays so. A deleted note doesn't come back, and deleting one never makes another note's window show or change the wrong note.
+- The same text changed in two places at once: both are kept. The last one saved is the note's, the other goes in a note just after it, not shown on screen (in a list: on the line below).
+- What you are typing is no longer replaced when something else is saved meanwhile. A title or a list item is saved after a short pause in typing, and when you leave Notepad or the window.
+- A text written but not saved yet is found again when Notepad, the window or LazyPoe2 is closed and opened again, until you choose Save text or Cancel. Opening another note for editing no longer replaces it: LazyPoe2 asks you to save or cancel it first.
+- Notepad opened from its button or its shortcut no longer opens again the last note you double-clicked.
+- Your notes from earlier versions are read as before.
+
+**Fixed: empty slots in Wealth**
+
+- An empty slot of the Currency tab counts as 0 instead of "unreadable": Perfect Exalted Orb in a window 1440 px high, where the fault was found, and 16 other named slots at every height read, 1080 to 2880. The 20 others, never seen empty on a capture, are recognised when they look enough like these. It takes several signs at once (the slot's grey picture, no blue background, no digit, frame in place, enough counts read around it); with any doubt the slot stays unreadable, never 0. Alt + B on the Currency tab no longer writes "?" on these slots either.
+- The summary names what isn't counted, and why: "not counted: Perfect Exalted Orb (unreadable)". Beyond three names it says how many more. A click on it opens the tab's list.
+- Readings already in the history don't change.
+
 ## 0.3.54
 
 **Fixed**

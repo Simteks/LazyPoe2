@@ -115,6 +115,8 @@ export const KO: Record<string, string> = {
   "Copied to clipboard.": "클립보드에 복사했습니다.",
   "Could not copy. Try again.": "복사하지 못했습니다. 다시 시도하세요.",
   "Could not open the browser.": "브라우저를 열지 못했습니다.",
+  "Save or cancel this text first.": "먼저 이 텍스트를 저장하거나 취소하세요.",
+  "This note was deleted. Your text is still here: Save text makes a new note of it.": "이 메모는 삭제되었습니다. 텍스트는 여기에 남아 있습니다. 텍스트 저장을 누르면 새 메모가 됩니다.",
   "Could not save the text. Your changes are still here.": "텍스트를 저장하지 못했습니다. 변경 사항은 그대로 남아 있습니다.",
   "Open this item on poe.ninja": "poe.ninja에서 이 아이템 열기",
   "Gear score": "장비 점수",
@@ -451,6 +453,16 @@ export const KO: Record<string, string> = {
   "Prices (poe.ninja)": "가격 (poe.ninja)",
   "Turn prices on in Options → Prices to see what the items on screen are worth.":
     "화면에 있는 아이템의 가치를 보려면 옵션 → 가격에서 가격을 켜세요.",
+  "Modifiers of: {item}": "속성 기준 아이템: {item}",
+  "Each of these modifiers has a single range, no tiers. The percentage is where the value falls in it.": "이 속성들은 등급 없이 범위가 하나씩만 있습니다. 백분율은 범위 안에서 수치의 위치를 나타냅니다.",
+  "fixed value": "고정 수치",
+  "The value couldn't be read.": "값을 읽지 못했습니다.",
+  "The value read is out of this range: it may be misread.": "읽은 값이 이 범위를 벗어납니다. 잘못 읽었을 수 있습니다.",
+  "All the possible modifiers of {item} ({n})": "{item}의 가능한 모든 속성 ({n})",
+  "Hide the possible modifiers of {item}": "{item}의 가능한 속성 숨기기",
+  "Pin this window (at the top) to keep the list on screen while you play.": "게임하는 동안 목록을 화면에 두려면 이 창을 고정하세요(위쪽).",
+  "not offered: weight 0 in the game's data": "제공되지 않음: 게임 데이터의 가중치 0",
+  "Heart of the Well, at the Well of Souls: a window shows where each value falls in its range, as its modifiers have no tiers. Its button opens the whole list, prefixes and suffixes; pin the window to keep it while you play. Press {key} again to update the options.": "영혼의 우물에서 우물의 심장: 이 아이템의 속성에는 등급이 없으므로 각 수치가 범위의 어디에 있는지 창에 표시됩니다. 버튼을 누르면 접두어와 접미어 전체 목록이 열립니다. 게임하는 동안 유지하려면 창을 고정하세요. 선택지를 갱신하려면 {key} 키를 다시 누르세요.",
   "Tiers for: {item}": "등급 기준 아이템: {item}",
   "Item not recognised. Hover it and press {check}, then press {read} again.":
     "아이템을 인식하지 못했습니다. 아이템에 마우스를 올리고 {check} 키를 누른 다음 {read} 키를 다시 누르세요.",
@@ -1222,8 +1234,8 @@ export const KO: Record<string, string> = {
   "Opens the item's search on the trade site, in your browser.": "브라우저에서 거래소의 아이템 검색을 엽니다.",
   "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build.":
     "속성 확인으로 복사한 경로석이나 서판: 속성을 내 빌드 기준으로 불가, 위험, 원함으로 표시하세요.",
-  "On the Runeshape tome, each rune's price. In your Currency tab, what each stack is worth. At the Well of Souls, the tier of each option. Experimental: it reads the screen (Windows OCR) and may miss or misread a line.":
-    "Runeshape 고서에서는 각 룬의 가격, 화폐 탭에서는 각 중첩의 가치, 영혼의 우물에서는 각 선택지의 등급을 보여 줍니다. 실험적: 화면을 읽으므로(Windows OCR) 줄을 놓치거나 잘못 읽을 수 있습니다.",
+  "On the Runeshape tome, each rune's price. In your Currency tab, what each stack is worth. At the Well of Souls, the tier of each option, and the whole list of modifiers of Heart of the Well. Experimental: it reads the screen (Windows OCR) and may miss or misread a line.":
+    "Runeshape 고서에서는 각 룬의 가격, 화폐 탭에서는 각 중첩의 가치, 영혼의 우물에서는 각 선택지의 등급과 우물의 심장의 전체 속성 목록을 보여 줍니다. 실험적: 화면을 읽으므로(Windows OCR) 줄을 놓치거나 잘못 읽을 수 있습니다.",
   "Types /hideout in the game chat.": "게임 채팅에 /hideout을 입력합니다.",
   "Set a key in the Options": "옵션에서 키를 지정하세요",
   "(no key set)": "(키 지정 안 됨)",
@@ -1328,6 +1340,9 @@ export const KO: Record<string, string> = {
   "{n} unreadable": "읽을 수 없음 {n}개",
   "{n} without a price": "가격 없음 {n}개",
   "not counted: {list}": "계산에서 제외: {list}",
+  "{names} (unreadable)": "{names} (읽을 수 없음)",
+  "{names} (no price)": "{names} (가격 없음)",
+  "Show the list": "목록 보기",
   "{gain} divine, {n} counters compared": "신성한 오브 {gain}개, 비교한 칸 {n}개",
   "over {time} played": "플레이 시간 {time} 동안",
   "Currency tab": "화폐 탭",
@@ -1397,8 +1412,8 @@ export const KO: Record<string, string> = {
     "게임이 최소화되어 있습니다. 화폐 탭을 연 상태로 표시하세요.",
   "The game is {height} px high: only heights from 1080 to 2880 are supported.":
     "게임 높이가 {height}픽셀입니다. 1080에서 2880까지만 지원합니다.",
-  "The game window can be 1080 to 2880 px high, 4K and ultrawide included. An amount that can't be read for certain, often over bright item art, is shown as unreadable and left out of the total. Except at 1080 and 1440, empty slots are shown as unreadable too.":
-    "게임 창 높이는 1080~2880픽셀이면 되며 4K와 울트라와이드도 포함됩니다. 확실히 읽을 수 없는 수량은(주로 밝은 아이템 그림 위) 읽을 수 없음으로 표시되고 합계에서 빠집니다. 1080과 1440이 아니면 빈 칸도 읽을 수 없음으로 표시됩니다.",
+  "The game window can be 1080 to 2880 px high, 4K and ultrawide included. An amount that can't be read for certain, often over bright item art, is shown as unreadable and left out of the total. An empty slot counts as 0; one that isn't recognised for certain is shown as unreadable too.":
+    "게임 창 높이는 1080~2880픽셀이면 되며 4K와 울트라와이드도 포함됩니다. 확실히 읽을 수 없는 수량은(주로 밝은 아이템 그림 위) 읽을 수 없음으로 표시되고 합계에서 빠집니다. 빈 칸은 0으로 계산됩니다. 확실히 인식되지 않은 빈 칸도 읽을 수 없음으로 표시됩니다.",
   "Reading at this size ({size}) is new and still being tested: compare the counts with the game. Unreadable counters are left out of the total, so it can be too low. “Unreadable” (“Unknown” in the list) is not a wrong count.":
     "이 크기({size})에서 읽는 기능은 새로 추가되어 아직 시험 중입니다. 수량을 게임과 비교하세요. 읽을 수 없는 칸은 합계에서 빠지므로 합계가 실제보다 낮을 수 있습니다. “읽을 수 없음”(목록에서는 “알 수 없음”)은 잘못 센 것이 아닙니다.",
   "Patch 1.0.1 changed the look of the game's Currency tab. LazyPoe2's reading was checked on it in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":

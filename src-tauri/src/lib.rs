@@ -12,6 +12,7 @@ mod log;
 mod ocr;
 mod overlay;
 mod overlay_watch;
+mod note_edits;
 mod note_overlay;
 mod played;
 mod prices;
@@ -335,6 +336,8 @@ pub fn run() {
             overlay::remember_overlay_position,
             overlay::fit_overlay_height,
             overlay::overlay_ready,
+            overlay::keep_screen_list,
+            overlay::update_screen_list,
             labels::show_labels,
             labels::hide_labels,
             labels::read_region,
