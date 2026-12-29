@@ -116,5 +116,5 @@ it("nothing on a unique, a relic, a type left out or a plain copy", () => {
   expect(shown(parseItem(relic)!)).toBeUndefined();
   expect(shownScore(mine(), data, undefined, LEVELS)).toBeUndefined();
   expect(scoreSkipped(mine(), [mine().itemClass])).toBe(true);
-  expect(shown(parseItem(focus.replace(/^\{.*\}\n/gm, ""))!)).toBeUndefined();
+  expect(shown(parseItem(focus.replace(/^\{.*\}\r?\n/gm, ""))!)).toBeUndefined();
 });
