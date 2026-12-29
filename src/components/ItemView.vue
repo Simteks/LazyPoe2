@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import GameTerms from "./GameTerms.vue";
 import { tierClass } from "../glass";
-import { readable } from "../readable-color";
 import UtilityCrafts from "./UtilityCrafts.vue";
 import ItemCompare from "./ItemCompare.vue";
+import GearScore from "./GearScore.vue";
 import { computed, onUnmounted, ref, watch } from "vue";
 import { modData, readItem } from "../mod-data";
 import { compareEffects, compareTotals } from "../item/compare-effects";
@@ -51,7 +51,7 @@ import {
 } from "../item/currency";
 import { clashingMods } from "../item/craft-catalogue";
 import { priceLabel, prices, valueLabel } from "../prices";
-import { defaultScope, gradeColourOf, hasScores, itemGrades, itemScore, modTypes, rangeLabel, ruleFor, verdict, withRule, type ItemRules, type RuleMode, type RuleRanges } from "../item/item-rules";
+import { defaultScope, gradeColourOf, itemGrades, itemScore, modTypes, rangeLabel, ruleFor, shownScore, withRule, type ItemRules, type RuleMode, type RuleRanges } from "../item/item-rules";
 import TierMarks from "./TierMarks.vue";
 import { debugLog, debugState } from "../debug";
 
@@ -98,14 +98,9 @@ const emit = defineEmits<{
   frame: [colours: { grade?: string; score?: string } | null];
 }>();
 
-// Gear score: the sum of the modifiers' points by the profile's rules, with its verdict.
-const score = computed(() => {
-  if (!props.scoreLevels || !hasScores(props.rules)) return undefined;
-  const result = itemScore(props.item, modData, props.rules);
-  // No modifier with a known tier (a plain copy, a normal item): nothing to score.
-  return result.parts.some((p) => p !== undefined) ? result : undefined;
-});
-const scoreVerdict = computed(() => (score.value && props.scoreLevels ? verdict(score.value.total, props.scoreLevels) : undefined));
+// Gear score: the sum of the modifiers' points by the profile's rules, its potential with the free
+// slots filled, and the verdict (undefined: no modifier with a known tier, as on a plain copy).
+const score = computed(() => (props.scoreLevels ? shownScore(props.item, modData, props.rules, props.scoreLevels) : undefined));
 
 // Before the watches below: an immediate one runs at once, and reads these through gearSlots (issue 32).
 const data = modData;
@@ -657,7 +652,7 @@ const dpsTitle = computed(() =>
 
 // The item's colours for the overlay's title bar or border (after everything they read).
 watch(
-  () => ({ grade: gradeColour.value, score: score.value ? scoreVerdict.value?.color : undefined }),
+  () => ({ grade: gradeColour.value, score: score.value?.verdict?.color }),
   (colours) => emit("frame", colours),
   { immediate: true, deep: true },
 );
@@ -703,9 +698,7 @@ onUnmounted(() => headObserver.disconnect());
       <span v-if="gradeCount('fair')" class="g-fair">⚠ {{ t(gradeCount("fair") === 1 ? "1 fair" : "{n} fair", { n: gradeCount("fair") }) }}</span>
       <span v-if="gradeCount('low')" class="g-low">⛔ {{ t(gradeCount("low") === 1 ? "1 low tier" : "{n} low tiers", { n: gradeCount("low") }) }}</span>
     </p>
-    <p v-if="score" class="gear-score" :style="{ color: readable(scoreVerdict?.color ?? 'var(--muted)') }">
-      <b>{{ t("Gear score") }} {{ score.total }}</b><template v-if="scoreVerdict"> · {{ t(scoreVerdict.label) }}</template>
-    </p>
+    <GearScore v-if="score" class="gear-score" :score="score" />
     <div v-if="gearSlots.length && itemText" class="my-gear">
       <span v-if="savedHere" class="saved-here">✓ {{ t("Saved as my gear ({slot})", { slot: slotLabel(savedHere) }) }}</span>
       <template v-for="slot in gearSlots" :key="slot">
@@ -1048,7 +1041,6 @@ p.grades { gap: 0.1em 0.8em; font-weight: 700; font-size: 0.93em; }
 .picked-line { display: flex; align-items: center; gap: 0.3em; color: var(--text2); font-size: calc(var(--u) * 0.9); }
 .picked-line img { width: 1.6em; height: 1.6em; }
 
-.gear-score.none { color: var(--muted); font-size: 0.87em; }
 .my-gear { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; }
 .my-gear button { font-size: calc(var(--u) * 0.87); padding: 0.15em 0.6em; }
 .my-gear .no-gear { flex-basis: 100%; color: var(--warn); font-size: 0.87em; }

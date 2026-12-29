@@ -32,6 +32,12 @@ const features = computed<Feature[]>(() => {
       key: keys?.modCheck,
       text: "Hover an item in game and press it: its modifiers' tiers, what each currency can still add (click one in the bar), your tier rules in colour.",
     },
+    !!s?.itemCheck?.showScore && {
+      icon: "search",
+      name: "Gear score",
+      noKey: true,
+      text: "Each modifier's tier is worth points, added up with a verdict. An unfinished item also shows its potential: the score it would have with its free slots filled as well as the others. Points and verdicts are yours to change in Options → Item check.",
+    },
     {
       icon: "coins",
       name: "Price check",

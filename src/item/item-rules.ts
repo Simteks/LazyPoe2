@@ -7,7 +7,7 @@
 import { classLabel } from "./french";
 import { t } from "../i18n";
 import { canSpawn, findBaseName, isRelic, type ModData, type ModDef } from "./possible-mods";
-import type { ParsedItem } from "./parser";
+import { affixSlots, canBeRare, type ParsedItem } from "./parser";
 
 export type RuleMode = "global" | "exceptions" | "perType";
 
@@ -181,6 +181,26 @@ export function itemScore(item: ParsedItem, data: ModData, rules: ItemRules | un
   return { total: Math.round(parts.reduce<number>((a, b) => a + (b ?? 0), 0) * 10) / 10, parts };
 }
 
+/** Modifiers with points needed before a potential is given: fewer say too little about the item. */
+export const POTENTIAL_MIN_MODS = 3;
+
+/**
+ * The score with the free slots filled at the average of the modifiers that have points, and how
+ * many slots are free. A modifier without points keeps its slot: neither free nor averaged; one set
+ * to 0 points is averaged. Undefined: no free slot, too few modifiers with points, or an item that
+ * can't get more modifiers.
+ */
+export function itemPotential(item: ParsedItem, score: { total: number; parts: (number | undefined)[] }): { total: number; free: number } | undefined {
+  if (item.corrupted || item.mirrored || item.sanctified || item.unidentified || !canBeRare(item)) return undefined;
+  const points = score.parts.filter((p) => p !== undefined);
+  if (points.length < POTENTIAL_MIN_MODS) return undefined;
+  const { prefixes, suffixes } = affixSlots(item);
+  const free = [prefixes, suffixes].reduce((n, s) => n + Math.max(0, s.max - s.used), 0);
+  if (!free) return undefined;
+  const sum = points.reduce((a, b) => a + b, 0);
+  return { total: Math.round((sum + (sum / points.length) * free) * 10) / 10, free };
+}
+
 type ListingSections = { kind: string; lines: { text: string; tier?: string }[] }[];
 
 /**
@@ -227,10 +247,6 @@ export function gradeColourOf(grades: (Grade | undefined)[]): string | undefined
   return best && GRADE_COLOURS[best];
 }
 
-/**
- * An item's gear score with its verdict (undefined: not scored, as a unique or an item without
- * known tiers), as the item view shows it.
- */
 /** Unique items, in the lists of item types left out of the gear score. */
 export const UNIQUE_TYPE = "Unique";
 
@@ -254,16 +270,25 @@ export function scoreTypes(data: ModData): string[] {
   return [...new Set([...types, "Coins", "Tablets", "Relics"])].sort();
 }
 
-export function itemVerdict(
-  item: ParsedItem,
-  data: ModData,
-  rules: ItemRules | undefined,
-  levels: { min: number | null; max?: number | null; label: string; color?: string; listing?: string }[],
-) {
+type Levels = Parameters<typeof verdict>[1];
+
+/**
+ * An item's gear score with the verdict of that score alone, as the saved gear shows it (undefined:
+ * not scored, as a unique or an item without known tiers).
+ */
+export function itemVerdict(item: ParsedItem, data: ModData, rules: ItemRules | undefined, levels: Levels) {
   if (!rules) return undefined;
   const result = itemScore(item, data, rules);
   if (!result.parts.some((p) => p !== undefined)) return undefined;
-  return { total: result.total, verdict: verdict(result.total, levels) };
+  return { ...result, verdict: verdict(result.total, levels) };
+}
+
+/** The score of the item on screen (item check and price check): its verdict is its potential's, when it has one. */
+export function shownScore(item: ParsedItem, data: ModData, rules: ItemRules | undefined, levels: Levels) {
+  const result = itemVerdict(item, data, rules, levels);
+  if (!result) return undefined;
+  const potential = itemPotential(item, result);
+  return { ...result, potential, verdict: potential ? verdict(potential.total, levels) : result.verdict };
 }
 
 /** Each modifier's grade on this item, by the profile's rules (undefined: no rule, or no tier). */

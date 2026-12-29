@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**New: the gear score shows the potential of an unfinished item**
+
+- An item with free slots shows a second number beside its gear score, such as "Gear score 360 · Potential 540 (2 free)": the score it would have if its free slots were filled with modifiers as good, on average, as the ones it has. A focus with four T2 modifiers has a score of 360, and a potential of 540. Hover the potential to read what it means. It is an estimate, not a promise of what crafting will give.
+- The verdict, and the colour of the title bar or border, follow the potential when there is one, the same in the item check and at the top of the price check. The score itself, your points and your verdicts' names and ranges don't change.
+- No potential for a full item, an item with fewer than 3 modifiers with points, nor one that can't be modified any more (corrupted, mirrored or sanctified). A modifier without known points keeps its slot: it isn't counted as free. One you set to 0 points counts in the average.
+- Compare, your saved gear and its total, and the price check's listings with their verdicts keep the score alone.
+- Tested with sample items, not in the game itself yet.
+
 ## 0.3.56
 
 **New: a unique is priced among copies in the same Corrupted state**
