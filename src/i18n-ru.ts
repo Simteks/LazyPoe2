@@ -35,8 +35,7 @@ export const RU: Record<string, string> = {
   "Choose title, format and screen style under New text, then choose Save text. Background opacity is always available; new notes start at 0 (transparent background, visible text). Cancel discards unsaved changes. Edit text updates an entry; Delete asks for confirmation, then removes it. Saved entries persist locally on this device.":
     "Выберите заголовок, формат и стиль на экране в разделе «Новый текст», затем «Сохранить текст». Непрозрачность фона доступна всегда; у новых заметок она равна 0 (прозрачный фон, видимый текст). «Отмена» отбрасывает несохранённые изменения. «Изменить текст» обновляет запись; «Удалить» просит подтверждения и удаляет её. Сохранённые записи остаются на этом компьютере.",
   "Delete this note?": "Удалить эту заметку?",
-  "Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.":
-    "«Отправить /played» возвращает в «Богатство» с результатом, а игра остаётся на переднем плане. «Обновить» — отдельный щелчок.",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all. Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.": "«Обновить» читает открытую в игре особую вкладку тайника и сама её распознаёт: валюта, Экспедиция, Разлом, Бездна, Фрагменты, Сущности, Делириум, Ритуал, руны и другие предметы для гнёзд. Каждый щелчок читает одну вкладку или одну её страницу: остальные сохраняют последнее чтение, а итог складывает их все. «Отправить /played» возвращает в «Богатство» с результатом, а игра остаётся на переднем плане. «Обновить» — отдельный щелчок.",
   "Send /played sends the existing command once and waits up to 5 seconds for Client.txt. Wealth returns with success or an error while the game remains in front; Refresh stays a separate click.":
     "«Отправить /played» один раз отправляет эту команду и ждёт Client.txt до 5 секунд. «Богатство» возвращается с результатом или ошибкой, а игра остаётся на переднем плане; «Обновить» — отдельный щелчок.",
   "Closing, minimizing or leaving Wealth cancels the automatic return. Switching to another application prevents focus being taken: reopen Wealth manually to see the result. A late answer never reopens it or sends another command.":
@@ -1504,14 +1503,15 @@ export const RU: Record<string, string> = {
   "Too little time played to measure.": "Слишком мало времени игры для измерения.",
   "No counter was readable in both readings.":
     "Ни один счётчик не удалось прочитать в обоих чтениях.",
-  "The history keeps the last 200 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
-    "В истории хранятся последние 200 чтений каждой лиги, только на этом ПК. Сверх этого самое старое чтение лиги удаляется; другие лиги сохраняют свои.",
+  "The history keeps the last 600 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
+    "В истории хранятся последние 600 чтений каждой лиги, только на этом ПК. Сверх этого самое старое чтение лиги удаляется; другие лиги сохраняют свои.",
   "Breach: Catalysts": "Разлом: катализаторы",
   "Abyss": "Бездна",
   "Kalguuran Runes": "Калгууранские руны",
   "Ancient Augments": "Древние усилители",
   "Add another Currency tab": "Добавить ещё одну вкладку валюты",
   "Other tabs, recognised by themselves": "Другие вкладки, распознаются автоматически",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all.": "«Обновить» читает открытую в игре особую вкладку тайника и сама её распознаёт: валюта, Экспедиция, Разлом, Бездна, Фрагменты, Сущности, Делириум, Ритуал, руны и другие предметы для гнёзд. Каждый щелчок читает одну вкладку или одну её страницу: остальные сохраняют последнее чтение, а итог складывает их все.",
   "Read: {name}": "Прочитано: {name}",
   "Open one of these stash tabs in the game, then click Refresh.": "Откройте одну из этих вкладок тайника в игре и нажмите «Обновить».",
   "Stash tabs that can be read": "Вкладки тайника, которые можно прочитать",

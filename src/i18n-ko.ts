@@ -36,8 +36,7 @@ export const KO: Record<string, string> = {
   "Choose title, format and screen style under New text, then choose Save text. Background opacity is always available; new notes start at 0 (transparent background, visible text). Cancel discards unsaved changes. Edit text updates an entry; Delete asks for confirmation, then removes it. Saved entries persist locally on this device.":
     "새 텍스트에서 제목, 형식, 화면 스타일을 고른 다음 텍스트 저장을 누르세요. 배경 불투명도는 언제든 바꿀 수 있으며, 새 메모는 0(투명한 배경, 글자는 보임)에서 시작합니다. 취소하면 저장하지 않은 변경 사항이 사라집니다. 텍스트 편집은 항목을 고치고, 삭제는 확인 후 항목을 지웁니다. 저장한 항목은 이 기기에 계속 남습니다.",
   "Delete this note?": "이 메모를 삭제할까요?",
-  "Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.":
-    "/played 보내기는 게임을 앞에 둔 채 결과와 함께 재산으로 돌아옵니다. 새로 고침은 따로 눌러야 합니다.",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all. Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.": "새로 고침은 게임에서 열린 전용 보관함 탭을 읽고 자동으로 인식합니다: 화폐, 탐험, 균열, 심연, 조각, 에센스, 환영, 의식, 룬 및 기타 홈에 장착하는 아이템. 클릭할 때마다 탭 하나 또는 그 안의 페이지 하나를 읽습니다. 나머지는 마지막으로 읽은 값을 유지하고 합계는 모두 더합니다. /played 보내기는 게임을 앞에 둔 채 결과와 함께 재산으로 돌아옵니다. 새로 고침은 따로 눌러야 합니다.",
   "Send /played sends the existing command once and waits up to 5 seconds for Client.txt. Wealth returns with success or an error while the game remains in front; Refresh stays a separate click.":
     "/played 보내기는 기존 명령을 한 번 보내고 Client.txt를 최대 5초 동안 기다립니다. 게임을 앞에 둔 채 재산이 성공 또는 오류와 함께 돌아옵니다. 새로 고침은 따로 눌러야 합니다.",
   "Closing, minimizing or leaving Wealth cancels the automatic return. Switching to another application prevents focus being taken: reopen Wealth manually to see the result. A late answer never reopens it or sends another command.":
@@ -1407,14 +1406,15 @@ export const KO: Record<string, string> = {
   "No time played since the previous reading.": "이전에 읽은 뒤로 플레이한 시간이 없습니다.",
   "Too little time played to measure.": "플레이 시간이 너무 짧아 측정할 수 없습니다.",
   "No counter was readable in both readings.": "두 번 모두 읽을 수 있었던 칸이 없습니다.",
-  "The history keeps the last 200 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
-    "기록은 리그마다 최근 200회를 이 PC에만 보관합니다. 이를 넘으면 해당 리그의 가장 오래된 기록이 제거되며 다른 리그의 기록은 유지됩니다.",
+  "The history keeps the last 600 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
+    "기록은 리그마다 최근 600회를 이 PC에만 보관합니다. 이를 넘으면 해당 리그의 가장 오래된 기록이 제거되며 다른 리그의 기록은 유지됩니다.",
   "Breach: Catalysts": "균열: 기폭제",
   "Abyss": "심연",
   "Kalguuran Runes": "칼구르 룬",
   "Ancient Augments": "고대 강화물",
   "Add another Currency tab": "다른 화폐 탭 추가",
   "Other tabs, recognised by themselves": "자동으로 인식되는 다른 탭",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all.": "새로 고침은 게임에서 열린 전용 보관함 탭을 읽고 자동으로 인식합니다: 화폐, 탐험, 균열, 심연, 조각, 에센스, 환영, 의식, 룬 및 기타 홈에 장착하는 아이템. 클릭할 때마다 탭 하나 또는 그 안의 페이지 하나를 읽습니다. 나머지는 마지막으로 읽은 값을 유지하고 합계는 모두 더합니다.",
   "Read: {name}": "읽음: {name}",
   "Open one of these stash tabs in the game, then click Refresh.": "게임에서 이 보관함 탭 중 하나를 연 다음 새로 고침을 클릭하세요.",
   "Stash tabs that can be read": "읽을 수 있는 보관함 탭",

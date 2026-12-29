@@ -10,6 +10,16 @@
 - Compare, your saved gear and its total, and the price check's listings with their verdicts keep the score alone.
 - Tested with sample items, not in the game itself yet.
 
+**New: Wealth reads the other fixed stash tabs**
+
+- Open a tab in the game and click Refresh: LazyPoe2 recognises it by itself and reads its counts. As well as Currency: Expedition, Breach (Catalysts), Abyss, Fragments, Essences, Delirium, Ritual, Runes, Kalguuran Runes, Soul Cores, Idols and Ancient Augments. Any other screen is refused, and nothing is saved.
+- Each tab has its own line, with its counts, prices and total, and the total at the top adds them all. Reading one tab leaves the others as they were. One tab of each kind is kept in a league; you can still have several Currency tabs.
+- An empty slot counts as 0 only when it is recognised for certain. A count in doubt is "Unknown" and left out of the total, and an item without a price says so.
+- Not read yet: the Wombgifts page of Breach, and the Tablets and Trials pages of Fragments.
+- Your history is kept, and now holds the last 600 readings of each league instead of 200.
+- Still one screen read per click: nothing is sent to the game, and nothing is read by itself.
+- Tested on screenshots of a game window 1440 px high, not in the game itself yet. Other sizes were only simulated from them, or seen on a few public images at 1080. Ancient Augments was only seen empty. If a count is wrong, tell us on Discord.
+
 ## 0.3.56
 
 **New: a unique is priced among copies in the same Corrupted state**

@@ -36,8 +36,7 @@ export const ZH_HANT: Record<string, string> = {
   "Choose title, format and screen style under New text, then choose Save text. Background opacity is always available; new notes start at 0 (transparent background, visible text). Cancel discards unsaved changes. Edit text updates an entry; Delete asks for confirmation, then removes it. Saved entries persist locally on this device.":
     "在「新增文字」中選擇標題、格式與畫面樣式，再按「儲存文字」。背景不透明度隨時可調；新筆記從 0 開始（背景透明，文字可見）。「取消」會捨棄未儲存的變更。「編輯文字」可更新內容；「刪除」會先確認再移除。已儲存的內容會保留在這台裝置上。",
   "Delete this note?": "要刪除這則筆記嗎？",
-  "Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.":
-    "「傳送 /played」會帶著結果回到「財富」，遊戲仍保持在前景。「重新整理」需另外點擊。",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all. Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.": "「重新整理」會讀取遊戲中開啟的專用倉庫頁並自動辨識：通貨、探險、裂痕、深淵、碎片、精髓、譫妄、祭祀、符文與其他可插入插槽的物品。每次點擊讀取一個倉庫頁或其中一個分頁：其他的保留上次讀取的結果，總計會把它們全部相加。「傳送 /played」會帶著結果回到「財富」，遊戲仍保持在前景。「重新整理」需另外點擊。",
   "Send /played sends the existing command once and waits up to 5 seconds for Client.txt. Wealth returns with success or an error while the game remains in front; Refresh stays a separate click.":
     "「傳送 /played」只會送出一次該指令，並等待 Client.txt 最多 5 秒。「財富」會顯示成功或錯誤，遊戲仍保持在前景；「重新整理」需另外點擊。",
   "Closing, minimizing or leaving Wealth cancels the automatic return. Switching to another application prevents focus being taken: reopen Wealth manually to see the result. A late answer never reopens it or sends another command.":
@@ -1370,14 +1369,15 @@ export const ZH_HANT: Record<string, string> = {
   "No time played since the previous reading.": "自上次讀取後沒有遊玩時間。",
   "Too little time played to measure.": "遊玩時間太短，無法測量。",
   "No counter was readable in both readings.": "沒有任何計數在兩次讀取中都能辨識。",
-  "The history keeps the last 200 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
-    "歷史記錄僅在這台電腦上保留每個聯盟最近 200 次讀取。超過後會移除該聯盟最舊的讀取；其他聯盟保留各自的記錄。",
+  "The history keeps the last 600 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
+    "歷史記錄僅在這台電腦上保留每個聯盟最近 600 次讀取。超過後會移除該聯盟最舊的讀取；其他聯盟保留各自的記錄。",
   "Breach: Catalysts": "裂痕：催化劑",
   "Abyss": "深淵",
   "Kalguuran Runes": "卡爾葛符文",
   "Ancient Augments": "遠古強化物",
   "Add another Currency tab": "新增另一個通貨倉庫頁",
   "Other tabs, recognised by themselves": "其他倉庫頁，會自動辨識",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all.": "「重新整理」會讀取遊戲中開啟的專用倉庫頁並自動辨識：通貨、探險、裂痕、深淵、碎片、精髓、譫妄、祭祀、符文與其他可插入插槽的物品。每次點擊讀取一個倉庫頁或其中一個分頁：其他的保留上次讀取的結果，總計會把它們全部相加。",
   "Read: {name}": "已讀取：{name}",
   "Open one of these stash tabs in the game, then click Refresh.": "在遊戲中開啟以下任一倉庫頁，然後點擊「重新整理」。",
   "Stash tabs that can be read": "可讀取的倉庫頁",
