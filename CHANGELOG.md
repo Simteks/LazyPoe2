@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.57
 
 **New: the gear score shows the potential of an unfinished item**
 

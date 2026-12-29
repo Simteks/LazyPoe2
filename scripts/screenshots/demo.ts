@@ -548,7 +548,14 @@ mockIPC(
 // &wealth=1: sample Wealth data (never over existing data), and its panel opened. &played=1: with its button.
 if (params.get("wealth") && !["lazypoe2-wealth-v2", "lazypoe2-wealth-v3"].some((key) => localStorage.getItem(key))) {
   const league = "Conquerors of Wraeclast", day = 86_400_000, start = Date.now() - 3 * day;
-  const values = { "Orb of Transmutation": 0.0018, "Chaos Orb": 0.0383, "Exalted Orb": 0.00667, "Divine Orb": 1, "Regal Orb": 0.0021 };
+  // The other fixed tabs, one of each kind: read once a day from the second day.
+  const others: { id: string; name: string; kind: string; held: Record<string, [count: number, price: number]> }[] = [
+    { id: "t3", name: "Essences", kind: "essence", held: { "Perfect Essence of the Body": [3, 0.42], "Greater Essence of Haste": [14, 0.031], "Essence of Horror": [2, 0.65], "Lesser Essence of Ice": [87, 0.0006], "Perfect Essence of Flames": [0, 0.11] } },
+    { id: "t4", name: "Runes", kind: "runes", held: { "Greater Rune of Leadership": [4, 0.27], "Greater Iron Rune": [22, 0.012], "Greater Storm Rune": [9, 0.008], "Farrul's Rune of Grace": [0, 1.4] } },
+    { id: "t5", name: "Breach: Catalysts", kind: "breach", held: { "Breach Splinter": [212, 0.0041], "Flesh Catalyst": [36, 0.0052], "Neural Catalyst": [18, 0.0074] } },
+    { id: "t6", name: "Ritual", kind: "ritual", held: { "Omen of Whittling": [2, 1.9], "Omen of Sinistral Erasure": [1, 1.1], "Omen of Refreshment": [11, 0.004] } },
+  ];
+  const values = { ...Object.fromEntries(others.flatMap((tab) => Object.entries(tab.held).map(([name, [, price]]) => [name, price]))), "Orb of Transmutation": 0.0018, "Chaos Orb": 0.0383, "Exalted Orb": 0.00667, "Divine Orb": 1, "Regal Orb": 0.0021 };
   const exact = (value: number) => ({ kind: "exact", value });
   const points = [0, 1, 2, 3].map((i) => ({
     id: `p${i}`, league, at: start + i * day, tabId: "t1",
@@ -558,11 +565,12 @@ if (params.get("wealth") && !["lazypoe2-wealth-v2", "lazypoe2-wealth-v3"].some((
         "Divine Orb": exact(12 + i * 5), "Regal Orb": { kind: "unknown" }, "Orb of Alchemy": exact(31),
         ...Object.fromEntries(["Perfect Exalted Orb", "Greater Orb of Transmutation", "Perfect Orb of Augmentation", "Greater Jeweller's Orb"].slice(0, Number(params.get("unread") ?? 0)).map((n) => [n, { kind: "unknown" }])),
       } },
+      ...Object.fromEntries((i ? others : []).map((tab, k) => [tab.id, { at: start + i * day - (4 - k) * 60_000, counts: Object.fromEntries(Object.entries(tab.held).map(([name, [n]]) => [name, exact(i === 3 ? n : Math.floor(n * (0.4 + i * 0.2)))])) }])),
     },
     quote: { fetchedAt: start + i * day, units: { exalted: 0.00667, divine: 1 }, values },
     played: i ? { at: start + i * day - 5000, seconds: 40_000 + i * 5400 } : null,
   }));
-  const tabs = ["C", "Gremio"].map((name, i) => ({ id: `t${i + 1}`, name, league }));
+  const tabs = [...["Main tab", "Guild tab"].map((name, i) => ({ id: `t${i + 1}`, name, league })), ...others.map(({ id, name, kind }) => ({ id, name, kind, league }))];
   localStorage.setItem("lazypoe2-wealth-v2", JSON.stringify({ version: 2, tabs, points }));
 }
 

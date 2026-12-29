@@ -30,7 +30,7 @@
 
 ## Screenshots
 
-Rendered by the actual Vue frontend of LazyPoe2 0.3.56, the published version, with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
+Rendered by the actual Vue frontend of LazyPoe2 0.3.57, the published version, with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
 
 | Advanced Crafting | Saved crafts |
 |:---:|:---:|
@@ -90,7 +90,7 @@ Rendered by the actual Vue frontend of LazyPoe2 0.3.56, the published version, w
 
 | Notepad | Screen note | Wealth |
 |:---:|:---:|:---:|
-| ![Notepad with a generic checklist](docs/notepad-glass.png) | ![Unlocked screen note](docs/note-glass.png) | ![Wealth with illustrative local history](docs/wealth-glass.png) |
+| ![Notepad with a generic checklist](docs/notepad-glass.png) | ![Unlocked screen note](docs/note-glass.png) | ![Wealth with several stash tabs, their totals and an illustrative local history](docs/wealth-glass.png) |
 
 [Features](#features) · [Download](#download) · [Getting started](#getting-started) · [FAQ](#faq) · [Release history](CHANGELOG.md)
 
