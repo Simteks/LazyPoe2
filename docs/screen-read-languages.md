@@ -41,7 +41,23 @@ Granted skills in Spanish: 217 names of the official site, all confirmed by the 
 
 The wrong one is a modifier of two lines with text of the test's own background read between them; the English matching does the same. Exchange names drawn at 1080: French 648 right, 5 not recognised; Spanish 651 and 6; no wrong name, no wrong stack size.
 
+## Alt colours (the game's own tooltip), 2026-12-30
+
+Texts: `src/data/local/tooltip.json`, made by `scripts/build-tooltip-data.mjs` from RePoE's French and Spanish files. Matching: `src/item/tooltip-language.ts` and `tooltip-marks.ts`. The user's marks stay under their English keys.
+
+- Texts of the data: French 940 of 945, Spanish 945 of 945 have the game's own words, "never another modifier" tested for each modifier of each kind of base.
+- Drawn, not real: 120 pictures per language, real English tooltips (gear and one waystone) whose title and modifiers were erased and written again in the game's font at 1440. No tablet, no 1080 picture. Read by the English recognition, then by the French one:
+
+| Lines right / without colour / wrong, of 400 | English recognition | French recognition |
+| --- | --- | --- |
+| English, for comparison | 389 / 11 / 0 | 385 / 15 / 0 |
+| French | 394 / 6 / 0 | 395 / 5 / 0 |
+| Spanish | 361 / 39 / 0 | 350 / 50 / 0 |
+
+- Of the Spanish ones without colour, about half come from a magic item's name drawn wider than its title.
+- Real: parts of two public French pictures (Sidekick 414, a plain tooltip; Exiled Exchange 2 750, half an advanced one). Their lines are those of the data. The "T1" label was not seen in French nor Spanish: if the game writes it otherwise, nothing is coloured.
+
 ## Not supported
 
-- The game in Russian, Korean or Traditional Chinese: Windows only reads these letters with a language pack the player may not have, and nothing is installed for them. The app keeps its message.
+- The game in Russian, Korean or Traditional Chinese: Windows only reads these letters with a language pack the player may not have, and nothing is installed for them. The app keeps its message. The Alt colours take no screenshot at all once an item was copied in one of them.
 - Skill and Support rewards of the tome: no price, as in English.

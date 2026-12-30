@@ -44,6 +44,7 @@ import { priceLabel, prices, refreshPrices } from "../prices";
 import { followLeague, LEAGUE_UNKNOWN } from "../league";
 import { modData } from "../mod-data";
 import { getReady, tooltipMarks, type ReadTooltip } from "../item/tooltip-marks";
+import type { TooltipLanguage } from "../item/tooltip-language";
 import { UNKNOWN_BASE, tradeSearch, tradeUrl } from "../item/trade";
 import { debugLog } from "../debug";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -597,11 +598,11 @@ onMounted(async () => {
   unlisteners.push(stopReady, () => clearTimeout(readyTimer));
   // Alt held on an item: the game's own tooltip, read once, gets the colours of the user's marks.
   unlisteners.push(
-    await listen<{ session: number; window: string; tooltip: ReadTooltip }>("tooltip-read", ({ payload }) => {
+    await listen<{ session: number; window: string; tooltip: ReadTooltip; language: TooltipLanguage | null }>("tooltip-read", ({ payload }) => {
       const colors = settings.value?.tooltipMarks;
       if (!forMe(payload.window) || !colors?.enabled) return;
       const start = performance.now();
-      const marks = tooltipMarks(payload.tooltip, modData, profileRules(settings.value), colors, mapProfile(settings.value));
+      const marks = tooltipMarks(payload.tooltip, modData, profileRules(settings.value), colors, mapProfile(settings.value), payload.language);
       // Told even with nothing to colour: a problem recording says why nothing shows.
       invoke("show_tooltip_marks", { session: payload.session, took: Math.round(performance.now() - start), ...marks }).catch((e) => debugLog(`Alt colours: ${e}`));
     }),

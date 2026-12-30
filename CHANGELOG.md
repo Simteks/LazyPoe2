@@ -1,6 +1,15 @@
 # Changelog
 ## Unreleased
 
+**Alt held on an item: the colours in a French or Spanish game too**
+
+- Gear, waystones and tablets. Your marks stay as they are saved: nothing to set again. In English, nothing changes.
+- LazyPoe2 knows the game's language from the last item you copied. Before the first one, it tries English, then French, then Spanish.
+- As in English, a line is coloured only when its text, its range and its tier are those of one modifier this item can have. Bases that share one name in French or Spanish and don't have the same modifiers ("Brassards raffinés", "Guantes sombríos"…) are left alone.
+- Only tried on made-up pictures: real English tooltips whose text was written again in French or Spanish, in the game's font. No full advanced tooltip of a real French or Spanish game could be found.
+- Not in Russian, Korean nor Traditional Chinese: Windows only reads these letters with that language added, and it could not be tried.
+- Options → Item check now says when Windows has no text recognition to read the tooltip with, and how to add it.
+
 **Alt held on a waystone or a tablet: your map check marks on the game's own tooltip**
 
 - Each line marked in the map check takes its mark's colour: brick as low tiers, dangerous as fair, wanted as good (the three colours of Options → Item check). A modifier of two lines has a mark for each.

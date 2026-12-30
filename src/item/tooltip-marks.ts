@@ -8,6 +8,9 @@
  *
  * Waystones and tablets are recognised the same way, but take the marks of the map check: by line,
  * whatever the tier.
+ *
+ * In a French or Spanish game, the text is checked against the game's own words there (tooltip-language.ts); what
+ * is found, and its marks, stay in English.
  */
 import baseImplicits from "../data/base-implicits.json";
 import { classLabel, knownStat, statKey } from "./french";
@@ -17,6 +20,7 @@ import { activeMark, type Mark } from "./map-check";
 import { canSpawn, type BaseDef, type ModData, type ModDef } from "./possible-mods";
 import type { MapProfile } from "../settings";
 import { charCounts, similarity, similarityBound, type ScreenLine } from "./screen-read";
+import { affixNames as localAffixes, baseNames, DATA, lettersOf, localTexts, NUMBER, TIER_WORD, TOOLTIP_LANGUAGES, UNSCALABLE, type TooltipLanguage } from "./tooltip-language";
 
 export interface ReadTooltip {
   width: number;
@@ -36,16 +40,20 @@ export interface KnownLine {
   top: number;
   bottom: number;
   def: ModDef;
-  /** As the game writes it, with the values read. */
+  /** As the game writes it in English, with the values read. */
   text: string;
+  /** The same in the game's language. */
+  shown: string;
   grade?: Grade;
 }
 
 export interface KnownImplicit {
   top: number;
   bottom: number;
-  /** As the game writes it, with the value read: "+29(20-30) to Spirit". */
+  /** As the game writes it in English, with the value read: "+29(20-30) to Spirit". */
   text: string;
+  /** The same in the game's language. */
+  shown: string;
   grade?: Grade;
 }
 
@@ -58,16 +66,11 @@ const LEFT = 88;
 const RIGHT = 62;
 const MAX_LINES = 4;
 
-/** Letters only: Windows' OCR reads the small capitals as capitals, with stray spaces. */
-const letters = (text: string) => text.toUpperCase().replace(/[^A-Z]/g, "");
-
 interface Shown {
   value: number;
   range?: string;
 }
-const NUMBER = String.raw`[+-]?\d+(?:\.\d+)?`;
 const SHOWN = new RegExp(String.raw`(${NUMBER})(?:\((${NUMBER})-(${NUMBER})\))?`, "g");
-const DATA = new RegExp(String.raw`\((${NUMBER})-(${NUMBER})\)|(${NUMBER})`, "g");
 const rangeOf = (a: string, b: string) => [Math.abs(Number(a)), Math.abs(Number(b))].sort((x, y) => x - y).join("-");
 
 /** The numbers of a line on screen: "79(68-79)% increased…" → 79 in 68-79. */
@@ -83,22 +86,26 @@ function shownNumbers(text: string): { numbers: Shown[]; rest: string } {
 
 interface Wanted {
   def: ModDef;
-  /** The text these letters and numbers are from. */
+  /** The text in English. */
   text: string;
+  /** What the game shows: these letters and numbers are from it. */
+  shown: string;
+  /** Where each number of the English text is in it, when it isn't at the same place. */
+  order?: number[];
   tier: number;
   letters: string;
   numbers: ({ range: string; from: number; to: number } | { value: number })[];
 }
-function wanted(def: ModDef, tier: number, text: string): Wanted {
+function wanted(def: ModDef, tier: number, text: string, language: TooltipLanguage, shown = text, order?: number[]): Wanted {
   const numbers: Wanted["numbers"] = [];
-  const rest = text.replace(DATA, (_, from?: string, to?: string, value?: string) => {
+  const rest = shown.replace(DATA, (_, from?: string, to?: string, value?: string) => {
     if (from !== undefined && to !== undefined) {
       const [a, b] = [Math.abs(Number(from)), Math.abs(Number(to))].sort((x, y) => x - y);
       numbers.push({ range: `${a}-${b}`, from: a!, to: b! });
     } else numbers.push({ value: Math.abs(Number(value)) });
     return " ";
   });
-  return { def, text, tier, letters: letters(rest), numbers };
+  return { def, text, shown, order, tier, letters: lettersOf(rest, language), numbers };
 }
 
 const sameNumbers = (shown: Shown[], known: Wanted["numbers"]) =>
@@ -131,21 +138,24 @@ function rolledOne(text: string): string | undefined {
 }
 
 /** The game doesn't always show a waystone's lines in the data's order ("Ailment Threshold", then "Stun Threshold"). */
-function otherOrders(text: string): string[] {
-  const orders = (lines: string[]): string[][] => (lines.length < 2 ? [lines] : lines.flatMap((l, i) => orders(lines.filter((_, k) => k !== i)).map((rest) => [l, ...rest])));
-  return orders(text.split("\n")).map((lines) => lines.join("\n")).filter((t) => t !== text);
+function otherOrders(text: string, shown: string): [text: string, shown: string][] {
+  const [lines, local] = [text.split("\n"), shown.split("\n")];
+  if (lines.length !== local.length) return [];
+  const orders = (places: number[]): number[][] => (places.length < 2 ? [places] : places.flatMap((p, i) => orders(places.filter((_, k) => k !== i)).map((rest) => [p, ...rest])));
+  return orders(lines.map((_, i) => i)).slice(1).map((places) => [places.map((p) => lines[p]).join("\n"), places.map((p) => local[p]).join("\n")]);
 }
 
 const pools = new WeakMap<ModData, { stamp: string; byKind: Map<string, Wanted[]>; made: Map<string, Wanted> }>();
 /** Bases with the same tags have the same modifiers. */
 const kindOf = (base: BaseDef) => `${base.domain} ${base.tags.join()}`;
 /** Every tier of every modifier this base can have, numbered as the game does. */
-function poolOf(baseName: string, data: ModData): Wanted[] {
+function poolOf(baseName: string, data: ModData, language: TooltipLanguage): Wanted[] {
   let kept = pools.get(data);
   // The same object gets newer data.
   if (!kept || kept.stamp !== data.generatedAt) pools.set(data, (kept = { stamp: data.generatedAt, byKind: new Map(), made: new Map() }));
   const base = data.bases[baseName]!;
-  const known = kept.byKind.get(kindOf(base));
+  const kind = `${language} ${kindOf(base)}`;
+  const known = kept.byKind.get(kind);
   if (known) return known;
   const { made } = kept;
   const list: Wanted[] = [];
@@ -156,33 +166,42 @@ function poolOf(baseName: string, data: ModData): Wanted[] {
       const key = `${def.kind} ${def.type}`;
       families.set(key, [...(families.get(key) ?? []), def]);
     }
-    const want = (def: ModDef, tier: number, text: string) => {
-      const key = `${def.id} ${tier} ${text}`;
+    const want = (def: ModDef, tier: number, text: string, shown: string, order?: number[]) => {
+      const key = `${language} ${def.id} ${tier} ${shown}`;
       let one = made.get(key);
-      if (one?.def !== def) made.set(key, (one = wanted(def, tier, text)));
-      return one;
+      if (one?.def !== def || one.text !== text) made.set(key, (one = wanted(def, tier, text, language, shown, order)));
+      list.push(one);
     };
     for (const family of families.values()) {
       family.sort((a, b) => b.level - a.level);
       family.forEach((def, i) => {
-        list.push(want(def, i + 1, def.text));
-        if (isMap(base)) for (const text of otherOrders(def.text)) list.push(want(def, i + 1, text));
-        if (def.was) list.push(want(def, i + 1, def.was));
         const one = base.domain === "tablet" ? rolledOne(def.text) : undefined;
-        if (one) list.push(want(def, i + 1, one));
+        for (const text of [def.text, def.was, one]) {
+          if (!text) continue;
+          for (const { text: shown, order } of localTexts(text, language)) {
+            want(def, i + 1, text, shown, order);
+            if (isMap(base) && text === def.text && !order) for (const [other, local] of otherOrders(text, shown)) want(def, i + 1, other, local);
+          }
+        }
       });
     }
   }
-  kept.byKind.set(kindOf(base), list);
+  kept.byKind.set(kind, list);
   return list;
 }
 
 /** Names of affixes, as letters: what may be before and after the base in a magic item's name. */
 const affixNames = new WeakMap<ModData, { stamp: string; prefix: string[]; suffix: string[] }>();
-function namesOf(data: ModData) {
+const localNames = new Map<TooltipLanguage, { prefix: string[]; suffix: string[] }>();
+function namesOf(data: ModData, language: TooltipLanguage) {
+  if (language !== "en") {
+    const own = (kind: "prefix" | "suffix") => [...new Set(localAffixes(language, kind).map((n) => lettersOf(n, language)))];
+    if (!localNames.has(language)) localNames.set(language, { prefix: own("prefix"), suffix: own("suffix") });
+    return localNames.get(language)!;
+  }
   let kept = affixNames.get(data);
   if (!kept || kept.stamp !== data.generatedAt) {
-    const names = (kind: string) => [...new Set([...data.mods, ...data.desecrated].filter((m) => m.kind === kind && m.name).map((m) => letters(m.name)))];
+    const names = (kind: string) => [...new Set([...data.mods, ...data.desecrated].filter((m) => m.kind === kind && m.name).map((m) => lettersOf(m.name, "en")))];
     affixNames.set(data, (kept = { stamp: data.generatedAt, prefix: names("prefix"), suffix: names("suffix") }));
   }
   return kept;
@@ -193,34 +212,42 @@ const WAYSTONE = /^Waystone \(Tier (\d+)\)$/;
  * The bases an item can be: of the sixteen waystones, whose names only differ by their number, the one
  * whose number is read. Reads that don't agree on it: none of them.
  */
-function basesFor(read: ReadTooltip, data: ModData): string[] {
+function basesFor(read: ReadTooltip, data: ModData, language: TooltipLanguage): { name: string; label: string }[] {
   const titles = read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, read.title_lines === 1 ? 50 : 90));
-  const tiers = new Set(titles.flatMap((r) => /TIER\W{0,3}(\d{1,2})(?!\d)/i.exec(r.text)?.[1] ?? []));
+  const tiers = new Set(titles.flatMap((r) => TIER_WORD[language].exec(r.text)?.[1] ?? []));
   const tier = tiers.size === 1 ? [...tiers][0] : undefined;
-  return Object.keys(data.bases).filter((name) => {
-    const own = WAYSTONE.exec(name)?.[1];
-    return !own || own === tier;
-  });
+  return baseNames(data, language)
+    .filter(([, name]) => {
+      const own = WAYSTONE.exec(name)?.[1];
+      return !own || own === tier;
+    })
+    .map(([shown, name]) => ({ name, label: lettersOf(shown, language) }));
 }
 
 /**
  * The base inside a magic item's name: "Tempered Mortuary Sword of Celebration". The name has to be
- * a prefix the game has or none, a base, and a suffix the game has or none. Two different bases that
- * fit ("Runic" + "Shortsword" or "Runic Shortsword"): none is taken.
+ * a prefix the game has or none, a base, and a suffix the game has or none. In French and Spanish the base comes
+ * first ("Bague de topaze Grésillante du Lion"). Two different bases that fit ("Runic" + "Shortsword" or
+ * "Runic Shortsword"): none is taken.
  */
-function magicBaseOf(titles: string[], bases: string[], data: ModData): string | undefined {
-  const { prefix, suffix } = namesOf(data);
+function magicBaseOf(titles: string[], bases: { name: string; label: string }[], data: ModData, language: TooltipLanguage): string | undefined {
+  const { prefix, suffix } = namesOf(data, language);
   const alike = (a: string, b: string) => a === b || (b.length > 4 && similarity(a, b) >= 0.85);
   const fits: { name: string; score: number }[] = [];
-  const names = bases.map((name) => ({ name, wantedName: letters(name) }));
   for (const title of new Set(titles)) {
     const ends = ["", ...suffix.filter((n) => n.length < title.length && alike(title.slice(-n.length), n))];
-    const starts = ["", ...prefix.filter((n) => n.length < title.length && alike(title.slice(0, n.length), n))];
-    const middles = new Set(ends.flatMap((e) => starts.map((s) => title.slice(s.length, title.length - e.length))));
+    const starts = language === "en" ? ["", ...prefix.filter((n) => n.length < title.length && alike(title.slice(0, n.length), n))] : [];
+    const middles = new Set(
+      ends.flatMap((e) => {
+        const rest = title.slice(0, title.length - e.length);
+        if (language === "en") return starts.map((s) => rest.slice(s.length));
+        return ["", ...prefix.filter((n) => n.length < rest.length && alike(rest.slice(-n.length), n))].map((p) => rest.slice(0, rest.length - p.length));
+      }),
+    );
     for (const middle of middles) {
       if (middle.length < 3) continue;
       const counts = charCounts(middle);
-      for (const { name, wantedName } of names) {
+      for (const { name, label: wantedName } of bases) {
         if (Math.abs(wantedName.length - middle.length) > 2 || similarityBound(middle, counts, wantedName, charCounts(wantedName)) < 0.87) continue;
         const score = similarity(middle, wantedName);
         if (score >= 0.88) fits.push({ name, score });
@@ -233,15 +260,19 @@ function magicBaseOf(titles: string[], bases: string[], data: ModData): string |
 }
 
 /** The base named under a rare item's name, or inside a magic item's, when one is clearly the closest. */
-export function baseOf(read: ReadTooltip, data: ModData): string | undefined {
-  const bases = basesFor(read, data);
-  if (read.title_lines === 1) return magicBaseOf(read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 50)).map((r) => letters(r.text)), bases, data);
-  const heads = read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 90)).map((r) => ({ text: letters(r.text), counts: charCounts(letters(r.text)) }));
+export function baseOf(read: ReadTooltip, data: ModData, language: TooltipLanguage = "en"): string | undefined {
+  // The game has an option for the items' names in English, whatever its language.
+  return baseIn(read, data, language) ?? (language === "en" ? undefined : baseIn(read, data, "en"));
+}
+function baseIn(read: ReadTooltip, data: ModData, language: TooltipLanguage): string | undefined {
+  const bases = basesFor(read, data, language);
+  const letters = (row: Row) => lettersOf(row.text, language);
+  if (read.title_lines === 1) return magicBaseOf(read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 50)).map(letters), bases, data, language);
+  const heads = read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 90)).map((r) => ({ text: letters(r), counts: charCounts(letters(r)) }));
   let best: { name: string; score: number } | undefined;
   let rival = 0;
   const tagsOf = (name: string) => data.bases[name]!.tags.join();
-  for (const name of bases) {
-    const wantedName = letters(name);
+  for (const { name, label: wantedName } of bases) {
     // Under 0.8, a name is neither the one taken (0.85) nor a rival of it (0.05 less): not compared.
     const counts = charCounts(wantedName);
     const score = Math.max(
@@ -278,9 +309,10 @@ function rowsOf(lines: ScreenLine[], width: number, from: number, to: number): R
 /** Every way to read these lines, one after the other. */
 const together = (rows: string[][]): string[] => rows.reduce<string[]>((all, row) => all.flatMap((a) => row.map((b) => (a ? `${a} ${b}` : b))), [""]);
 
-/** Added by the game after a waystone's modifier without numbers: "… — Unscalable Value". */
-const UNSCALABLE = "UNSCALABLEVALUE";
-const scalable = (shape: string) => (shape.length > UNSCALABLE.length && similarity(shape.slice(-UNSCALABLE.length), UNSCALABLE) >= 0.8 ? shape.slice(0, -UNSCALABLE.length) : shape);
+const scalable = (shape: string, language: TooltipLanguage) => {
+  const added = UNSCALABLE[language];
+  return shape.length > added.length && similarity(shape.slice(-added.length), added) >= 0.8 ? shape.slice(0, -added.length) : shape;
+};
 
 /**
  * The most tiers a waystone's modifier has. The game doesn't number them from the bottom: the ones of a
@@ -290,13 +322,13 @@ const scalable = (shape: string) => (shape.length > UNSCALABLE.length && similar
 const WAYSTONE_TIERS = 4;
 
 /** The modifier a text is, with the tier shown beside it; undefined when none or several fit. */
-function identify(texts: string[], tier: number, pool: Wanted[], base: BaseDef): { def: ModDef; text: string } | undefined {
+function identify(texts: string[], tier: number, pool: Wanted[], base: BaseDef, language: TooltipLanguage): { def: ModDef; text: string; shown: string } | undefined {
   const map = isMap(base);
   const isTier = (w: Wanted) => (base.domain === "area" ? tier <= WAYSTONE_TIERS : w.tier === tier);
   const found: { w: Wanted; numbers: Shown[]; score: number }[] = [];
   for (const text of texts) {
     const { numbers, rest } = shownNumbers(text);
-    const shape = map ? scalable(letters(rest)) : letters(rest);
+    const shape = map ? scalable(lettersOf(rest, language), language) : lettersOf(rest, language);
     for (const w of pool) {
       if (Math.abs(w.letters.length - shape.length) > 4 || !sameNumbers(numbers, w.numbers)) continue;
       const score = similarity(shape, w.letters);
@@ -310,14 +342,16 @@ function identify(texts: string[], tier: number, pool: Wanted[], base: BaseDef):
   // A tablet can have one line from two modifiers: the map check marks the line.
   if (new Set(close.map(({ w }) => (map ? ruleKey(w.text) : `${w.def.kind} ${ruleKey(w.def.text)}`))).size !== 1) return undefined;
   const { w, numbers } = close[0]!;
-  return { def: w.def, text: withValues(w.text, numbers) };
+  return { def: w.def, ...bothTexts(w, numbers) };
 }
+/** The text found, with the values on screen: in English, and as the game shows it. */
+const bothTexts = (w: Wanted, numbers: Shown[]) => ({ text: withValues(w.text, w.order ? w.order.map((at) => numbers[at]!) : numbers), shown: withValues(w.shown, numbers) });
 
 /** The modifiers known for sure, each with its tier and the user's mark. */
-export function knownLines(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, baseName = baseOf(read, data)): KnownLine[] {
+export function knownLines(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, language: TooltipLanguage = "en", baseName = baseOf(read, data, language)): KnownLine[] {
   if (!baseName) return [];
   const base = data.bases[baseName]!;
-  const pool = poolOf(baseName, data);
+  const pool = poolOf(baseName, data, language);
   const itemClass = classLabel(base.itemClass);
   const rows = read.reads.map((lines) => rowsOf(lines, read.width, 80, Infinity));
   /** The texts read at this height, one per read. */
@@ -331,7 +365,7 @@ export function knownLines(read: ReadTooltip, data: ModData, rules: ItemRules | 
       const top = label.y - (n * PITCH) / 2;
       const lines = Array.from({ length: n }, (_, i) => at(top + (i + 0.5) * PITCH));
       if (lines.some((l) => !l.length)) continue;
-      const found = identify(together(lines), label.tier, pool, base);
+      const found = identify(together(lines), label.tier, pool, base, language);
       if (!found) continue;
       const { def } = found;
       fits.push({ y: label.y, tier: label.tier, top, bottom: top + n * PITCH, ...found, grade: isMap(base) ? undefined : gradeOf(ruleFor(rules, ruleKey(def.text), itemClass), label.tier) });
@@ -362,7 +396,7 @@ function withValues(text: string, shown: Shown[]): string {
  * The base's own implicits known for sure, with the user's mark for their value. The value decides the
  * colour, so two reads must agree on it: a digit misread can stay inside the range.
  */
-export function knownImplicits(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, baseName = baseOf(read, data)): KnownImplicit[] {
+export function knownImplicits(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, language: TooltipLanguage = "en", baseName = baseOf(read, data, language)): KnownImplicit[] {
   const own = baseName ? IMPLICITS[baseName] : undefined;
   if (!baseName || !own) return [];
   const itemClass = classLabel(data.bases[baseName]!.itemClass);
@@ -371,15 +405,15 @@ export function knownImplicits(read: ReadTooltip, data: ModData, rules: ItemRule
   // Implicits are above every modifier.
   const above = first < 0 ? labels : labels.slice(0, first);
   const rows = read.reads.map((lines) => rowsOf(lines, read.width, 80, Infinity));
-  const pool = poolOf(baseName, data);
+  const pool = poolOf(baseName, data, language);
   const item: ParsedItem = { language: "en", itemClass, rarity: "Rare", baseType: baseName, corrupted: false, unidentified: false, isAdvancedCopy: true, runes: [], enchants: [], mods: [] };
   const tablet = data.bases[baseName]!.domain === "tablet";
-  const known: KnownImplicit[] = [];
-  for (const text of own) {
-    const target = wanted({ text } as ModDef, 0, text);
+  const all: (KnownImplicit & { score: number })[] = [];
+  for (const target of own.flatMap((text) => localTexts(text, language).map((local) => wanted({ text } as ModDef, 0, text, language, local.text, local.order)))) {
+    const { text } = target;
     // A modifier with the very same text, its tier under the cursor, would look like the implicit.
-    if (pool.some((w) => w.letters === target.letters && JSON.stringify(w.numbers) === JSON.stringify(target.numbers)) && !apart(labels, first, read, data, baseName)) continue;
-    const fits: KnownImplicit[] = [];
+    if (pool.some((w) => w.letters === target.letters && JSON.stringify(w.numbers) === JSON.stringify(target.numbers)) && !apart(labels, first, read, data, language, baseName)) continue;
+    const fits: typeof all = [];
     for (const label of above) {
       for (let n = 1; n <= MAX_LINES; n++) {
         const top = label.y - (n * PITCH) / 2;
@@ -387,18 +421,21 @@ export function knownImplicits(read: ReadTooltip, data: ModData, rules: ItemRule
           const lines = Array.from({ length: n }, (_, i) => seen.filter((row) => Math.abs(row.y - top - (i + 0.5) * PITCH) <= OFF).map((row) => row.text));
           if (lines.some((l) => l.length !== 1)) return [];
           const { numbers, rest } = shownNumbers(lines.flat().join(" "));
-          if (similarity(letters(rest), target.letters) < 0.9) return [];
-          if (tablet) return usesLeft(numbers, target.numbers) ? [text.replace(/\d+ uses/, `${numbers[0]!.value} ${numbers[0]!.value === 1 ? "use" : "uses"}`)] : [];
-          return sameNumbers(numbers, target.numbers) ? [withValues(text, numbers)] : [];
+          const score = similarity(lettersOf(rest, language), target.letters);
+          if (score < 0.9) return [];
+          if (tablet) return usesLeft(numbers, target.numbers) ? [{ text: text.replace(/\d+ uses/, `${numbers[0]!.value} ${numbers[0]!.value === 1 ? "use" : "uses"}`), shown: withValues(target.shown, numbers), score }] : [];
+          return sameNumbers(numbers, target.numbers) ? [{ ...bothTexts(target, numbers), score }] : [];
         });
-        if (votes.length < Math.min(2, rows.length) || new Set(votes).size !== 1) continue;
-        fits.push({ top, bottom: top + n * PITCH, text: votes[0]! });
+        if (votes.length < Math.min(2, rows.length) || new Set(votes.map((v) => v.text)).size !== 1) continue;
+        fits.push({ top, bottom: top + n * PITCH, ...votes[0]!, score: Math.min(...votes.map((v) => v.score)) });
       }
     }
-    if (fits.length === 1 && tablet) known.push(fits[0]!);
-    else if (fits.length === 1) known.push(...graded(fits[0]!, item, data, rules));
+    if (fits.length === 1) all.push(fits[0]!);
   }
-  return known.sort((a, b) => a.top - b.top);
+  // Two implicits a word apart ("fuego", "hielo") can both fit one line: the closest, when it clearly is.
+  const sure = all.filter((a) => !all.some((b) => b.text !== a.text && b.top < a.bottom && a.top < b.bottom && b.score > a.score - 0.05));
+  const known = [...new Map(sure.map(({ score: _, ...k }) => [k.text, k])).values()];
+  return known.flatMap((k) => (tablet ? [k] : graded(k, item, data, rules))).sort((a, b) => a.top - b.top);
 }
 
 /** A tablet's "10 uses remaining" goes down as it is used, without a range. */
@@ -406,8 +443,8 @@ const usesLeft = (shown: Shown[], [full]: Wanted["numbers"]) =>
   shown.length === 1 && shown[0]!.range === undefined && !!full && "value" in full && Number.isInteger(shown[0]!.value) && shown[0]!.value >= 1 && shown[0]!.value <= full.value;
 
 /** Whether the first modifier is known and doesn't follow the line above it: a group ends between the two. */
-function apart(labels: ReadTooltip["tiers"], first: number, read: ReadTooltip, data: ModData, baseName: string): boolean {
-  const next = first > 0 && knownLines(read, data, undefined, baseName).find((k) => k.y === labels[first]!.y);
+function apart(labels: ReadTooltip["tiers"], first: number, read: ReadTooltip, data: ModData, language: TooltipLanguage, baseName: string): boolean {
+  const next = first > 0 && knownLines(read, data, undefined, language, baseName).find((k) => k.y === labels[first]!.y);
   // Modifiers follow each other without a gap.
   return !!next && next.top - (labels[first - 1]!.y + PITCH / 2) > PITCH / 5;
 }
@@ -417,21 +454,31 @@ function graded(found: KnownImplicit, item: ParsedItem, data: ModData, rules: It
   const lines = found.text.split("\n");
   const rows = Math.round((found.bottom - found.top) / PITCH);
   if (lines.length === 1 || knownStat(statKey(lines.join(" ")), data, item)) return [{ ...found, grade: implicitGrade(lines.join(" "), item, data, rules) }];
+  const shown = found.shown.split("\n");
   // One of its lines is cut in two: which rows are whose isn't guessed.
-  if (rows !== lines.length) return [found];
-  return lines.map((text, i) => ({ text, top: found.top + i * PITCH, bottom: found.top + (i + 1) * PITCH, grade: implicitGrade(text, item, data, rules) }));
+  if (rows !== lines.length || shown.length !== lines.length) return [found];
+  return lines.map((text, i) => ({ text, shown: shown[i]!, top: found.top + i * PITCH, bottom: found.top + (i + 1) * PITCH, grade: implicitGrade(text, item, data, rules) }));
 }
 
 /** The colour of each mark of the map check: those of the tier marks, from the worst to the best. */
 const MAP_GRADES: Record<Mark, Grade> = { brick: "low", danger: "fair", wanted: "good" };
 
 /** A waystone's or a tablet's modifier, with the mark of each of its lines. */
-function mapGraded(found: { top: number; bottom: number; text: string }, data: ModData, profile: MapProfile): { top: number; bottom: number; grade?: Grade }[] {
-  const grades = found.text.split("\n").map((line) => activeMark(line, profile, (l) => knownStat(l, data))).map((mark) => mark && MAP_GRADES[mark]);
+function mapGraded(found: { top: number; bottom: number; text: string; shown: string }, data: ModData, profile: MapProfile): { top: number; bottom: number; grade?: Grade }[] {
   const { top, bottom } = found;
+  const known = (line: string) => knownStat(line, data);
+  const lines = found.text.split("\n");
+  const shown = found.shown.split("\n");
+  const own = lines.map((line, i) => {
+    const mark = activeMark(line, profile, known);
+    // A line the map check doesn't know in the game's language keeps its marks under its own words.
+    const other = shown.length === lines.length && shown[i] !== line && !known(shown[i]!) ? activeMark(shown[i]!, profile, known) : undefined;
+    return mark && other && mark !== other ? undefined : (mark ?? other);
+  });
+  const grades = own.map((mark) => mark && MAP_GRADES[mark]);
   if (new Set(grades).size === 1) return [{ top, bottom, grade: grades[0] }];
   // One of its lines is cut in two: which rows are whose isn't guessed.
-  if (Math.round((bottom - top) / PITCH) !== grades.length) return [];
+  if (Math.round((bottom - top) / PITCH) !== grades.length || shown.length !== lines.length) return [];
   return grades.map((grade, i) => ({ top: top + i * PITCH, bottom: top + (i + 1) * PITCH, grade }));
 }
 
@@ -462,11 +509,23 @@ export interface TooltipMarks {
  * What to colour: a line by its mark, a tier label by its tier, each on its own. An implicit's "I" stays as it is.
  * `maps`: the profile whose map marks colour waystones and tablets; undefined when the map check is off.
  * Their tier labels stay as they are: a tablet's modifiers have one tier only, a waystone's are nearly all "T1".
+ * `language`: the game's, known from the last item copied; none copied yet: the first one that recognises something.
  */
-export function tooltipMarks(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors, maps?: MapProfile): TooltipMarks {
-  const base = baseOf(read, data);
-  const known = knownLines(read, data, rules, base);
-  const implicits = knownImplicits(read, data, rules, base);
+export function tooltipMarks(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors, maps?: MapProfile, language?: TooltipLanguage | null): TooltipMarks {
+  const marks = (as: TooltipLanguage) => marksIn(read, data, rules, colors, maps, as);
+  if (language) return marks(language);
+  let first: TooltipMarks | undefined;
+  for (const as of TOOLTIP_LANGUAGES) {
+    const found = marks(as);
+    if (found.known) return found;
+    first ??= found;
+  }
+  return first!;
+}
+function marksIn(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors, maps: MapProfile | undefined, language: TooltipLanguage): TooltipMarks {
+  const base = baseOf(read, data, language);
+  const known = knownLines(read, data, rules, language, base);
+  const implicits = knownImplicits(read, data, rules, language, base);
   const map = !!base && isMap(data.bases[base]!);
   const marked: { top: number; bottom: number; grade?: Grade }[] = map ? (maps ? [...implicits, ...known].flatMap((k) => mapGraded(k, data, maps)) : []) : [...implicits, ...known];
   return {
@@ -487,12 +546,12 @@ export function* getReady(data: ModData, rules: ItemRules | undefined, colors: T
   // Made up: a rare item, then a magic one, each with an implicit.
   for (const [title_lines, title] of [[2, "Solar Amulet"], [1, "Solar Amulet of Legend"]] as const) {
     const lines = [line(title, title_lines * 30 - 5), line("+12(10-15) to Spirit", 200), line("+30(30-39) to maximum Life", 300)];
-    tooltipMarks({ width: 900, title_lines, reads: [lines, lines], tiers: [{ y: 200, tier: null }, { y: 300, tier: 1 }] }, data, rules, colors);
+    tooltipMarks({ width: 900, title_lines, reads: [lines, lines], tiers: [{ y: 200, tier: null }, { y: 300, tier: 1 }] }, data, rules, colors, undefined, "en");
     yield;
   }
   const kinds = new Map(Object.entries(data.bases).map(([name, base]) => [kindOf(base), name]));
   for (const name of kinds.values()) {
-    poolOf(name, data);
+    poolOf(name, data, "en");
     yield;
   }
 }

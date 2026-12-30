@@ -22,6 +22,7 @@ const COMMANDS: &[&str] = &[
     "keep_screen_list",
     "update_screen_list",
     "show_tooltip_marks",
+    "tooltip_readable",
     "show_labels",
     "hide_labels",
     "read_region",

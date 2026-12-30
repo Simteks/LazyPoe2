@@ -68,18 +68,30 @@ fn note(session: u64, pressed: Instant, text: &str) {
     }
 }
 
-/// The last item copied was in another language than English: the game's tooltip can't be recognised.
-static OTHER_LANGUAGE: AtomicBool = AtomicBool::new(false);
+/// The game's language, from the last item copied: 0 before the first one, else its place in `LANGUAGES` + 1,
+/// or `OTHER`: its tooltip can't be recognised.
+static LANGUAGE: AtomicU8 = AtomicU8::new(0);
+const OTHER: u8 = u8::MAX;
+/// The languages tooltip-marks.ts knows, by how a copied item starts. The same letters, read by any of Windows'
+/// text recognitions for one of them.
+const LANGUAGES: [(&str, &str); 3] = [("en", "Item Class:"), ("fr", "Classe d"), ("es", "Clase de objeto")];
 /// One read at a time: a press waits for the one before to be done with the processor.
 static READING: Mutex<()> = Mutex::new(());
 
 /// The text of an item the user copied: only its language is remembered.
 pub fn note_language(item: &str) {
-    OTHER_LANGUAGE.store(!is_english(item), Ordering::SeqCst);
+    LANGUAGE.store(language_of(item), Ordering::SeqCst);
 }
 
-fn is_english(item: &str) -> bool {
-    item.trim_start().starts_with("Item Class:")
+fn language_of(item: &str) -> u8 {
+    let item = item.trim_start();
+    LANGUAGES.iter().position(|(_, start)| item.starts_with(start)).map_or(OTHER, |i| i as u8 + 1)
+}
+
+/// For the options: whether Windows can read the tooltip on this computer.
+#[tauri::command(async)]
+pub fn tooltip_readable() -> bool {
+    ocr::usable()
 }
 
 /// The tooltip read, waiting for its colours.
@@ -102,6 +114,8 @@ struct TooltipEvent {
     session: u64,
     window: String,
     tooltip: tooltip::Tooltip,
+    /// The game's language; None: no item copied yet.
+    language: Option<&'static str>,
 }
 
 fn current(session: u64) -> bool {
@@ -196,9 +210,11 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     let stop = |why: &str| note(session, pressed, &format!("stopped, {why}"));
     note(session, pressed, "Alt pressed in the game");
     // Known before any screenshot: nothing could be recognised in it.
-    if OTHER_LANGUAGE.load(Ordering::SeqCst) {
-        return stop("the last item copied isn't in English");
+    let language = LANGUAGE.load(Ordering::SeqCst);
+    if language == OTHER {
+        return stop("the last item copied isn't in English, French or Spanish");
     }
+    let language = LANGUAGES.get(usize::from(language).wrapping_sub(1)).map(|(name, _)| *name);
     if !ocr::usable() {
         return stop("Windows has no text recognition to read it with");
     }
@@ -259,7 +275,7 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     let part = tooltip::part(&image, place);
     let screen = if debug::on() { image } else { Image { width: 0, height: 0, pixels: Vec::new() } };
     *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Pending { session, pressed, screen, place: on_screen, image: part, cursor, scale, delay });
-    if let Err(e) = app.emit("tooltip-read", TooltipEvent { session, window, tooltip }) {
+    if let Err(e) = app.emit("tooltip-read", TooltipEvent { session, window, tooltip, language }) {
         stop(&format!("the window can't be told: {e}"));
     }
 }
@@ -497,13 +513,13 @@ mod tests {
     /// What could never be recognised costs no screenshot, and two presses never read together.
     #[test]
     fn nothing_is_read_without_a_language_and_an_engine_nor_twice_at_once() {
-        for (item, english) in [("Item Class: Amulets\r\nRarity: Rare", true), ("Classe d'objet : Amulettes", false), ("Класс предмета: Амулеты", false), ("아이템 종류: 목걸이", false), ("物品種類: 項鍊", false)] {
-            assert_eq!(is_english(item), english, "{item}");
+        for (item, language) in [("Item Class: Amulets\r\nRarity: Rare", 1), ("Classe d'objet : Amulettes", 2), ("Classe d’objet: Amulettes", 2), ("Clase de objeto: Amuletos", 3), ("Класс предмета: Амулеты", OTHER), ("아이템 종류: 목걸이", OTHER), ("物品種類: 項鍊", OTHER)] {
+            assert_eq!(language_of(item), language, "{item}");
         }
         let code = code();
         let before = code.split("fn read(app").nth(1).unwrap().split("ocr::capture(").next().unwrap();
         let at = |text: &str| before.find(text).unwrap_or_else(|| panic!("{text}"));
-        assert!(at("OTHER_LANGUAGE.load") < at("while pressed.elapsed()") && at("ocr::usable()") < at("while pressed.elapsed()"));
+        assert!(at("language == OTHER") < at("while pressed.elapsed()") && at("ocr::usable()") < at("while pressed.elapsed()"));
         // The press is looked at again once it is its turn.
         assert!(at("let _one = READING.lock()") < at("if !going_on(session)"));
     }
