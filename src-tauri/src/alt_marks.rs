@@ -7,13 +7,16 @@
 //!
 //! The colours are drawn in a window the mouse goes through, taken away as soon as Alt is released,
 //! another key or a button is pressed, the mouse leaves the item and its tooltip, or the game is left.
+//!
+//! While the trial is on, each press writes its steps and why it stopped in the log (never which key), and
+//! a screenshot where nothing was recognised is kept on this computer, five at most (see `keep`).
 
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 use windows::Win32::Foundation::{COLORREF, HWND, POINT, SIZE};
 use windows::Win32::Graphics::Gdi::{
     AC_SRC_ALPHA, AC_SRC_OVER, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION, CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS,
@@ -28,11 +31,11 @@ use windows::core::w;
 
 use crate::ocr::{self, Image};
 use crate::win::{self, Rect};
-use crate::{debug, labels, overlay, settings, tooltip};
+use crate::{labels, log, overlay, settings, tooltip};
 
 /// Between the press and the screenshot: the time the game takes to show the advanced tooltip, and
 /// a shortcut (Alt + V) to be typed whole, which cancels the read.
-const WAIT: Duration = Duration::from_millis(180);
+const WAIT: Duration = Duration::from_millis(250);
 const POLL: Duration = Duration::from_millis(10);
 /// How far the mouse may move over the item it was on, in pixels of a 1440 px high game: a third of a
 /// stash cell. Further could be another item, whose tooltip takes the place of the one read.
@@ -43,10 +46,29 @@ static ALT_DOWN: AtomicBool = AtomicBool::new(false);
 /// Goes up at each press and whenever the current one is over: only the current one may read or draw.
 static SESSION: AtomicU64 = AtomicU64::new(0);
 static SHOWN: AtomicBool = AtomicBool::new(false);
+/// What ended the current press first (an `End`), 0 while it goes on.
+static ENDED: AtomicU8 = AtomicU8::new(0);
+
+#[derive(Clone, Copy)]
+pub enum End {
+    Released = 1,
+    Key,
+    Mouse,
+    ScreenRead,
+}
+const ENDS: [&str; 5] = ["a new press", "Alt released", "another key pressed", "a click or the wheel", "a screen read"];
+
+/// A line of the log, with the time since the press. Only called while the trial is on.
+fn note(session: u64, pressed: Instant, text: &str) {
+    log::line(format!("[alt] #{session}, {} ms: {text}", pressed.elapsed().as_millis()));
+}
 
 /// The tooltip read, waiting for its colours.
 struct Pending {
     session: u64,
+    pressed: Instant,
+    /// The whole screenshot: kept when nothing is recognised in it.
+    screen: Image,
     /// On screen.
     place: Rect,
     image: Image,
@@ -80,74 +102,148 @@ fn going_on(session: u64) -> bool {
     may_go_on(current(session), win::is_key_down(VK_MENU), win::is_game_focused())
 }
 
+/// Why the press is over, None while it goes on.
+fn over(session: u64) -> Option<&'static str> {
+    if going_on(session) {
+        None
+    } else if !current(session) {
+        Some(ENDS[ENDED.load(Ordering::SeqCst) as usize % ENDS.len()])
+    } else if !win::is_key_down(VK_MENU) {
+        Some(ENDS[End::Released as usize])
+    } else {
+        Some("the game isn't in front")
+    }
+}
+
 /// From the keyboard hook: left Alt went down (its repeats too). Watched only.
 pub fn alt_down(app: &AppHandle) {
     let was_down = ALT_DOWN.swap(true, Ordering::SeqCst);
     if was_down {
         return;
     }
+    let pressed = Instant::now();
     let other = [VK_CONTROL, VK_SHIFT, VK_LWIN, VK_RWIN].into_iter().any(win::is_key_down);
-    if !may_start(was_down, other, win::is_game_focused()) {
-        return;
-    }
+    let started = may_start(was_down, other, win::is_game_focused());
     let session = SESSION.fetch_add(1, Ordering::SeqCst) + 1;
+    ENDED.store(0, Ordering::SeqCst);
     let app = app.clone();
-    std::thread::spawn(move || read(&app, session));
+    // Nothing more here: Alt goes on to the game at once.
+    std::thread::spawn(move || {
+        if !settings::current(&app).tooltip_marks.enabled {
+            return;
+        }
+        if started {
+            read(&app, session, pressed);
+        } else {
+            note(session, pressed, if other { "Alt pressed with Ctrl, Shift or Windows: nothing to do" } else { "Alt pressed, the game isn't in front: nothing to do" });
+        }
+    });
 }
 
 /// From the keyboard hook: left Alt went up.
 pub fn alt_up() {
     ALT_DOWN.store(false, Ordering::SeqCst);
-    cancel();
+    cancel(End::Released);
 }
 
 /// Ends the current press: from the hooks (another key, a button, the wheel) and before any other
 /// screenshot. True when colours were on screen.
-pub fn cancel() -> bool {
+pub fn cancel(why: End) -> bool {
+    let _ = ENDED.compare_exchange(0, why as u8, Ordering::SeqCst, Ordering::SeqCst);
     SESSION.fetch_add(1, Ordering::SeqCst);
     SHOWN.load(Ordering::SeqCst)
 }
 
-fn read(app: &AppHandle, session: u64) {
-    if !settings::current(app).tooltip_marks.enabled {
-        return;
-    }
-    let pressed = Instant::now();
+fn read(app: &AppHandle, session: u64, pressed: Instant) {
+    let stop = |why: &str| note(session, pressed, &format!("stopped, {why}"));
+    note(session, pressed, "Alt pressed in the game");
     while pressed.elapsed() < WAIT {
         std::thread::sleep(POLL);
-        if !going_on(session) {
-            return;
+        if let Some(why) = over(session) {
+            return stop(&format!("{why}, before the screenshot"));
         }
     }
     // The price labels cover the whole game: they would be read too.
     if labels::shown() {
-        return;
+        return stop("the price labels are shown");
     }
-    let Some(game) = win::game_client_rect() else { return };
+    let Some(game) = win::game_client_rect() else { return stop("no game window") };
     let cursor = win::cursor_pos();
     let scale = game.height as f32 / 1440.0;
     if !going_on(session) {
-        return;
+        return stop(over(session).unwrap_or("the press is over"));
     }
     // The one screenshot of this press.
-    let Ok(image) = ocr::capture(game) else { return };
-    let Some((place, small, tiers)) = tooltip::find(&image, (cursor.0 - game.left, cursor.1 - game.top), scale) else {
-        debug::line(format!("[alt] no tooltip to read ({} ms)", pressed.elapsed().as_millis()));
-        return;
+    let Ok(image) = ocr::capture(game) else { return stop("the screenshot failed") };
+    note(session, pressed, &format!("screenshot of the game, {}x{}", game.width, game.height));
+    let mouse = (cursor.0 - game.left, cursor.1 - game.top);
+    let tooltip::Found { place, image: small, tiers, seen } = match tooltip::find(&image, mouse, scale) {
+        Ok(found) => found,
+        Err(why) => {
+            stop(&format!("{why}, mouse at {}, {}", mouse.0, mouse.1));
+            return keep(app, &image, "no-tooltip");
+        }
     };
+    note(session, pressed, &format!("tooltip found at {}, {}, {}x{}: {seen}", place.left, place.top, place.width, place.height));
     let on_screen = Rect { left: place.left + game.left, top: place.top + game.top, ..place };
     // A window of ours over it: our own text is never read.
-    if overlay::covers(app, on_screen) || !current(session) {
-        return;
+    if overlay::covers(app, on_screen) {
+        return stop("the LazyPoe2 overlay is over the tooltip");
     }
-    let Ok(tooltip) = tooltip::read(&small, tiers) else { return };
-    let count = tooltip.tiers.iter().filter(|t| t.tier.is_some()).count();
-    debug::line(format!("[alt] tooltip read: {count} tiers ({} ms since the press)", pressed.elapsed().as_millis()));
-    if !going_on(session) {
-        return;
+    if let Some(why) = over(session) {
+        return stop(&format!("{why}, before the text is read"));
     }
-    *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Pending { session, place: on_screen, image: tooltip::part(&image, place), cursor, scale });
-    let _ = app.emit("tooltip-read", TooltipEvent { session, window: overlay::current_label(app), tooltip });
+    let tooltip = match tooltip::read(&small, tiers) {
+        Ok(tooltip) => tooltip,
+        Err(e) => return stop(&format!("the text can't be read: {e}")),
+    };
+    if let Some(why) = over(session) {
+        return stop(&format!("{why}, once the text is read"));
+    }
+    let window = overlay::current_label(app);
+    note(session, pressed, &format!("text read ({} lines), sent to the {window} window", tooltip.reads.first().map_or(0, Vec::len)));
+    let part = tooltip::part(&image, place);
+    *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Pending { session, pressed, screen: image, place: on_screen, image: part, cursor, scale });
+    if let Err(e) = app.emit("tooltip-read", TooltipEvent { session, window, tooltip }) {
+        stop(&format!("the window can't be told: {e}"));
+    }
+}
+
+/// The screenshots kept: how many at most, and where.
+const KEPT: usize = 5;
+fn kept_folder(app: &AppHandle) -> Option<std::path::PathBuf> {
+    Some(app.path().app_local_data_dir().ok()?.join("alt-trial"))
+}
+
+/// Keeps the screenshot already taken when nothing could be done with it: to see why. Only while the
+/// trial is on, on this computer only, the last ones only.
+fn keep(app: &AppHandle, image: &Image, why: &str) {
+    let Some(folder) = kept_folder(app) else { return };
+    let saved = ocr::to_png(image).map_err(|e| e.to_string()).and_then(|png| keep_file(&folder, &format!("{}-{why}.png", log::file_time()), &png).map_err(|e| e.to_string()));
+    log::line(match saved {
+        Ok(name) => format!("[alt] screenshot kept on this computer: alt-trial\\{name}"),
+        Err(e) => format!("[alt] screenshot not kept: {e}"),
+    });
+}
+
+fn keep_file(folder: &std::path::Path, name: &str, png: &[u8]) -> std::io::Result<String> {
+    std::fs::create_dir_all(folder)?;
+    // Named by date: the oldest first.
+    let mut kept: Vec<_> = std::fs::read_dir(folder)?.flatten().map(|f| f.path()).filter(|p| p.extension().is_some_and(|e| e == "png")).collect();
+    kept.sort();
+    let extra = (kept.len() + 1).saturating_sub(KEPT);
+    kept.iter().take(extra).for_each(|old| drop(std::fs::remove_file(old)));
+    std::fs::write(folder.join(name), png)?;
+    Ok(name.to_string())
+}
+
+/// The settings changed: with the trial turned off, no screenshot of it stays.
+pub fn forget_kept(app: &AppHandle, settings: &settings::Settings) {
+    if !settings.tooltip_marks.enabled
+        && let Some(folder) = kept_folder(app).filter(|f| f.exists())
+    {
+        let _ = std::fs::remove_dir_all(folder);
+    }
 }
 
 /// A modifier's lines, in pixels of a 1440 px high game from the top of the tooltip.
@@ -165,14 +261,21 @@ pub struct MarkedLabel {
 }
 
 /// Draws the colours decided by tooltip-marks.ts over the tooltip read, unless its press is over.
+/// `known`: the modifiers recognised for certain; `base`: whether the item's base was.
 #[tauri::command]
-pub fn show_tooltip_marks(session: u64, lines: Vec<MarkedLine>, labels: Vec<MarkedLabel>) {
+pub fn show_tooltip_marks(app: AppHandle, session: u64, base: bool, known: usize, lines: Vec<MarkedLine>, labels: Vec<MarkedLabel>) {
     let pending = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take_if(|p| p.session == session);
     let Some(pending) = pending else { return };
-    if (lines.is_empty() && labels.is_empty()) || !going_on(session) {
-        return;
-    }
     std::thread::spawn(move || {
+        let say = |text: &str| note(session, pending.pressed, text);
+        let found = if base { "base recognised" } else { "base not recognised" };
+        say(&format!("{found}, {known} modifier(s) recognised, {} line(s) and {} tier label(s) to colour", lines.len(), labels.len()));
+        if known == 0 {
+            return keep(&app, &pending.screen, "nothing-recognised");
+        }
+        if lines.is_empty() && labels.is_empty() {
+            return say("stopped, none of these modifiers has a colour to show");
+        }
         let picture = paint(&pending, &lines, &labels);
         show(&pending, picture);
     });
@@ -247,20 +350,25 @@ fn still_there(mouse: (i32, i32), start: (i32, i32), tooltip: Rect, scale: f32) 
 /// window belongs to it.
 fn show(p: &Pending, picture: Vec<u8>) {
     let still = || going_on(p.session) && still_there(win::cursor_pos(), p.cursor, p.place, p.scale);
-    in_window(p.place, &picture, still);
+    let why = || over(p.session).unwrap_or("the mouse left the item");
+    match in_window(p.place, &picture, still, || note(p.session, p.pressed, "colours shown")) {
+        Ok(true) => note(p.session, p.pressed, &format!("colours hidden, {}", why())),
+        Ok(false) => note(p.session, p.pressed, &format!("stopped, {}, before the colours", why())),
+        Err(e) => note(p.session, p.pressed, &format!("the colours can't be shown: {e}")),
+    }
 }
 
 /// A window with this picture, on screen as long as `still` says: asked first right before it is shown.
-fn in_window(place: Rect, picture: &[u8], still: impl Fn() -> bool) {
+/// False: it was over by then.
+fn in_window(place: Rect, picture: &[u8], still: impl Fn() -> bool, shown: impl Fn()) -> windows::core::Result<bool> {
     let Rect { left, top, width, height } = place;
     assert_eq!(picture.len(), (width * height * 4) as usize);
     // SAFETY: plain window and GDI calls; the bitmap is exactly width × height × 4 bytes as asked, and
     // every handle made here is released before returning.
     unsafe {
         let style = WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOPMOST | WS_EX_TOOLWINDOW;
-        let Ok(window) = CreateWindowExW(style, w!("STATIC"), w!(""), WS_POPUP, left, top, width, height, None, None, None, None) else {
-            return;
-        };
+        let window = CreateWindowExW(style, w!("STATIC"), w!(""), WS_POPUP, left, top, width, height, None, None, None, None)?;
+        let mut result = Ok(false);
         let info = BITMAPINFO {
             bmiHeader: BITMAPINFOHEADER {
                 biSize: size_of::<BITMAPINFOHEADER>() as u32,
@@ -275,7 +383,8 @@ fn in_window(place: Rect, picture: &[u8], still: impl Fn() -> bool) {
         };
         let mut bits = std::ptr::null_mut();
         let memory = CreateCompatibleDC(None);
-        if let Ok(bitmap) = CreateDIBSection(None, &info, DIB_RGB_COLORS, &mut bits, None, 0) {
+        let bitmap = CreateDIBSection(None, &info, DIB_RGB_COLORS, &mut bits, None, 0);
+        if let Ok(bitmap) = bitmap {
             std::ptr::copy_nonoverlapping(picture.as_ptr(), bits.cast::<u8>(), picture.len());
             let old = SelectObject(memory, bitmap.into());
             let size = SIZE { cx: width, cy: height };
@@ -285,16 +394,20 @@ fn in_window(place: Rect, picture: &[u8], still: impl Fn() -> bool) {
             if drawn.is_ok() && still() {
                 SHOWN.store(true, Ordering::SeqCst);
                 let _ = ShowWindow(window, SW_SHOWNOACTIVATE);
-                debug::line("[alt] colours shown");
+                shown();
                 stay(window, still);
-                debug::line("[alt] colours hidden");
+                result = Ok(true);
             }
+            result = drawn.and(result);
             SelectObject(memory, old);
             let _ = DeleteObject(bitmap.into());
+        } else if let Err(e) = bitmap {
+            result = Err(e);
         }
         let _ = DeleteDC(memory);
         let _ = DestroyWindow(window);
         SHOWN.store(false, Ordering::SeqCst);
+        result
     }
 }
 
@@ -349,6 +462,27 @@ mod tests {
         assert!(code.split("fn in_window(").nth(1).unwrap().split("ShowWindow(window").next().unwrap().trim_end().ends_with("let _ =") && code.contains("if drawn.is_ok() && still() {"));
     }
 
+    /// The screenshots kept come from the one taken, and only the last ones stay.
+    #[test]
+    fn keeps_the_last_five_screenshots_only() {
+        let folder = std::env::temp_dir().join(format!("lazypoe2-alt-trial-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        for n in 1..=8 {
+            keep_file(&folder, &format!("2026-{n}.png"), b"png").unwrap();
+        }
+        let mut names: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|f| f.unwrap().file_name().into_string().unwrap()).collect();
+        names.sort();
+        let _ = std::fs::remove_dir_all(&folder);
+        assert_eq!(names, ["2026-4.png", "2026-5.png", "2026-6.png", "2026-7.png", "2026-8.png"]);
+    }
+
+    #[test]
+    fn a_screenshot_saved_is_the_same_once_read_again() {
+        let pixels: Vec<u8> = (0..40 * 30).flat_map(|i| [(i % 251) as u8, (i / 7 % 256) as u8, 90, 255]).collect();
+        let again = ocr::load(&ocr::to_png(&Image { width: 40, height: 30, pixels: pixels.clone() }).unwrap()).unwrap();
+        assert!(again.width == 40 && again.height == 30 && again.pixels == pixels);
+    }
+
     #[test]
     fn starts_on_a_real_press_of_alt_alone_in_the_game() {
         assert!(may_start(false, false, true));
@@ -399,7 +533,7 @@ mod tests {
             let i = (y * 300 + x) * 4;
             image.pixels[i..i + 3].fill(230);
         }
-        let p = Pending { session: 0, place: Rect { left: 0, top: 0, width: 300, height: 60 }, image, cursor: (-500, 0), scale: 1.0 };
+        let p = Pending { session: 0, pressed: Instant::now(), screen: Image { width: 0, height: 0, pixels: Vec::new() }, place: Rect { left: 0, top: 0, width: 300, height: 60 }, image, cursor: (-500, 0), scale: 1.0 };
         let alpha = |out: &[u8], x: usize, y: usize| out[(y * 300 + x) * 4 + 3];
         let out = paint(&p, &[MarkedLine { top: 5.0, bottom: 35.0, color: "#00ff00".into() }], &[]);
         assert_eq!(alpha(&out, 150, 20), 255);
@@ -421,7 +555,7 @@ mod tests {
         let picture = [61u8, 197, 255, 255].repeat(60 * 40);
         let front = win::foreground();
         let turns = Cell::new(0);
-        in_window(place, &picture, || {
+        let over = in_window(place, &picture, || {
             turns.set(turns.get() + 1);
             if turns.get() == 15 {
                 let seen = ocr::capture(place).unwrap();
@@ -436,7 +570,8 @@ mod tests {
                 assert_ne!(class, "Static");
             }
             turns.get() < 20
-        });
+        }, || {});
+        assert!(matches!(over, Ok(true)));
         assert_eq!(turns.get(), 20);
         std::thread::sleep(Duration::from_millis(60));
         assert_ne!(&ocr::capture(place).unwrap().pixels[..3], &[61, 197, 255]);
@@ -453,7 +588,7 @@ mod tests {
             let image = ocr::load(&std::fs::read(format!("{folder}/{name}.png")).unwrap()).unwrap();
             let n = |k: &str| m["place"][k].as_i64().unwrap() as i32;
             let place = Rect { left: n("x"), top: n("y"), width: n("width"), height: n("height") };
-            let p = Pending { session: 0, place, image: tooltip::part(&image, place), cursor: (n("cx"), n("cy")), scale: m["scale"].as_f64().unwrap() as f32 };
+            let p = Pending { session: 0, pressed: Instant::now(), screen: Image { width: 0, height: 0, pixels: Vec::new() }, place, image: tooltip::part(&image, place), cursor: (n("cx"), n("cy")), scale: m["scale"].as_f64().unwrap() as f32 };
             let out = paint(&p, &serde_json::from_value::<Vec<_>>(m["lines"].clone()).unwrap(), &serde_json::from_value::<Vec<_>>(m["labels"].clone()).unwrap());
             std::fs::write(format!("{}/{name}.bgra", std::env::var("MARKS_OUT").unwrap()), out).unwrap();
         }

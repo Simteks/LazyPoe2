@@ -175,8 +175,7 @@ function identify(texts: string[], tier: number, pool: Wanted[]): ModDef | undef
 }
 
 /** The modifiers known for sure, each with its tier and the user's mark. */
-export function knownLines(read: ReadTooltip, data: ModData, rules: ItemRules | undefined): KnownLine[] {
-  const baseName = baseOf(read, data);
+export function knownLines(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, baseName = baseOf(read, data)): KnownLine[] {
   if (!baseName) return [];
   const pool = poolOf(baseName, data);
   const itemClass = classLabel(data.bases[baseName]!.itemClass);
@@ -218,6 +217,9 @@ export interface TooltipColors {
   low: string;
 }
 export interface TooltipMarks {
+  /** For the log: whether the item's base was recognised, and how many modifiers were. */
+  base: boolean;
+  known: number;
   /** Lines to colour, from the top of the tooltip. */
   lines: { top: number; bottom: number; color: string }[];
   /** Tier labels to colour, by their middle. */
@@ -226,8 +228,11 @@ export interface TooltipMarks {
 
 /** What to colour: a line by its mark, a tier label by its tier, each on its own. */
 export function tooltipMarks(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors): TooltipMarks {
-  const known = knownLines(read, data, rules);
+  const base = baseOf(read, data);
+  const known = knownLines(read, data, rules, base);
   return {
+    base: !!base,
+    known: known.length,
     lines: known.flatMap((k) => (k.grade ? [{ top: k.top, bottom: k.bottom, color: colors[k.grade] }] : [])),
     labels: colors.tierLabels ? known.filter((k) => colors.tiers.includes(k.tier)).map((k) => ({ y: k.y, color: colors.tierColor })) : [],
   };

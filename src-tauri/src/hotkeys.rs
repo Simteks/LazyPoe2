@@ -275,7 +275,7 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
         };
         let injected = info.flags & LLMHF_INJECTED != 0;
         if !injected && (button.is_some() || matches!(msg, WM_MOUSEWHEEL | WM_MOUSEHWHEEL)) {
-            crate::alt_marks::cancel();
+            crate::alt_marks::cancel(crate::alt_marks::End::Mouse);
         }
         if !injected && matches!(msg, WM_MOUSEWHEEL | WM_MOUSEHWHEEL) {
             crate::labels::note_input();
@@ -419,7 +419,7 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
             match (info.vkCode, HOOK_APP.get()) {
                 (LEFT_ALT, Some(app)) => crate::alt_marks::alt_down(app),
                 _ => {
-                    crate::alt_marks::cancel();
+                    crate::alt_marks::cancel(crate::alt_marks::End::Key);
                 }
             }
             let slot = &SWALLOW_REPEATS[(info.vkCode & 0xFF) as usize];

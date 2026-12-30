@@ -1153,7 +1153,9 @@ pub fn get_settings(app: AppHandle) -> Settings {
 /// Saves the settings a window changed (only those, see `merge_json`); returns them all.
 #[tauri::command]
 pub fn save_settings(app: AppHandle, changes: serde_json::Value) -> Result<Settings, String> {
-    update(&app, |settings| apply_changes(settings, changes))
+    let saved = update(&app, |settings| apply_changes(settings, changes))?;
+    crate::alt_marks::forget_kept(&app, &saved);
+    Ok(saved)
 }
 
 /// Changes the settings as they are now: saved to disk, then the in-memory copy updated and the

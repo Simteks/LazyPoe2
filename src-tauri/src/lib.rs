@@ -258,7 +258,7 @@ fn screen_read(app: &AppHandle) {
         let start = std::time::Instant::now();
         // Our overlays hidden for the capture: their own text isn't read.
         let hidden = overlay::hide_for_capture(&app);
-        if alt_marks::cancel() || !hidden.is_empty() || labels::just_cleared() {
+        if alt_marks::cancel(alt_marks::End::ScreenRead) || !hidden.is_empty() || labels::just_cleared() {
             std::thread::sleep(std::time::Duration::from_millis(60));
         }
         if !settings::current(&app).screen_read || !win::is_game_focused() {

@@ -1166,6 +1166,7 @@ export const KO: Record<string, string> = {
     "속성 확인 단축키를 쓰면 경로석이나 서판은 지도 확인으로 열립니다. 불가(진행할 수 없음)는 빨강, 위험한 속성은 주황, 원하는 속성은 초록입니다. 탭으로 제작이나 가격으로 바꿀 수 있습니다. 오버레이나 여기서 속성을 클릭해 표시하세요.",
   "Colour the game's own tooltip while Alt is held (trial)": "Alt를 누르고 있는 동안 게임의 아이템 설명에 색칠 (시험)",
   "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For a game in English; tried on pictures of rare items only. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.": "아이템 위에서 Alt를 누르고 있으면 옵션 → 아이템 확인에서 표시한 각 속성이 게임의 아이템 설명에서 표시 색상으로 바뀝니다. 영어 게임용이며 희귀 아이템 이미지로만 시험했습니다. 확실히 인식되지 않은 줄은 게임의 색상을 유지합니다. Alt를 누를 때마다 화면을 한 번 읽습니다. 다른 아이템은 Alt를 놓았다가 다시 누르세요. LazyPoe2는 어떤 키도 보내지 않으며 게임이 맨 앞에 없으면 아무 일도 하지 않습니다.",
+  "During the trial, each press writes its steps in the log (never which keys), and the last five screenshots where nothing was recognised are kept on this computer. Nothing is sent, and turning this off deletes them.": "시험 기간에는 누를 때마다 처리 단계가 로그에 기록되고(어떤 키인지는 기록하지 않음), 아무것도 인식되지 않은 최근 화면 캡처 다섯 장이 이 컴퓨터에 보관됩니다. 아무것도 전송되지 않으며, 이 옵션을 끄면 삭제됩니다.",
   "Highlight the tier labels (T1, T2…)": "등급 표시 강조 (T1, T2…)",
   "Colour of the tier labels": "등급 표시 색상",
   "At the right of the game's tooltip, whether the modifier is marked or not. Tiers to highlight:": "게임 아이템 설명의 오른쪽에 있으며 속성을 표시했는지와 상관없습니다. 강조할 등급:",
