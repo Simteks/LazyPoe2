@@ -24,6 +24,16 @@
 - With the window open, only its rewards get a price, however many names lie on the ground, even when it has a single reward.
 - The window is known by its rows: they end at the same place on the right, and are in small letters when names on the ground are in capitals. Windows' text recognition seldom reads its title.
 - Checked with what Windows' text recognition reads on real screenshots, not in the game itself yet.
+## 0.3.59
+
+**The trade site now refuses most searches sent without an account**
+
+- On 30 December 2026 the official trade site became much stricter with visitors: it answers "Query is too complex" to searches it accepted that same morning. Measured that evening without a login: a type or a name with one or two modifiers still passes; three modifiers, a DPS filter alone, or a unique with the Corrupted filter don't. LazyPoe2 can't lift that limit, and GGG can change it again.
+- A trade-site login (Options → Price check) is now recommended. It stays optional, and at your own risk.
+- The price check and Advanced Trading say why such a search was refused, with a button to the login's setting and one that opens the same search on the trade site.
+- When the search went with a saved login the site no longer knows, the first refusal says that it has most likely expired. The login isn't deleted nor stopped for that alone.
+- A total and its only modifier ("total maximum Mana: 276" and "+276 to maximum Mana") are one condition: it is sent once instead of twice, with the same results. Both stay ticked, and the total says so. In Advanced Trading, that total is there, switched off.
+- Not in this version: a lighter search made for visitors. Nothing is left out of a search without telling you.
 
 ## 0.3.58
 

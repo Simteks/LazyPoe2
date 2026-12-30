@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppIcon from "../components/AppIcon.vue";
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, provide, ref, watch } from "vue";
+import { OPEN_OPTIONS } from "../options-place";
 import { applyLanguage, t } from "../i18n";
 import { debugState, watchDebugState } from "../debug";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -134,6 +135,7 @@ let unlistenNotepad: UnlistenFn | undefined;
 let unlistenSearch: UnlistenFn | undefined;
 /** A search for the options, from a line of the overlay (a new object each time, so it runs again). */
 const optionsSearch = ref<{ text: string } | null>(null);
+provide(OPEN_OPTIONS, (text) => { optionsSearch.value = { text }; optionsOpen.value = true; });
 function dismissMainView() {
   playedReturn.cancel();
   notepadOpen.value = false;

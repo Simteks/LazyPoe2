@@ -2494,8 +2494,12 @@ export const ZH_HANT: Record<string, string> = {
   "The item's value: click to search at least this": "物品的數值：點擊即可搜尋至少該數值",
   "the search changed: press Search again": "搜尋已變更：請再次按「搜尋」",
   "The site's second version of the weighted sum.": "網站的第二版加權總和。",
-  "The trade site finds this search too heavy to answer without a login. Use fewer modifiers here, or press Trade site: it opens the same search there, where your login raises the limit.":
-    "交易網站認為此搜尋太繁重，未登入時無法回應。請在此減少詞綴，或按「交易網站」：在那裡開啟相同的搜尋，您的登入會提高限制。",
+  "The trade site refused this search because it was sent without an account. Since 30 December 2026, it only accepts very light searches from visitors: about two modifiers, and no DPS. Save your trade-site login in LazyPoe2 and search again, or press Trade site: the same search opens in your browser, where you can log in.": "交易網站拒絕了此搜尋，因為它是在沒有帳號的情況下送出的。自 2026 年 12 月 30 日起，它只接受訪客非常輕量的搜尋：大約兩個詞綴，且不含 DPS。請在 LazyPoe2 儲存您的交易網站登入後再次搜尋，或按「交易網站」：相同的搜尋會在瀏覽器中開啟，您可以在那裡登入。",
+  "Your saved login has most likely expired: the trade site no longer recognises it, and refused this search as if you had no account. Log in on pathofexile.com, save your new POESESSID in LazyPoe2, then search again.": "您儲存的登入很可能已過期：交易網站不再識別它，並把此搜尋當作沒有帳號而拒絕。請登入 pathofexile.com，在 LazyPoe2 儲存新的 POESESSID，然後再次搜尋。",
+  "The trade site finds this search too heavy, even with your account. Untick some modifiers or filters, then search again.": "即使使用您的帳號，交易網站仍認為此搜尋太繁重。請取消勾選一些詞綴或篩選條件，然後再次搜尋。",
+  "Open the login setting": "開啟登入設定",
+  "Already asked by its modifier, ticked below: sent only once.": "下方已勾選的詞綴已包含此條件：只送出一次。",
+  "Since 30 December 2026, the trade site refuses most searches sent without an account: it only accepts very light ones, about two modifiers and no DPS. A login is recommended. The price check tells you when a search is refused for that, or when your saved login has expired.": "自 2026 年 12 月 30 日起，交易網站會拒絕大多數沒有帳號的搜尋：它只接受非常輕量的搜尋，大約兩個詞綴且不含 DPS。建議儲存登入。當搜尋因此被拒絕，或您儲存的登入已過期時，查價會告訴您。",
   "The trade site gives the first {n} listings of a search: narrow it to see others.":
     "交易網站提供搜尋的前 {n} 筆刊登：縮小範圍以查看其他刊登。",
   "The trade site only answers weighted sums when you are logged in: press Trade site to run this search there, or untick the weighted group.":
@@ -2839,7 +2843,7 @@ export const ZH_HANT: Record<string, string> = {
   "Lineage Support Gems: their poe.ninja price shows at the top, with its league, whatever the trade site finds. They are traded at the game's Currency Exchange, which the trade site doesn't list. A gem without any price says so.": "血脈輔助寶石：無論交易網站找到什麼，其 poe.ninja 價格都會顯示在頂端並附上聯盟。它們在遊戲內的通貨交易所（Currency Exchange）交易，交易網站不會列出。沒有任何價格的寶石會註明。",
   "The trade site doesn't recognise your saved login at the moment: searches go without your account. LazyPoe2 keeps it, and tries it again later.": "交易網站目前無法識別您儲存的登入：搜尋不會使用您的帳號。LazyPoe2 會保留它，稍後再試。",
   "The trade site refused this request, sent with your login. Nothing was changed: you can try again.": "交易網站拒絕了這個使用您登入傳送的請求。沒有任何變更：您可以再試一次。",
-  "The trade site's last answers didn't show your account. Your login is still used: nothing to do for now.": "交易網站最近的回應沒有顯示您的帳號。您的登入仍在使用：目前不需要做任何事。",
+  "The trade site's last answers didn't show your account. Your login is still used. If a search is refused, save a new POESESSID in Options → Price check.": "交易網站最近的回應沒有顯示您的帳號。您的登入仍在使用。如果搜尋被拒絕，請在「選項 → 查價」儲存新的 POESESSID。",
   "If you logged out of pathofexile.com, or the site ended that session, only a new POESESSID will work: save it in Options → Price check.": "如果您已登出 pathofexile.com，或網站已結束該工作階段，則只有新的 POESESSID 才有效：請在「選項 → 查價」儲存。",
   "GGG says that logging out of its website and back in changes your POESESSID and makes the previous one invalid. It doesn't say how long one lasts.": "GGG 表示，登出其網站後再次登入會變更您的 POESESSID，並使先前的失效，但沒有說明它能維持多久。",
   "One player's account from 2021, not a rule of GGG: a login made with Steam ended with the browser, one made by email with “Remember me” lasted about a month.": "這是一位玩家在 2021 年的經驗，並非 GGG 的規則：以 Steam 登入會隨瀏覽器關閉而結束，以電子郵件登入並勾選「Remember me」則約可維持一個月。",

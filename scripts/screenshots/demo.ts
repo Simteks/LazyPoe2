@@ -473,6 +473,8 @@ mockIPC(
           ),
         };
       case "trade_search":
+        // &refused=visitor, login or account: too heavy a search.
+        if (params.get("refused")) throw `heavy:${params.get("refused")}`;
         // &wait=…: the trade site asks to wait. &age=…: the same search, reused (Refresh sends it).
         if (params.get("wait")) throw `wait:${params.get("wait")}`;
         // &none=1: nothing listed.

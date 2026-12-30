@@ -852,6 +852,23 @@ export function presetPicks(found: TradeRows, preset: Preset, options: TradeOpti
 
 // --- Search ------------------------------------------------------------------------------------
 
+/** Ticked totals that ask nothing more than a ticked modifier: a total made of one line, both from the same
+ *  value ("total maximum Mana: 276" and "+276 to maximum Mana"). Whatever has the modifier has the total, so
+ *  only the modifier is sent: the trade site refuses searches with too many filters. */
+export function impliedTotals(rows: TradeRow[], picks: Picks): Set<string> {
+  const implied = new Set<string>();
+  for (const total of rows) {
+    const pick = picks[total.key];
+    if (total.group !== "total" || !pick?.checked || pick.min === undefined || pick.max !== undefined || total.parts?.length !== 1) continue;
+    const part = rows.find((r) => r.key === total.parts![0]);
+    const own = part && picks[part.key];
+    // Counted once in it (not Strength for Life, nor "all Elemental Resistances"), and a gain.
+    if (!part || part.value !== total.value || part.value <= 0 || (part.target.kind === "stat" && part.target.alts)) continue;
+    if (own?.checked && own.min !== undefined && own.min >= pick.min) implied.add(total.key);
+  }
+  return implied;
+}
+
 /** The trade site search for the ticked rows. */
 export function tradeQuery(found: TradeRows, picks: Picks, options: TradeOptions, item: ParsedItem): object {
   if(item.gem)return gemQuery(item,SALE_TYPES.some(s=>s.id===options.saleType)?options.saleType:DEFAULT_TRADE_OPTIONS.saleType,options.states?.corrupted);
@@ -862,9 +879,10 @@ export function tradeQuery(found: TradeRows, picks: Picks, options: TradeOptions
   const either: object[] = [];
   const equipment: Record<string, { min?: number; max?: number }> = {};
   const byType: typeof equipment = {}, byMap: typeof equipment = {};
+  const implied = impliedTotals(found.rows, picks);
   for (const r of found.rows) {
     const p = picks[r.key];
-    if (!p?.checked) continue;
+    if (!p?.checked || implied.has(r.key)) continue;
     const value: { min?: number; max?: number } = {};
     if (p.min !== undefined && Number.isFinite(p.min)) value.min = p.min;
     if (p.max !== undefined && Number.isFinite(p.max)) value.max = p.max;

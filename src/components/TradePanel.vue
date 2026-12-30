@@ -40,6 +40,7 @@ import {
   UNKNOWN_BASE,
   NO_UNIDENTIFIED,
   unidentifiedNotes,
+  impliedTotals,
   tradeQuery,
   tradeRows,
   tradeUrl,
@@ -61,7 +62,7 @@ import { chooseState, chosenStates } from "../item/item-work";
 import { possibleUniques, UNIQUES_READ_ON, type PossibleUnique } from "../item/possible-uniques";
 import { activeFilters, searchFromQuery, startFromPriceCheck, type ItemStart } from "../item/advanced-trade";
 import { debugLog } from "../debug";
-import { currencyName, errorText } from "../item/listing";
+import { currencyName, errorText, isHeavy } from "../item/listing";
 
 const props = defineProps<{
   item: ParsedItem;
@@ -251,6 +252,8 @@ function tickAll(on: boolean) {
   picks.value = next;
 }
 
+/** Ticked totals the search leaves to their modifier. */
+const implied = computed(() => impliedTotals(found.value.rows, picks.value));
 const checkedCount = computed(() => found.value.rows.filter((r) => picks.value[r.key]?.checked).length);
 const saleLabel = computed(() => t(SALE_TYPES.find((s) => s.id === opts.value.saleType)?.label ?? ""));
 const priceCurrency=ref("");
@@ -602,6 +605,7 @@ watch([found, () => props.league], () => {
         />
         <p v-if="r.usual !== undefined" class="counted">{{ exceptionalWhy(r) }}</p>
         <p v-if="r.target.id === 'map_revives' && r.value === 0" class="counted">{{ t("Not ticked at first: a minimum of 0 leaves nothing out. For waystones without revives only, type 0 in the second box.") }}</p>
+        <p v-if="implied.has(r.key)" class="counted">{{ t("Already asked by its modifier, ticked below: sent only once.") }}</p>
         <p v-if="r.target.id === 'total_augment_sockets'" class="counted">{{ t("Includes sockets with Socket-Bound Augments") }}</p>
         <p v-if="r.partOf?.length && !picks[r.key]?.checked" class="counted">{{ countedIn(r) }}</p>
       </div>
@@ -641,8 +645,8 @@ watch([found, () => props.league], () => {
     </footer>
 
     <section v-if="results || priceError" class="prices">
-      <LoginNote :busy="loading" @again="searchPrices(true)" />
-      <TradeError v-if="priceError" :key="priceError" :error="priceError" />
+      <LoginNote v-if="!isHeavy(priceError)" :busy="loading" @again="searchPrices(true)" />
+      <TradeError v-if="priceError" :key="priceError" :error="priceError" @site="search" />
       <template v-if="results">
         <p v-if="results.unique" class="prices-of">{{ t("{name}, identified copies", { name: uniqueName(results.unique) }) }}</p>
         <p v-else-if="uniques.length" class="prices-of">{{ t("Unidentified items of this base") }}</p>
