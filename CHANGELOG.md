@@ -20,6 +20,14 @@
 - Checked on full screenshots of three rare tier 15 waystones. Magic waystones, other tiers and tablets were tried with made-up items only. Not for unique tablets.
 - Print Screen no longer takes the colours away nor stops the read: keep Alt held to take a picture of the tooltip. Any other key still does.
 
+**Alt colours: a sign when no tier is seen**
+
+- When a rare or magic item is seen without its tiers, maybe because the game hadn't shown them yet, a small sign says to release Alt and press it again. The screen is never read twice for one press.
+
+**Fixed: a modifier left without its colour when its number wasn't read**
+
+- "Causes 73(71-80)% increased Stun Buildup" stayed uncoloured on two weapons: Windows' text recognition lost its number every time. The same single screenshot is now also read enlarged with soft pixels. On every saved picture, no line known before is lost, and a few more are found. Reading takes about 2 ms more.
+
 **Fixed: Alt + B priced the loot on the ground instead of the Runeshape Combinations window**
 
 - With the window open, only its rewards get a price, however many names lie on the ground, even when it has a single reward.
@@ -35,10 +43,6 @@
 - When the search went with a saved login the site no longer knows, the first refusal says that it has most likely expired. The login isn't deleted nor stopped for that alone.
 - A total and its only modifier ("total maximum Mana: 276" and "+276 to maximum Mana") are one condition: it is sent once instead of twice, with the same results. Both stay ticked, and the total says so. In Advanced Trading, that total is there, switched off.
 - Not in this version: a lighter search made for visitors. Nothing is left out of a search without telling you.
-
-**Alt colours: a sign when no tier is seen**
-
-- When a rare or magic item is seen without its tiers, maybe because the game hadn't shown them yet, a small sign says to release Alt and press it again. The screen is never read twice for one press.
 
 ## 0.3.58
 

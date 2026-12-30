@@ -136,13 +136,34 @@ pub fn keep_loaded() {
     KEPT.get_or_init(|| engine("en").ok());
 }
 
+/// The size an image is read at.
+#[derive(Clone, Copy)]
+pub enum Size {
+    Same,
+    /// This many times larger, each pixel a square.
+    Sharp(u32),
+    /// Twice as large, each pixel blended with the ones beside it.
+    Soft,
+}
+
 /// Reads the text in the image. `scale`: the image is enlarged this many times first (small
 /// game text reads better bigger); the boxes are in the original image's pixels, plus `origin`.
 pub fn read(image: &Image, language: &str, scale: u32, origin: (i32, i32)) -> Result<Vec<Line>, String> {
+    read_at(image, language, Size::Sharp(scale), origin)
+}
+
+pub fn read_at(image: &Image, language: &str, size: Size, origin: (i32, i32)) -> Result<Vec<Line>, String> {
     let max = OcrEngine::MaxImageDimension().unwrap_or(4096) as i32;
-    let scale = (scale.max(1) as i32).min((max / image.width.max(image.height)).max(1));
-    let big = if scale > 1 { enlarge(image, scale) } else { Image { width: image.width, height: image.height, pixels: image.pixels.clone() } };
-    let bitmap = to_bitmap(&big).map_err(|e| format!("Text recognition failed: {e}"))?;
+    let most = (max / image.width.max(image.height).max(1)).max(1);
+    let (scale, larger) = match size {
+        Size::Soft if most >= 2 => (2, Some(soften(image))),
+        Size::Sharp(scale) if scale > 1 && most > 1 => {
+            let scale = (scale as i32).min(most);
+            (scale, Some(enlarge(image, scale)))
+        }
+        _ => (1, None),
+    };
+    let bitmap = to_bitmap(larger.as_ref().unwrap_or(image)).map_err(|e| format!("Text recognition failed: {e}"))?;
     let result = engine(language)?
         .RecognizeAsync(&bitmap)
         .and_then(|op| op.join())
@@ -224,6 +245,26 @@ fn enlarge(image: &Image, scale: i32) -> Image {
     Image { width: w, height: h, pixels }
 }
 
+/// Twice as large: each new pixel is 9/16 the one it is in, 3/16 each of the two beside it, 1/16 the one between them.
+fn soften(image: &Image) -> Image {
+    let (w, h) = (image.width as usize, image.height as usize);
+    let mut pixels = vec![0u8; w * h * 16];
+    // The pixel it is in, and its neighbour on the side of this half; the edges go on.
+    let sides = |n: usize, last: usize| (n / 2, if n % 2 == 1 { (n / 2 + 1).min(last) } else { (n / 2).saturating_sub(1) });
+    let columns: Vec<_> = (0..w * 2).map(|x| sides(x, w - 1)).collect();
+    for (y, row) in pixels.chunks_exact_mut((w * 8).max(1)).enumerate() {
+        let (near, far) = sides(y, h - 1);
+        let (near, far) = (&image.pixels[near * w * 4..][..w * 4], &image.pixels[far * w * 4..][..w * 4]);
+        for (to, &(x, beside)) in row.as_chunks_mut::<4>().0.iter_mut().zip(&columns) {
+            for (c, to) in to.iter_mut().enumerate() {
+                let at = |row: &[u8]| u32::from(row[x * 4 + c]) * 3 + u32::from(row[beside * 4 + c]);
+                *to = ((at(near) * 3 + at(far) + 8) / 16) as u8;
+            }
+        }
+    }
+    Image { width: image.width * 2, height: image.height * 2, pixels }
+}
+
 fn to_bitmap(image: &Image) -> windows::core::Result<SoftwareBitmap> {
     let writer = DataWriter::new()?;
     writer.WriteBytes(&image.pixels)?;
@@ -266,6 +307,16 @@ pub fn load(bytes: &[u8]) -> windows::core::Result<Image> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn enlarged_softly_a_pixel_is_blended_with_the_ones_beside_it() {
+        let grey = |v: &[u8]| v.iter().flat_map(|&v| [v, v, v, 255]).collect::<Vec<u8>>();
+        let big = super::soften(&super::Image { width: 2, height: 2, pixels: grey(&[0, 160, 0, 160]) });
+        assert_eq!((big.width, big.height), (4, 4));
+        assert_eq!(big.pixels, grey(&[0, 40, 120, 160].repeat(4)));
+        let one = super::soften(&super::Image { width: 1, height: 1, pixels: grey(&[7]) });
+        assert_eq!(one.pixels, grey(&[7; 4]));
+    }
+
     #[test]
     fn a_number_lost_by_one_read_is_taken_from_the_other() {
         use super::only_lacks_a_number as lacks;

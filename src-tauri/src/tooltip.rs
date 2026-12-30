@@ -7,7 +7,7 @@
 
 use serde::Serialize;
 
-use crate::ocr::{self, Image, Line};
+use crate::ocr::{self, Image, Line, Size};
 use crate::win::Rect;
 
 /// One entry of the tier column.
@@ -25,7 +25,7 @@ pub struct Tooltip {
     pub width: i32,
     /// How many lines its title has: one for a magic item (the base inside its name), two for a rare one. None: not known.
     pub title_lines: Option<u8>,
-    /// The same text read three times, from the one screenshot treated differently: each misses lines now and then.
+    /// The same text read four times, from the one screenshot treated differently: each misses lines now and then.
     pub reads: Vec<Vec<Line>>,
     pub tiers: Vec<Tier>,
 }
@@ -617,11 +617,12 @@ impl From<String> for Missing {
 fn may_have_tiers(image: &Image, (l, t, r, _): Corner, title_lines: u8, s: f32) -> bool {
     let px = |v: f32| (v * s).round() as i32;
     let bottom = t + px(if title_lines == 1 { 44.0 } else { 74.0 });
-    let (mut rare, mut magic, mut bright) = (0, 0, 0);
+    let (mut rare, mut magic, mut bright, mut all) = (0, 0, 0, 0);
     for y in (t + px(12.0)).max(0)..bottom.min(image.height) {
         // Without the ornaments at both ends.
         for x in (l + px(100.0)).max(0)..(r - px(100.0)).min(image.width) {
             let (red, green, blue) = rgb(image, x, y);
+            all += 1;
             if red.max(green).max(blue) < 170 {
                 continue;
             }
@@ -630,7 +631,8 @@ fn may_have_tiers(image: &Image, (l, t, r, _): Corner, title_lines: u8, s: f32) 
             magic += i32::from(blue - red >= 70);
         }
     }
-    bright as f32 >= 150.0 * s * s && rare.max(magic) * 2 >= bright
+    // A few letters on a dark band: the gold plate of a panel's title ("Inventory") is bright all over.
+    bright as f32 >= 150.0 * s * s && bright * 100 <= all * 30 && rare.max(magic) * 2 >= bright
 }
 
 /// The advanced tooltip near the cursor. Without one, or with two (an equipped item to compare with:
@@ -658,7 +660,7 @@ pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, Missing>
     let size = |(l, t, r, b): Corner| (r - l) * (b - t);
     found.sort_by_key(|(frame, tiers)| std::cmp::Reverse((known(tiers), size(*frame))));
     if found.is_empty() {
-        let title = bands.iter().find(|&&(band, lines)| may_have_tiers(image, band, lines, s));
+        let title = bands.iter().max_by_key(|((l, _, r, _), _)| r - l).filter(|&&(band, lines)| may_have_tiers(image, band, lines, s));
         let without_tiers = title.map(|&((l, t, r, _), lines)| Rect { left: l, top: t, width: r - l, height: ((if lines == 1 { 52.0 } else { 82.0 }) * s) as i32 });
         return Err(Missing { why: format!("no tooltip with tiers ({seen})"), without_tiers });
     }
@@ -815,11 +817,12 @@ pub fn get_ready() {
     let _ = read_zones(&zones, &zones.letters(), width, tiers, Some(2), "en");
 }
 
-/// Read from the image as it is, and with the game behind it taken away, as is and enlarged.
+/// Read from the image as it is, and with the game behind it taken away: as is, and enlarged with sharp pixels, then with soft
+/// ones. Each loses numbers the others keep ("73(71-80)%" was read with soft pixels only).
 fn read_zones(zones: &Zones, clean: &Image, width: i32, tiers: Vec<Tier>, title_lines: Option<u8>, reader: &str) -> Result<Tooltip, String> {
     let plain = &zones.image;
     let (first, others) = std::thread::scope(|scope| {
-        let others = [(plain, 1), (clean, 2)].map(|(image, enlarged)| scope.spawn(move || ocr::read(image, reader, enlarged, (0, 0))));
+        let others = [(plain, Size::Same), (clean, Size::Sharp(2)), (clean, Size::Soft)].map(|(image, size)| scope.spawn(move || ocr::read_at(image, reader, size, (0, 0))));
         (ocr::read(clean, reader, 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
     });
     let mut reads = vec![first?];
@@ -896,6 +899,15 @@ mod tests {
         for other in [(175, 96, 37), (170, 158, 130), (200, 200, 200), (27, 162, 155)] {
             assert!(named(false, other).is_none() && named(true, other).is_none(), "{other:?}");
         }
+        // A panel's title ("Inventory"): the same colours, on a gold plate.
+        let mut panel = with_band(330, 150, 835, true);
+        for y in 160..195 {
+            for x in 440..1050 {
+                let i = ((y * panel.width + x) * 4) as usize;
+                panel.pixels[i..i + 3].copy_from_slice(&[120, 210, 240]);
+            }
+        }
+        assert!(find(&panel, (300, 400), 1.0).err().unwrap().without_tiers.is_none());
         // Too far from the mouse: another item's.
         assert!(find(&with_band(330, 150, 835, false), (300, 400), 1.0).err().unwrap().without_tiers.is_none());
     }

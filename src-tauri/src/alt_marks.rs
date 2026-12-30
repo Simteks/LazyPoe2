@@ -431,7 +431,7 @@ fn sign(text: &str, scale: f32) -> windows::core::Result<(i32, i32, Vec<u8>)> {
             SelectObject(memory, old);
             let _ = DeleteObject(bitmap.into());
             // White letters on black: how white a pixel is mixes the letters' colour and the plate's.
-            for p in picture.chunks_exact_mut(4) {
+            for p in picture.as_chunks_mut::<4>().0 {
                 let ink = p[1] as f32 / 255.0;
                 for (k, (letter, plate)) in [(170.0, 14.0), (222.0, 16.0), (255.0, 20.0)].into_iter().enumerate() {
                     p[k] = ((letter * ink + plate * (1.0 - ink)) * 0.92) as u8;
@@ -717,8 +717,8 @@ mod tests {
             let (width, height, picture) = sign(text, 1.0).unwrap();
             assert!(width > 60 && height > 20 && picture.len() == (width * height * 4) as usize);
             // Letters on the plate, never brighter than its alpha allows.
-            assert!(picture.chunks_exact(4).filter(|p| p[2] > 200).count() > 30, "{text}");
-            assert!(picture.chunks_exact(4).all(|p| p[..3].iter().all(|&c| c <= p[3])));
+            assert!(picture.as_chunks::<4>().0.iter().filter(|p| p[2] > 200).count() > 30, "{text}");
+            assert!(picture.as_chunks::<4>().0.iter().all(|p| p[..3].iter().all(|&c| c <= p[3])));
         }
     }
 
