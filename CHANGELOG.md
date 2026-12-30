@@ -1,4 +1,15 @@
 # Changelog
+## Unreleased
+
+**Alt held on a waystone or a tablet: your map check marks on the game's own tooltip**
+
+- Each line marked in the map check takes its mark's colour: brick as low tiers, dangerous as fair, wanted as good (the three colours of Options → Item check). A modifier of two lines has a mark for each.
+- As on gear, a line is coloured only when its text, its range and its tier are those of one modifier this waystone or tablet can have. On a tablet, what it adds to a map ("Empowers the Map Boss of a Map") can be coloured too.
+- With the map check turned off, nothing is coloured on them. The item check's rules don't apply to them.
+- Their tier labels no longer turn gold: a tablet's modifiers have only one tier, and nearly all of a waystone's are "T1".
+- Checked on full screenshots of three rare tier 15 waystones. Magic waystones, other tiers and tablets were tried with made-up items only. Not for unique tablets.
+- Print Screen no longer takes the colours away nor stops the read: keep Alt held to take a picture of the tooltip. Any other key still does.
+
 ## 0.3.58
 
 **New, on by default: your tier marks on the game's own tooltip, while Alt is held**

@@ -84,7 +84,7 @@ const features = computed<Feature[]>(() => {
       icon: "eye",
       name: "Colours on the game's tooltip",
       noKey: true,
-      text: "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. On by default, for a game in English; turn it off in Options → Item check.",
+      text: "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. On a waystone or tablet, it takes those of your map check marks. On by default, for a game in English; turn it off in Options → Item check.",
     },
     !!s?.chatCommands && {
       icon: "house",

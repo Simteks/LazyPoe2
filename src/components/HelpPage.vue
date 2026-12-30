@@ -185,7 +185,9 @@ const sections = computed<Section[]>(() => {
       title: "Colours on the game's tooltip",
       steps: [
         "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.",
-        "Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.",
+        "Waystones and tablets too: each line you marked in the map check takes its mark's colour, brick as low tiers, dangerous as fair, wanted as good. Nothing is coloured on them when the map check is turned off, and their tier labels keep the game's colour.",
+        "Not for unique or normal items. Jewels, flasks, charms, relics and a tablet's marks were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.",
+        "Print Screen leaves the colours on: keep Alt held to take a picture of them.",
         "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.",
       ].map((step) => t(step)),
     },

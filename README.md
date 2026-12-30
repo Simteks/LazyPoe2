@@ -164,7 +164,8 @@ Chat commands are optional, and **nothing is on by default**; each has its own s
 **Your marks on the game's own tooltip**
 
 - 🎨 **Alt held on an item** *(on by default, turned off in Options → Item check)*: each modifier you marked, implicits included, takes its mark's colour on the game's own tooltip, and the tier labels you choose (T1 and T2 by default) are drawn in gold. A line that isn't recognised for certain keeps the game's colour. One press of Alt reads the screen once; no key is sent, the clipboard is never touched, and nothing is kept.
-- **Its limits**: a game in English; rare and magic items, not unique or normal ones, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. The game must be the active window: if nothing is coloured, click in it first. On a slower computer, a longer delay in the options helps.
+- 🗺️ **On waystones and tablets too**: each line you marked in the map check takes its mark's colour (brick, dangerous or wanted). Nothing is coloured on them when the map check is turned off. Print Screen leaves the colours on, to take a picture of them.
+- **Its limits**: a game in English; rare and magic items, not unique or normal ones. Jewels, flasks, charms, relics and a tablet's marks were never tried on a real screen. The game must be the active window: if nothing is coloured, click in it first. On a slower computer, a longer delay in the options helps.
 
 <p align="center"><img src="docs/alt-colours.png" width="560" alt="Illustration, not a game capture: the tooltip of an invented rare amulet while Alt is held, with a good modifier in green, a fair one in orange, a low one in red and the T1 and T2 labels in gold"><br><sub>Illustration with an invented item, not a game capture.</sub></p>
 
