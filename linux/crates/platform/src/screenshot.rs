@@ -3,10 +3,15 @@
 //! The part asked for is cut out and brought to KWin's logical pixels, like every position in
 //! this mode.
 
-use std::process::Command;
+use std::path::Path;
+use std::process::{Child, Command, ExitStatus};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
 
 use crate::{Bounds, Rect, kde};
+
+/// Spectacle needs less than a second.
+const LIMIT: Duration = Duration::from_secs(5);
 
 /// BGRA pixels of `area` (logical pixels), `area`'s size.
 pub fn capture(area: Rect) -> Result<Vec<u8>, String> {
@@ -22,16 +27,44 @@ pub fn capture(area: Rect) -> Result<Vec<u8>, String> {
     let dir = kde::runtime_dir();
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let file = dir.join(format!("shot-{}-{number}.png", std::process::id()));
-    let status = Command::new("spectacle")
-        .args(["--background", "--nonotify", what, "--output"])
-        .arg(&file)
-        .status()
-        .map_err(|_| "Screen reading needs Spectacle (KDE's screenshot tool).".to_string())?;
-    let bytes = std::fs::read(&file);
-    let _ = std::fs::remove_file(&file);
-    let bytes = bytes.map_err(|_| format!("Spectacle took no screenshot ({status})."))?;
+    let bytes = shoot(what, &file)?;
     let (width, height, rgba) = decode(&bytes)?;
     Ok(cut(area, screen, width, height, &rgba))
+}
+
+/// The screenshot as a PNG; `file` is gone afterwards.
+fn shoot(what: &str, file: &Path) -> Result<Vec<u8>, String> {
+    // A new instance: else a Spectacle still at work (Alt held, then Alt + B) is handed this screenshot
+    // too. It loses one of them, or never ends and takes a gigabyte of memory a second.
+    let child = Command::new("spectacle")
+        .args(["--new-instance", "--background", "--nonotify", what, "--output"])
+        .arg(file)
+        .spawn()
+        .map_err(|_| "Screen reading needs Spectacle (KDE's screenshot tool).".to_string())?;
+    let status = finish(child, LIMIT);
+    let bytes = std::fs::read(file);
+    let _ = std::fs::remove_file(file);
+    let status = status?;
+    bytes.map_err(|_| format!("Spectacle took no screenshot ({status})."))
+}
+
+/// Waits for the program to end, and ends it after `limit`.
+fn finish(mut child: Child, limit: Duration) -> Result<ExitStatus, String> {
+    let start = Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return Ok(status),
+            Ok(None) if start.elapsed() < limit => std::thread::sleep(Duration::from_millis(5)),
+            waited => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(match waited {
+                    Err(e) => e.to_string(),
+                    _ => format!("Spectacle didn't end within {} s.", limit.as_secs()),
+                });
+            }
+        }
+    }
 }
 
 /// `area` (logical pixels) out of a screenshot of `screen`, as BGRA.
@@ -78,4 +111,38 @@ pub fn decode(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), String> {
         other => return Err(format!("Unexpected screenshot format ({other:?})")),
     };
     Ok((w, h, rgba))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_program_that_never_ends_is_ended() {
+        let start = Instant::now();
+        let child = Command::new("sleep").arg("60").spawn().unwrap();
+        let id = child.id();
+        assert!(finish(child, Duration::from_millis(50)).is_err());
+        assert!(start.elapsed() < Duration::from_secs(10));
+        assert!(!Path::new(&format!("/proc/{id}")).exists());
+        assert!(finish(Command::new("true").spawn().unwrap(), LIMIT).unwrap().success());
+    }
+
+    /// On Plasma Wayland: `cargo test screenshots_at_once -- --ignored`.
+    #[test]
+    #[ignore]
+    fn screenshots_at_once_are_all_taken() {
+        let dir = std::env::temp_dir().join(format!("lazypoe2-shots-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for round in 0..15 {
+            std::thread::scope(|s| {
+                for i in 0..4 {
+                    let file = dir.join(format!("{round}-{i}.png"));
+                    s.spawn(move || decode(&shoot("--current", &file).unwrap()).unwrap());
+                    std::thread::sleep(Duration::from_millis(i * 25 + round * 3));
+                }
+            });
+        }
+        std::fs::remove_dir(&dir).unwrap();
+    }
 }
