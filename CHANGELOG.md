@@ -34,7 +34,7 @@
 - Magic items are recognised too: their title has one line, with the base inside the name ("Tempered Mortuary Sword of Celebration"). When two different bases fit a name, nothing is coloured.
 - The colours come sooner: only the title and the modifiers are read, not the whole tooltip, and a tooltip just read isn't read again when every letter is the same. What the first press used to wait for is loaded a few seconds after the start, only with the trial on.
 - The colours stay as long as Alt is held, wherever the mouse goes, like the game's tooltip. Alt released, another key, a click, the wheel or leaving the game take them away.
-- Options → Experimental: the delay between Alt and the read (250 ms by default, 50 to 500). Too short, nothing is coloured and the log says so.
+- Options → Experimental: the delay between Alt and the read (50 ms by default, 0 to 500). If nothing is coloured, or if the colours are out of place, make it longer: a slower computer needs more time.
 - For rare and magic items, in a game in English. It works in the game on rare gear; magic items were tried on full screens of the game only. Not for waystones, unique or normal items.
 
 ## 0.3.57

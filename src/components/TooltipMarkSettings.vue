@@ -20,7 +20,7 @@ const save = async (tooltipMarks: Partial<Marks>) => emit("saved", await saveSet
 const picked = (e: Event) => (e.target as HTMLInputElement).value;
 const saveDelay = (e: Event) => {
   const box = e.target as HTMLInputElement;
-  const delayMs = box.value === "" || !Number.isFinite(box.valueAsNumber) ? 250 : Math.min(500, Math.max(50, Math.round(box.valueAsNumber)));
+  const delayMs = box.value === "" || !Number.isFinite(box.valueAsNumber) ? 50 : Math.min(500, Math.max(0, Math.round(box.valueAsNumber)));
   box.value = String(delayMs);
   return save({ delayMs });
 };
@@ -50,9 +50,9 @@ const toggleTier = (tier: number) => {
   <div class="more" :class="{ off: !marks.enabled }">
     <label class="delay">
       <span class="name">{{ t("Delay before reading the tooltip") }}</span>
-      <input type="number" min="50" max="500" step="10" :value="marks.delayMs" :disabled="!marks.enabled" @change="saveDelay" />
+      <input type="number" min="0" max="500" step="10" :value="marks.delayMs" :disabled="!marks.enabled" @change="saveDelay" />
       <span class="help">{{
-        t("ms (250 by default). Shorter, the colours come sooner. Too short, the game's detailed tooltip isn't on screen yet: nothing is coloured, and the log says so. Applies from the next press.")
+        t("ms (50 by default). Shorter, the colours come sooner. If nothing is coloured, or if the colours are out of place, make it longer: a slower computer needs more time to show the game's detailed tooltip. Applies from the next press.")
       }}</span>
     </label>
     <label class="check">

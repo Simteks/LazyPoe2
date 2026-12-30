@@ -37,7 +37,7 @@ use crate::{labels, log, overlay, settings, tooltip};
 /// Between the press and the screenshot: the time the game takes to show the advanced tooltip, and
 /// a shortcut (Alt + V) to be typed whole, which cancels the read. The user's setting, within these:
 /// too early, there is no tier on screen yet and nothing is coloured.
-const DELAYS: std::ops::RangeInclusive<u32> = 50..=500;
+const DELAYS: std::ops::RangeInclusive<u32> = 0..=500;
 fn wait(delay_ms: u32) -> Duration {
     Duration::from_millis(delay_ms.clamp(*DELAYS.start(), *DELAYS.end()).into())
 }
@@ -180,6 +180,10 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     note(session, pressed, "Alt pressed in the game");
     // The item is the one under the mouse now: the game keeps its tooltip wherever the mouse goes next.
     let start = win::cursor_pos();
+    // Windows only knows the key is down once our hook is done with it: without a delay, a moment is needed.
+    while ALT_DOWN.load(Ordering::SeqCst) && !win::is_key_down(VK_MENU) && pressed.elapsed() < POLL * 2 {
+        std::thread::sleep(Duration::from_millis(1));
+    }
     while pressed.elapsed() < delay {
         std::thread::sleep(POLL.min(delay.saturating_sub(pressed.elapsed())));
         if let Some(why) = over(session) {
@@ -566,7 +570,7 @@ mod tests {
 
     #[test]
     fn the_delay_is_the_users_within_limits() {
-        assert_eq!([0, 50, 120, 250, 500, 9000].map(|ms| wait(ms).as_millis()), [50, 50, 120, 250, 500, 500]);
+        assert_eq!([0, 10, 50, 250, 500, 9000].map(|ms| wait(ms).as_millis()), [0, 10, 50, 250, 500, 500]);
         // Read from the settings at each press: a change needs no restart.
         assert!(code().split("fn alt_down(").nth(1).unwrap().split("\n}\n").next().unwrap().contains("wait(marks.delay_ms)"));
     }

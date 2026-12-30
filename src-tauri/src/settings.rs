@@ -488,7 +488,7 @@ impl Default for TooltipMarks {
     fn default() -> Self {
         Self {
             enabled: false,
-            delay_ms: 250,
+            delay_ms: 50,
             tier_labels: true,
             tiers: vec![1, 2],
             tier_color: "#ffc53d".into(),
@@ -1944,7 +1944,7 @@ mod tooltip_marks_tests {
         let old: Settings = serde_json::from_str(r#"{"screenRead":false,"language":"fr"}"#).unwrap();
         assert_eq!(old.tooltip_marks, TooltipMarks::default());
         assert!(!old.tooltip_marks.enabled && !old.screen_read && old.language == "fr");
-        assert_eq!(old.tooltip_marks.delay_ms, 250);
+        assert_eq!(old.tooltip_marks.delay_ms, 50);
         assert_eq!((old.tooltip_marks.tier_labels, old.tooltip_marks.tiers.as_slice()), (true, &[1, 2][..]));
         // One value saved: the others keep their default.
         let on: Settings = serde_json::from_str(r#"{"tooltipMarks":{"enabled":true}}"#).unwrap();
