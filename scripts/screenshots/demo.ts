@@ -316,6 +316,7 @@ const settings = {
   screenReadBest: true,
   screenReadBestColor: "#2fd6a6",
   tooltipMarks: { enabled: true, delayMs: 50, tierLabels: true, tiers: [1, 2], tierColor: "#ffc53d", good: "#8fd6a8", fair: "#f0a65a", low: "#ff7a6b" },
+  tooltipNotices: [],
   // &colors=dark: a user's own colours, hard to read on the panes (they are lightened where they are drawn).
   textColors: params.get("colors") ? { currentMods: "#5a2bd0", possibleMods: "#6b7a2a", canRoll: "#0f6b2f", destructive: "#8a1010", priceBars: "#ff2fd0" } : { currentMods: "#8888ff", possibleMods: "#c9c2ad", canRoll: "#7bc67b", destructive: "#e05a4f", priceBars: "#4f8f7b" },
   defaultCurrencies: (params.get("pick") ?? "").split(",").filter(Boolean),
@@ -535,6 +536,9 @@ mockIPC(
         return { width: Number(params.get("maxw") ?? 4000), height: Number(params.get("maxh") ?? 4000) };
       case "take_pending_crash":
         return params.get("crash") ? "called `Option::unwrap()` on a `None` value (src\\overlay.rs:120:42)" : null;
+      case "tooltip_readable":
+        // &game=ko: the game's language, known from an item copied. &unreadable=1: Windows can't read it.
+        return { language: params.get("game"), readable: !params.get("unreadable") };
       case "supporter_status":
         // &supporter=1: a donor, without the donate bar.
         return params.get("supporter") === "1";
@@ -593,6 +597,11 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     else await emit("item-copy", { status: "copied", text: itemText, trade: (params.get("trade") as "panel" | null) ?? undefined });
     await wait(200);
     if (view === "overlay") (document.querySelector(".currency-toggle") as HTMLElement | null)?.click();
+  }
+  // &notice=alone|item: the colours with Alt just used in this language of the game (&game=ko), without an overlay or over the item's.
+  if (params.get("notice")) {
+    if (params.get("notice") === "alone") await emit("overlay-hidden", "overlay");
+    await emit("tooltip-notice", { window: "overlay", language: params.get("game"), readable: !params.get("unreadable") });
   }
   // &stash=<image of your own, in private/>: a screen read of the game's Currency tab, over that image
   // (its left part, the whole height of the game window).

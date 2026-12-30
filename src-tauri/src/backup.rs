@@ -66,6 +66,7 @@ pub fn build(app: &AppHandle, current: &Settings, profiles_only: bool, personal:
     // Local to this computer: not worth carrying over.
     copy.last_update_check = 0;
     copy.last_seen_version = String::new();
+    copy.tooltip_notices = Vec::new();
     backup.saved = Some(crate::saved::export(app, if personal { None } else { Some(&current.trade.account) })?.into());
     if !personal {
         copy.trade.account = String::new();
@@ -133,6 +134,7 @@ pub fn merged(current: &Settings, backup: &Backup) -> Result<Settings, String> {
     next.trade_login = current.trade_login;
     next.last_update_check = current.last_update_check;
     next.last_seen_version = current.last_seen_version.clone();
+    next.tooltip_notices = current.tooltip_notices.clone();
     // Left out of the file: keep this computer's own.
     if next.trade.account.is_empty() {
         next.trade.account = current.trade.account.clone();
@@ -281,10 +283,11 @@ mod tests {
         let mut current = Settings::default();
         current.trade.account = "Me#1234".into();
         current.last_seen_version = "0.3.12".into();
+        current.tooltip_notices = vec!["ko".into()];
         let next = merged(&current, &backup).unwrap();
         assert_eq!(next.language, "fr");
         assert_eq!(next.trade.account, "Me#1234");
-        assert_eq!(next.last_seen_version, "0.3.12");
+        assert_eq!((next.last_seen_version.as_str(), next.tooltip_notices.len()), ("0.3.12", 1));
     }
 
     #[test]

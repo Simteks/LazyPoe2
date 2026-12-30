@@ -335,10 +335,11 @@ function lineValue(line: string, data: ModData, english?: string): { value?: num
 export function minimum(value: number, percent: number, negative = false): number {
   if (Math.abs(value) < 10) return Math.round(value * 100) / 100;
   // A negative roll ("-13% to Cold Resistance"): as bad or better, with the share's margin below.
-  if (negative) return percent >= 100 ? Math.trunc(value) : Math.floor(value * (2 - percent / 100));
+  if (negative) return percent >= 100 ? Math.trunc(value) : Math.floor((value * (200 - percent)) / 100);
   // Whole numbers from 10 up (83.22 DPS → 83), toward zero so the item itself still matches.
   if (percent >= 100) return Math.trunc(value);
-  return Math.floor(value * (percent / 100));
+  // Multiplied first: 57% of 100 is 57, not the 56.99… of 100 × 0.57.
+  return Math.floor((value * percent) / 100);
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -772,10 +773,40 @@ export function tickedTiers(rows: TradeRow[], options: TradeOptions): Set<number
   return new Set(good.length ? good : tiers.slice(0, Math.max(0, options.bestTiers)));
 }
 
+/** The lowest share of the item's values the price check's slider goes down to, as in the options. */
+export const LOWEST_PERCENT = 50;
+
+/** The share a preset starts with: the exact values, or the options' share. */
+export const startPercent = (preset: Preset, options: Pick<TradeOptions, "minPercent">) =>
+  preset === "exact" ? 100 : Math.min(100, Math.max(1, options.minPercent));
+
+/** What a row is searched from, at this share of the item's value. */
+function boundsAt(r: TradeRow, percent: number): Pick<RowPick, "min" | "max"> {
+  if (r.flag) return {};
+  // Another tier is another waystone: this one alone.
+  if (r.target.id === "map_tier") return { min: r.value, max: r.value };
+  // An Exceptional value lowered by a share would be an ordinary one.
+  const min = r.group === "socket" ? r.value : minimum(r.value, percent, r.negative);
+  return min < 0 && !r.negative ? { max: min } : { min };
+}
+
+/** Whether the share changes what a row is searched from (not a small value, a waystone's tier, sockets…). */
+export function followsPercent(r: TradeRow): boolean {
+  const low = boundsAt(r, LOWEST_PERCENT), exact = boundsAt(r, 100);
+  return low.min !== exact.min || low.max !== exact.max;
+}
+
+/** The same ticks, every value searched from this share of the item's, except on the rows set by hand. */
+export function picksAt(rows: TradeRow[], picks: Picks, percent: number, byHand: ReadonlySet<string>): Picks {
+  const next: Picks = { ...picks };
+  for (const r of rows) if (!byHand.has(r.key)) next[r.key] = { checked: !!picks[r.key]?.checked, ...boundsAt(r, percent) };
+  return next;
+}
+
 /** The picks of a preset: similar (by tier, values a bit lowered), exact (all, exact values) or base only. */
 export function presetPicks(found: TradeRows, preset: Preset, options: TradeOptions): Picks {
   const picks: Picks = {};
-  const percent = preset === "exact" ? 100 : Math.min(100, Math.max(1, options.minPercent));
+  const percent = startPercent(preset, options);
   const tiers = tickedTiers(found.rows, options);
   const wanted = (r: TradeRow) => (preset === "exact" ? true : r.tier !== undefined && tiers.has(r.tier));
   const totals = options.totals ?? "total";
@@ -834,18 +865,7 @@ export function presetPicks(found: TradeRows, preset: Preset, options: TradeOpti
     }
     // Quality and sockets: up to the user, but for what is Exceptional on a base still to be crafted.
     if (r.group === "socket") checked = found.craftable && r.usual !== undefined && preset !== "base" && options.startTicks !== "none";
-    if (r.flag) {
-      picks[r.key] = { checked };
-      continue;
-    }
-    // Another tier is another waystone: this one alone.
-    if (r.target.id === "map_tier") {
-      picks[r.key] = { checked, min: r.value, max: r.value };
-      continue;
-    }
-    // An Exceptional value lowered by a share would be an ordinary one.
-    const min = r.group === "socket" ? r.value : minimum(r.value, percent, r.negative);
-    picks[r.key] = min < 0 && !r.negative ? { checked, max: min } : { checked, min };
+    picks[r.key] = { checked, ...boundsAt(r, percent) };
   }
   return picks;
 }

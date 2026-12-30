@@ -289,13 +289,111 @@ export function inList<T extends { x: number; y: number; width: number; height: 
   return column.length >= 3 ? lines.filter((l) => column.includes(l)) : lines;
 }
 
+/** A gem among the rewards: "Skill: Repulsion", "Support: Concussive Runes", "Skill Level 20: Repulsion". */
+export interface GemReward {
+  /** Undefined when only "Level 20: Repulsion" was read: Windows sometimes loses the first word. */
+  kind?: "skill" | "support";
+  /** Undefined when the line has none; NaN when it has one that can't be read. */
+  level?: number;
+  name: string;
+}
+const GEM_LEVEL = "[li1]eve[li1]\\s*";
+/** With the OCR's slips: "Ski11", "Leve1 2O", ";" or "." for ":", or no ":" at all after a level. */
+const GEM_REWARD = new RegExp(
+  `^\\s*(?:(?:(?<skill>sk[il1]{2,3})|[s5]upp[o0]rt)\\s*(?:[:;]|${GEM_LEVEL}(?:(?<level>[^\\s:;.,]{1,3})\\s*[:;.,]|(?<open>\\d{1,2})\\s))|${GEM_LEVEL}(?<alone>\\d[\\do]?)\\s*[:;])\\s*(?<name>[a-z]{3}.*)$`,
+  "i",
+);
+/** The gem a line names as a reward; undefined for any other line. */
+export function gemReward(text: string): GemReward | undefined {
+  const read = GEM_REWARD.exec(cleanOcr(text))?.groups;
+  if (!read) return undefined;
+  const digits = (read.level ?? read.open ?? read.alone)?.replace(/o/gi, "0").replace(/[il]/gi, "1");
+  return {
+    kind: read.alone ? undefined : read.skill ? "skill" : "support",
+    level: digits === undefined ? undefined : /^\d+$/.test(digits) ? Number(digits) : NaN,
+    name: read.name!.trim(),
+  };
+}
+/** The gem a price is for: named as a reward, or "Repulsion (Level 20)". */
+function quotedReward(name: string): GemReward | undefined {
+  const [, gem, level] = /^(.+) \(Level (\d+)\)$/.exec(name) ?? [];
+  return gem ? { level: Number(level), name: gem } : gemReward(name);
+}
+/** Letters only, those the OCR takes for one another made the same. */
+const gemLetters = (name: string) => nameShape(name).replace(/ /g, "").replace(/l/g, "i");
+/** This price is that very gem's, at that very level: no near name, as "II" is not "I". */
+function isGemQuote(gem: GemReward, name: string): boolean {
+  const quoted = quotedReward(name);
+  return !!quoted && quoted.level === gem.level && (!quoted.kind || quoted.kind === gem.kind) && gemLetters(quoted.name) === gemLetters(gem.name);
+}
+
+/** The title of the game's reward window, in English: its French and Spanish ones aren't in the game data we have. */
+const RUNESHAPE_TITLE = "runeshapecombinations";
+/** Written in small letters, as the game's windows are. Item names on the ground are all in capitals. */
+function smallLetters(text: string): boolean {
+  const small = text.match(/\p{Ll}/gu)?.length ?? 0;
+  return small > 0 && small >= (text.match(/\p{Lu}/gu)?.length ?? 0);
+}
+/** A reward's start, its number often misread ("IX", "vx", "'x"), or a gem's. */
+const startsAsReward = (text: string) => /^\s*\S{0,3}[x×]\s/i.test(text) || !!gemReward(text);
+
+/**
+ * The rewards of the Runeshape Combinations window among the names recognised, when loot lies on the ground too:
+ * the loot often has more names than the window. Undefined when nothing tells the window is open.
+ * Its title is in a font Windows seldom reads, so its rows are known by themselves: in small letters (the
+ * loot is in capitals) and ending at the very same place on the right (the loot is centred).
+ */
+export function runeshapeRows<T extends ScreenLine>(lines: ScreenLine[], names: T[]): T[] | undefined {
+  const title = lines.find((l) => smallLetters(l.text) && similarity(nameShape(l.text).replace(/ /g, ""), RUNESHAPE_TITLE) >= 0.7);
+  const right = (l: ScreenLine) => l.x + l.width;
+  let rows = names.filter((n) => smallLetters(n.text));
+  if (title) {
+    const middle = title.x + title.width / 2;
+    rows = rows.filter((r) => r.y > title.y && right(r) > middle && right(r) - middle < 20 * title.height);
+  } else if (rows.length === names.length) return undefined;
+
+  /** The lines ending where this one does, each close under the other: rewards without a price count too. */
+  const columnOf = (row: ScreenLine) => {
+    const aligned = lines.filter((l) => smallLetters(l.text) && Math.abs(right(l) - right(row)) <= row.height / 2).sort((a, b) => a.y - b.y);
+    const near = (a: ScreenLine, b: ScreenLine) => Math.abs(a.y - b.y) <= 8 * row.height;
+    let from = aligned.findIndex((l) => l.y === row.y && l.x === row.x);
+    if (from < 0) return [row];
+    let to = from;
+    while (from > 0 && near(aligned[from - 1]!, aligned[from]!)) from--;
+    while (to < aligned.length - 1 && near(aligned[to]!, aligned[to + 1]!)) to++;
+    return aligned.slice(from, to + 1);
+  };
+  let best: { column: ScreenLine[]; named: T[]; score: number } | undefined;
+  for (const row of rows) {
+    const column = columnOf(row);
+    const named = rows.filter((r) => column.some((l) => l.x === r.x && l.y === r.y));
+    const starts = named.some((r) => startsAsReward(r.text));
+    // A lone name in small letters may be anything (the chat…): it must start as a reward does.
+    if (!title && column.length < 2 && !starts) continue;
+    const score = named.length * 100 + (starts ? 50 : 0) + column.length;
+    if (!best || score > best.score) best = { column, named, score };
+  }
+  if (!best) return title ? [] : undefined;
+  // Names in small letters, most of them not lined up: another screen.
+  if (!title && best.named.length * 2 < rows.length) return undefined;
+  // A row whose last letters weren't read ends a little before the others.
+  const { column } = best;
+  const [first, last] = [column[0]!, column[column.length - 1]!];
+  return rows.filter((r) => r.y >= first.y - 4 * r.height && r.y <= last.y + 4 * r.height && Math.abs(right(r) - right(first)) <= 3 * r.height);
+}
+
+/** The names to put a price on: the Runeshape window's when it is open, else those of the biggest list. */
+export function rewardRows<T extends ScreenLine>(lines: ScreenLine[], names: T[]): T[] {
+  return runeshapeRows(lines, names) ?? inList(names);
+}
+
 export function matchNames(lines: ScreenLine[], names: string[]): NameMatch[] {
   const numbers = (s: string): string[] => s.match(/\d+/g) ?? [];
-  const known = names.map((name) => ({ name, shape: nameShape(name), numbers: numbers(name) })).filter((n) => n.shape.length >= 4);
+  const known = names.map((name) => ({ name, shape: nameShape(name), numbers: numbers(name), gem: /^(?:skill|support)\b/i.test(name) && !!gemReward(name) })).filter((n) => n.shape.length >= 4);
   const found: NameMatch[] = [];
   for (const line of [...lines].sort((a, b) => a.y - b.y || a.x - b.x)) {
     const text = cleanOcr(line.text);
-    const gemKind = /^\s*(skill|support)\s*[:;]/i.exec(text)?.[1].toLowerCase();
+    const gem = gemReward(line.text);
     const shape = nameShape(text);
     if (shape.length < 4) continue;
     const words = shape.split(" ");
@@ -303,10 +401,12 @@ export function matchNames(lines: ScreenLine[], names: string[]): NameMatch[] {
     const inLine = numbers(text.replace(/\d+\s*[x×]\s|\b[x×]\s*\d+/gi, " "));
     let best: { name: string; score: number; rank: number } | undefined;
     for (const n of known) {
-      const knownKind = /^\s*(skill|support)\s*[:;]/i.exec(n.name)?.[1].toLowerCase();
-      // List reward prefixes identify a different item kind, not a fuzzy currency/rune name.
-      // Full prefixed names remain usable by the labels' visibility tracker.
-      if ((gemKind || knownKind) && gemKind !== knownKind) continue;
+      // A gem isn't the rune of the same name, nor the same gem at another level.
+      if (gem) {
+        if (isGemQuote(gem, n.name)) best = { name: n.name, score: 1, rank: Infinity };
+        continue;
+      }
+      if (n.gem) continue;
       // A number in the name (a gem's level) must be the line's: "Level 19" isn't "Level 12".
       if (n.numbers.some((d) => !inLine.includes(d))) continue;
       let score = similarity(shape, n.shape);
@@ -345,11 +445,11 @@ export function matchNames(lines: ScreenLine[], names: string[]): NameMatch[] {
 
 /**
  * Reward lines no price was found for, among the lines read: a stack ("1x Vorana's Saga") or a
- * gem ("Skill: Rain of Blades", "Support: Runic Infusion"), not one of the priced lines.
+ * gem ("Skill: Rain of Blades", "Support Level 20: Runic Infusion"), not one of the priced lines.
  */
 export function unpricedRewards(lines: ScreenLine[], priced: NameMatch[]): ScreenLine[] {
   const pricedAt = new Set(priced.map((m) => `${m.x},${m.y}`));
   return lines.filter(
-    (line) => !pricedAt.has(`${line.x},${line.y}`) && /^\s*([\dlI]+\s*[x×]\s+[a-z]{3}|(skill|support)\s*[:;]\s*[a-z]{3})/i.test(cleanOcr(line.text)),
+    (line) => !pricedAt.has(`${line.x},${line.y}`) && (/^\s*[\dlI]+\s*[x×]\s+[a-z]{3}/i.test(cleanOcr(line.text)) || !!gemReward(line.text)),
   );
 }

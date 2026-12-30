@@ -5,6 +5,8 @@ import AppIcon from "./AppIcon.vue";
 import type { IconName } from "../icons";
 import { computed } from "vue";
 import { t } from "../i18n";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { DISCORD_URL } from "../links";
 import type { Binding, Settings } from "../settings";
 
 const props = defineProps<{ settings: Settings | null }>();
@@ -16,6 +18,8 @@ interface Section {
   /** The feature's shortcut, if it has one. */
   key?: Binding;
   steps: string[];
+  /** With a button to the Discord server, where the steps ask for a report. */
+  discord?: boolean;
 }
 
 /** "Alt + V", or a placeholder when the shortcut isn't set. */
@@ -101,6 +105,7 @@ const sections = computed<Section[]>(() => {
       steps: [
         "Hover an item and press {key}: its modifiers show as rows, the best ones already ticked.",
         "Untick a row, move a slider or type a value, then search: the cheapest offers show in the overlay.",
+        "Drag Minimum values, under Similar and Exact, to lower or raise every minimum at once, from 50 to 100% of the item's values. Values under 10 and those you set yourself stay. It is for this item only: the next one starts from Options → Price check.",
         "The same search asked again shortly after shows the same result, with its age, and sends nothing: Refresh asks the trade site again. When the site asks to wait, the seconds left are shown.",
         "Open a listing's item with the eye, then “Compare with my item”: what you gain, lose or change by taking it instead of the item you copied. Nothing more is sent to the trade site.",
         "In a comparison, with a listing or with your saved gear, a changed line is green when its value is better and red when it is worse. This follows the game's own tiers: less of a penalty is green too. It keeps its usual colour when LazyPoe2 can't be sure, as with the modifiers of waystones and those of tablets that make the map more dangerous.",
@@ -184,9 +189,15 @@ const sections = computed<Section[]>(() => {
     {
       icon: "eye",
       title: "Colours on the game's tooltip",
+      discord: true,
       steps: [
-        "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.",
-        "Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.",
+        "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English, French, Spanish, Russian, Korean or Traditional Chinese. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.",
+        "The game's language is the one of the last item you copied with LazyPoe2: after each start, copy one first, with the price check for example. Russian, Korean and Traditional Chinese also need Windows' text recognition for that language: without it, nothing is coloured, and Options → Item check says how to add it.",
+        "Only English was tested in the game. In the other languages, colours may be missing or wrong: tell us on Discord whether it works or not, with a screenshot of the item's tooltip if you can.",
+        "Waystones and tablets too: each line you marked in the map check takes its mark's colour, brick as low tiers, dangerous as fair, wanted as good. Nothing is coloured on them when the map check is turned off, and their tier labels keep the game's colour.",
+        "Not for unique or normal items. Jewels, flasks, charms and relics were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.",
+        "When a rare or magic item is seen without its tiers, a small sign beside its name says to release Alt and press it again. An unidentified item has none.",
+        "Print Screen leaves the colours on: keep Alt held to take a picture of them.",
         "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.",
       ].map((step) => t(step)),
     },
@@ -234,6 +245,7 @@ const sections = computed<Section[]>(() => {
       <ol>
         <li v-for="(step, i) in sec.steps" :key="i">{{ step }}</li>
       </ol>
+      <button v-if="sec.discord" class="discord" type="button" @click="openUrl(DISCORD_URL)">{{ t("Report on Discord") }} <AppIcon name="external-link" /></button>
     </article>
     <p class="more">
       <button class="link" @click="emit('openOptions')">{{ t("Open the options") }}</button>
@@ -249,5 +261,6 @@ h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45em; margin: 0
 .icon { width: 1.4em; text-align: center; color: var(--accent); }
 ol { margin: 0; padding-left: 2.6em; }
 li { margin: 0.2em 0; line-height: 1.4; }
+.discord { margin: 0.4em 0 0 2.6em; }
 .more { margin-top: 0.8em; }
 </style>

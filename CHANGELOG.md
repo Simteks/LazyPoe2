@@ -1,4 +1,61 @@
 # Changelog
+## 0.3.61
+
+**Fixed: with Alt held, some lines of an item kept the game's colour**
+
+- Windows' text recognition loses some numbers: "+41(41-45)% to Fire Resistance" was read without its number, so a T1 stayed white. A lost number is now read by the shapes of the game's own digits, in the same single screenshot, and still checked against the game's data.
+- Modifiers of several lines that the game shows in another order than its data (Evasion Rating, Energy Shield, then their %) are recognised.
+- Lines the game marks "CoW" instead of a tier (fractured and Reforging modifiers) take your colour when their text and range are those of one tier of one modifier of this base. Otherwise they stay as they are. The "CoW" label itself never turns gold.
+- Tier labels over a bright background are read more often, not always: on pictures reduced to 1080p, 5 labels out of 9 were read.
+- Checked on saved pictures, not in the game itself yet.
+
+**Fixed: Alt + B left the "Skill Level 20: …" rewards of the Runeshape Combinations window without a label**
+
+- They now say "no economy quote", as the other gems do, or show their price when poe.ninja has one for that very gem at that very level. Never the price of a rune with the same name, nor of another level.
+- "no economy quote" is now translated in every language of the application.
+
+## 0.3.60
+
+**Price check: one slider for every minimum**
+
+- **Minimum values**, under Similar, Exact and Base only, sets what the modifiers, totals, defences and DPS are searched from, from 50 to 100% of the item's values. The ticks don't change, and a row ticked afterwards uses the same share.
+- It starts from the share chosen in Options → Price check. Similar puts it back there, Exact puts it at 100%. It is for the item shown only: your options don't change.
+- A minimum or maximum you set yourself on a row stays, until you press Similar, Exact or Base only. Values under 10, a waystone's tier, sockets and quality are searched as they are, as before.
+- Moving it searches nothing: press Search prices.
+- Fixed: some shares were one too low (57% of 100 was searched from 56).
+
+**Alt held on an item: the colours in every language of the game LazyPoe2 knows**
+
+- French, Spanish, Russian, Korean and Traditional Chinese, on gear, waystones and tablets. Your marks stay as they are saved: nothing to set again. In English, nothing changes.
+- **Only English was tested in the game.** In the other languages, colours may be missing or wrong: please tell us on [Discord](https://discord.gg/97XVhFRtr5) whether it works or not, with a screenshot of the item's tooltip if you can. The application says so in Options → Item check, in the help, and once in the overlay, the first time the colours are used in that language. With a game in English, it says nothing.
+- Russian, Korean and Traditional Chinese need Windows' text recognition for that language. Without it nothing is coloured, and Options → Item check says how to add it. LazyPoe2 installs nothing by itself.
+- LazyPoe2 knows the game's language from the last item you copied. Before the first one, it tries English, then French, then Spanish; for the three others, copy an item first.
+- As in English, a line is coloured only when its text, its range and its tier are those of one modifier this item can have. Bases that share one name in a language and don't have the same modifiers ("Brassards raffinés", "Guantes sombríos"…) are left alone.
+- French and Spanish were tried on made-up pictures: real English tooltips whose text was written again in the game's font. Russian, Korean and Traditional Chinese were only tried on texts, never on a picture: this computer has no text recognition for them.
+- Options → Item check now says when Windows has no text recognition to read the tooltip with, and how to add it.
+
+**Alt held on a waystone or a tablet: your map check marks on the game's own tooltip**
+
+- Each line marked in the map check takes its mark's colour: brick as low tiers, dangerous as fair, wanted as good (the three colours of Options → Item check). A modifier of two lines has a mark for each.
+- As on gear, a line is coloured only when its text, its range and its tier are those of one modifier this waystone or tablet can have. On a tablet, what it adds to a map ("Empowers the Map Boss of a Map") can be coloured too.
+- With the map check turned off, nothing is coloured on them. The item check's rules don't apply to them.
+- Their tier labels no longer turn gold: a tablet's modifiers have only one tier, and nearly all of a waystone's are "T1".
+- Checked on full screenshots of three rare tier 15 waystones, then seen working in the game, in English, on one waystone and one Breach Tablet. Magic waystones, other tiers and other tablets were tried with made-up items only. Not for unique tablets.
+- Print Screen no longer takes the colours away nor stops the read: keep Alt held to take a picture of the tooltip. Any other key still does.
+
+**Alt colours: a sign when no tier is seen**
+
+- When a rare or magic item is seen without its tiers, maybe because the game hadn't shown them yet, a small sign says to release Alt and press it again. The screen is never read twice for one press.
+
+**Fixed: a modifier left without its colour when its number wasn't read**
+
+- "Causes 73(71-80)% increased Stun Buildup" stayed uncoloured on two weapons: Windows' text recognition lost its number every time. The same single screenshot is now also read enlarged with soft pixels. On every saved picture, no line known before is lost, and a few more are found. Reading takes about 2 ms more.
+
+**Fixed: Alt + B priced the loot on the ground instead of the Runeshape Combinations window**
+
+- With the window open, only its rewards get a price, however many names lie on the ground, even when it has a single reward.
+- The window is known by its rows: they end at the same place on the right, and are in small letters when names on the ground are in capitals. Windows' text recognition seldom reads its title.
+- Checked with what Windows' text recognition reads on real screenshots, not in the game itself yet.
 ## 0.3.59
 
 **The trade site now refuses most searches sent without an account**

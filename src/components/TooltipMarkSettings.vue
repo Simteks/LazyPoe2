@@ -1,7 +1,10 @@
 <script setup lang="ts">
 // The tier marks coloured on the game's own tooltip while Alt is held (tooltip-marks.ts).
+import { onMounted, onUnmounted, ref } from "vue";
+import { invoke } from "@tauri-apps/api/core";
 import { saveSettings, type Settings } from "../settings";
-import { t } from "../i18n";
+import { LANGUAGES, t, type Language } from "../i18n";
+import TooltipLanguageNote from "./TooltipLanguageNote.vue";
 
 type Marks = Settings["tooltipMarks"];
 const props = defineProps<{ marks: Marks }>();
@@ -15,6 +18,23 @@ const GRADES = [
   { key: "fair", name: "⚠ fair tiers" },
   { key: "low", name: "⛔ low tiers" },
 ] as const;
+
+/** The languages Windows only reads with a text recognition of their own, by its name in Windows. */
+const OWN_RECOGNITION: Partial<Record<Language, string>> = { ru: "ru-RU", ko: "ko-KR", "zh-Hant": "zh-TW" };
+/** From Microsoft's documentation: adds Windows' text recognition for a language. */
+const addRecognition = (language: Language | null) =>
+  `Get-WindowsCapability -Online | Where-Object { $_.Name -Like 'Language.OCR*${(language && OWN_RECOGNITION[language]) ?? "en-US"}*' } | Add-WindowsCapability -Online`;
+/** The game's language, null before the first item copied, and whether Windows can read it; looked at again when the
+ *  user comes back from Windows' settings or from the game. */
+const game = ref<{ language: Language | null; readable: boolean }>({ language: null, readable: true });
+const look = async () => {
+  game.value = await invoke<typeof game.value>("tooltip_readable").catch(() => ({ language: null, readable: true }));
+};
+onMounted(() => {
+  void look();
+  window.addEventListener("focus", look);
+});
+onUnmounted(() => window.removeEventListener("focus", look));
 
 const save = async (tooltipMarks: Partial<Marks>) => emit("saved", await saveSettings({ tooltipMarks }));
 const picked = (e: Event) => (e.target as HTMLInputElement).value;
@@ -31,16 +51,27 @@ const toggleTier = (tier: number) => {
 </script>
 
 <template>
+  <div v-if="!game.readable" class="note-warn unreadable" role="status">
+    <p v-if="game.language && OWN_RECOGNITION[game.language]">{{ t("Nothing can be coloured in this language yet: Windows has no text recognition for it on this computer. To add it, open Windows Settings → Time & language → Language & region → Add a language, choose {language} and install it with its optional features. This message goes away once it is there.", { language: LANGUAGES[game.language] }) }}</p>
+    <p v-else>{{ t("Nothing can be coloured on this computer yet: Windows has no text recognition for English, French or Spanish. To add it, open Windows Settings → Time & language → Language & region → Add a language, choose one of the three and install it with its optional features. This message goes away once it is there.") }}</p>
+    <p>{{ t("Or open PowerShell as administrator and run this line (it can take several minutes):") }}</p>
+    <code>{{ addRecognition(game.language) }}</code>
+  </div>
+  <TooltipLanguageNote v-if="game.language && game.language !== 'en'" :game="game.language" :readable="game.readable" />
   <label class="check">
     <input type="checkbox" :checked="marks.enabled" @change="save({ enabled: !marks.enabled })" />
     <span>
       <span class="name">{{ t("Colour the game's own tooltip while Alt is held") }}</span>
       <span class="help">{{
         t(
-          "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.",
+          "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English, French, Spanish, Russian, Korean or Traditional Chinese. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.",
         )
       }}</span>
-      <span class="help">{{ t("Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.") }}</span>
+      <span class="help">{{ t("The game's language is the one of the last item you copied with LazyPoe2: after each start, copy one first, with the price check for example. Russian, Korean and Traditional Chinese also need Windows' text recognition for that language: without it, nothing is coloured, and Options → Item check says how to add it.") }}</span>
+      <span class="help">{{ t("Only English was tested in the game. In the other languages, colours may be missing or wrong: tell us on Discord whether it works or not, with a screenshot of the item's tooltip if you can.") }}</span>
+      <span class="help">{{ t("Waystones and tablets too: each line you marked in the map check takes its mark's colour, brick as low tiers, dangerous as fair, wanted as good. Nothing is coloured on them when the map check is turned off, and their tier labels keep the game's colour.") }}</span>
+      <span class="help">{{ t("Not for unique or normal items. Jewels, flasks, charms and relics were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.") }}</span>
+      <span class="help">{{ t("Print Screen leaves the colours on: keep Alt held to take a picture of them.") }}</span>
       <span class="help">{{ t("Nothing is kept on your computer, except while you record a problem (Options → About).") }}</span>
     </span>
   </label>
@@ -74,6 +105,9 @@ const toggleTier = (tier: number) => {
 </template>
 
 <style scoped>
+.unreadable { margin-bottom: 0.8em; }
+.unreadable p { margin: 0 0 0.4em; }
+.unreadable code { user-select: text; overflow-wrap: anywhere; }
 .more { margin: 0.5em 0 0.8em 1.7em; }
 .more.off { opacity: 0.55; }
 .more input[type="color"] { vertical-align: middle; }

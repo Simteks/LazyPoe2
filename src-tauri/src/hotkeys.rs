@@ -410,6 +410,13 @@ fn touches_page(vk: u32, held_shortcut: bool, screen_read: bool) -> bool {
     !matches!(either_side(vk), 0x10..=0x12 | 0x5B | 0x5C) && !held_shortcut && !screen_read
 }
 
+/// Whether this key, pressed while Alt is held, takes away the colours on the game's tooltip and ends its
+/// read. Print Screen doesn't: it takes a picture of them. Unless it is a shortcut of the user's here.
+fn ends_colours(vk: u32, shortcut: bool) -> bool {
+    const PRINT_SCREEN: u32 = 0x2C;
+    vk != PRINT_SCREEN || shortcut
+}
+
 unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if code >= 0 && matches!(wparam.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN) {
         // SAFETY: for WH_KEYBOARD_LL, lparam points to a KBDLLHOOKSTRUCT.
@@ -418,8 +425,10 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
             // Watched only: the event goes on to the game and Windows as it is.
             match (info.vkCode, HOOK_APP.get()) {
                 (LEFT_ALT, Some(app)) => crate::alt_marks::alt_down(app),
-                _ => {
-                    crate::alt_marks::cancel(crate::alt_marks::End::Key);
+                (vk, _) => {
+                    if ends_colours(vk, false) {
+                        crate::alt_marks::cancel(crate::alt_marks::End::Key);
+                    }
                 }
             }
             let slot = &SWALLOW_REPEATS[(info.vkCode & 0xFF) as usize];
@@ -429,6 +438,9 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
                     .filter(|(binding, _)| binding.vk == info.vkCode && !binding.is_mouse() && modifiers_match(binding))
                     .map(|(binding, action)| (to_shortcut(&binding), action))
                     .collect();
+                if info.vkCode != LEFT_ALT && ends_colours(info.vkCode, !pressed.is_empty()) {
+                    crate::alt_marks::cancel(crate::alt_marks::End::Key);
+                }
                 if touches_page(info.vkCode, slot.load(Ordering::SeqCst), pressed.iter().any(|(_, action)| *action == Action::ScreenRead)) {
                     crate::labels::note_input();
                 }
@@ -800,6 +812,16 @@ mod sequence_tests {
         }
         assert!(!touches_page(0x42, false, true)); // the screen read's own press…
         assert!(!touches_page(0x42, true, false)); // …and its repeats, Alt released first
+    }
+    /// The user takes a picture of the colours, Alt still held.
+    #[test]
+    fn print_screen_alone_leaves_the_colours_on_the_tooltip() {
+        assert!(!ends_colours(0x2C, false));
+        assert!(ends_colours(0x2C, true)); // a shortcut of LazyPoe2
+        // Escape, Tab, V, F5, Shift, Ctrl, Insert, a Windows key.
+        for vk in [0x1B, 0x09, 0x56, 0x74, 0xA0, 0xA2, 0x2D, 0x5B] {
+            assert!(ends_colours(vk, false));
+        }
     }
     /// The key reserved is the key typed (`vk`), which the hook and the held-key checks compare.
     #[test]

@@ -25,8 +25,8 @@ const known = JSON.parse(await readFile(file("mod-data.json"), "utf8")).bases;
 const plain = (text) => text.replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, "$1").split("\n").map((l) => l.trim()).join("\n");
 const bases = {};
 for (const item of Object.values(items)) {
-  // Tooltips of these only: a tablet's or a waystone's isn't read.
-  if (item.release_state !== "released" || known[item.name]?.domain !== "item") continue;
+  // Tooltips of these only: a waystone has none.
+  if (item.release_state !== "released" || !["item", "tablet"].includes(known[item.name]?.domain)) continue;
   for (const id of item.implicits ?? []) {
     const text = mods[id]?.text && plain(mods[id].text);
     // Several bases of one name ("Tournament Mail"): every implicit it can have.
