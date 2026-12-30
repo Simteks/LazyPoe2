@@ -26,6 +26,65 @@ const sameEverywhere = (text: string): Text => ({ en: text, fr: text, es: text }
 
 export const RELEASE_NOTES: ReleaseNotes[] = [
 {
+  "version": "0.3.61",
+  "kind": "fixes",
+  "title": {
+    "en": "Fixes: colours with Alt on more lines of your items, and Alt + B on the “Skill Level 20” rewards",
+    "fr": "Corrections : couleurs avec Alt sur plus de lignes de vos objets, et Alt + B sur les récompenses « Skill Level 20 »",
+    "es": "Correcciones: colores con Alt en más líneas de sus objetos, y Alt + B en las recompensas «Skill Level 20»",
+    "ru": "Исправления: цвета по Alt на большем числе строк предметов и Alt + B на наградах «Skill Level 20»",
+    "ko": "수정: 더 많은 아이템 줄에 Alt 색상 적용, “Skill Level 20” 보상의 Alt + B",
+    "zh-Hant": "修正：Alt 可為物品上更多行上色，以及「Skill Level 20」獎勵的 Alt + B"
+  },
+  "sections": [
+    {
+      "items": [
+        {
+          "en": "Fixed: with Alt held, some lines you had marked stayed without colour because their number wasn't read, for example +41(41-45)% to Fire Resistance. LazyPoe2 now recovers more of these numbers.",
+          "fr": "Corrigé : avec Alt enfoncé, certaines lignes que vous aviez marquées restaient sans couleur parce que leur nombre n'était pas lu, par exemple +41(41-45)% to Fire Resistance. LazyPoe2 retrouve maintenant davantage de ces nombres.",
+          "es": "Corregido: con Alt pulsado, algunas líneas que había marcado se quedaban sin color porque no se leía su número, por ejemplo +41(41-45)% to Fire Resistance. Ahora LazyPoe2 recupera más de esos números.",
+          "ru": "Исправлено: при зажатом Alt некоторые отмеченные вами строки оставались без цвета, потому что их число не читалось, например +41(41-45)% to Fire Resistance. Теперь LazyPoe2 распознаёт больше таких чисел.",
+          "ko": "수정: Alt를 누르고 있어도 숫자를 읽지 못해 표시한 줄에 색이 입혀지지 않던 문제(예: +41(41-45)% to Fire Resistance). 이제 이런 숫자를 더 많이 찾아냅니다.",
+          "zh-Hant": "修正：按住 Alt 時，您標記過的某些行因數字未被讀取而沒有上色，例如 +41(41-45)% to Fire Resistance。現在 LazyPoe2 能讀到更多這類數字。"
+        },
+        {
+          "en": "Fixed: a modifier written on three lines, such as Evasion Rating, Energy Shield, then their %, now takes its colour too.",
+          "fr": "Corrigé : un modificateur écrit sur trois lignes, comme Evasion Rating, Energy Shield, puis leur %, prend maintenant aussi sa couleur.",
+          "es": "Corregido: un modificador escrito en tres líneas, como Evasion Rating, Energy Shield y después su %, ahora también toma su color.",
+          "ru": "Исправлено: модификатор из трёх строк, например Evasion Rating, Energy Shield и затем их %, теперь тоже получает свой цвет.",
+          "ko": "수정: Evasion Rating, Energy Shield, 그다음 두 수치의 %처럼 세 줄로 적힌 속성에도 이제 색이 입혀집니다.",
+          "zh-Hant": "修正：寫成三行的詞綴（例如 Evasion Rating、Energy Shield，接著是兩者的 %）現在也會上色。"
+        },
+        {
+          "en": "Better: lines the game marks “CoW” instead of a tier, such as fractured modifiers, take your colour when their tier is certain. The “CoW” label itself doesn't change.",
+          "fr": "Mieux : les lignes que le jeu marque « CoW » à la place d'un tier, comme les modificateurs fracturés, prennent votre couleur quand leur tier est certain. L'étiquette « CoW » elle-même ne change pas.",
+          "es": "Mejor: las líneas que el juego marca con «CoW» en lugar de un grado, como los modificadores fracturados, toman su color cuando el grado es seguro. La etiqueta «CoW» no cambia.",
+          "ru": "Лучше: строки, которые игра помечает «CoW» вместо тира, например расколотые модификаторы, получают ваш цвет, если их тир известен точно. Сама метка «CoW» не меняется.",
+          "ko": "개선: 분열된 속성처럼 게임이 등급 대신 “CoW”로 표시하는 줄도 등급이 확실하면 색이 입혀집니다. “CoW” 표시 자체는 바뀌지 않습니다.",
+          "zh-Hant": "改進：遊戲以「CoW」取代階層標示的行（例如破裂詞綴），在階層確定時也會套用您的顏色。「CoW」標籤本身不變。"
+        },
+        {
+          "en": "Fixed: in the Runeshape Combinations window, Alt + B left the “Skill Level 20: …” rewards without a label. They now show their price when poe.ninja has one for that gem at that level, otherwise “no economy quote”.",
+          "fr": "Corrigé : dans la fenêtre des combinaisons Runeshape, Alt + B laissait les récompenses « Skill Level 20: … » sans étiquette. Elles montrent maintenant leur prix quand poe.ninja en a un pour cette gemme à ce niveau, sinon « pas de cotation ».",
+          "es": "Corregido: en la ventana de combinaciones Runeshape, Alt + B dejaba sin etiqueta las recompensas «Skill Level 20: …». Ahora muestran su precio cuando poe.ninja tiene uno para esa gema a ese nivel; si no, «sin cotización».",
+          "ru": "Исправлено: в окне сочетаний Runeshape Alt + B оставлял награды «Skill Level 20: …» без подписи. Теперь у них видна цена, если на poe.ninja она есть для этого камня этого уровня, иначе «нет котировки».",
+          "ko": "수정: Runeshape 조합 창에서 Alt + B를 눌러도 “Skill Level 20: …” 보상에 표시가 없던 문제. 이제 poe.ninja에 해당 레벨의 해당 젬 가격이 있으면 가격을, 없으면 “시세 없음”을 표시합니다.",
+          "zh-Hant": "修正：在 Runeshape 組合視窗中，Alt + B 不會為「Skill Level 20: …」獎勵加上標籤。現在若 poe.ninja 有該寶石該等級的價格就會顯示，否則顯示「無報價」。"
+        },
+        {
+          "en": "Good to know: these fixes were checked on saved pictures, not in the game itself yet. A line LazyPoe2 isn't sure about stays without colour. If something looks wrong, please tell us on Discord, with a screenshot if you can.",
+          "fr": "À savoir : ces corrections ont été vérifiées sur des images enregistrées, pas encore en jeu. Une ligne dont LazyPoe2 n'est pas sûr reste sans couleur. Si quelque chose semble faux, dites-le-nous sur Discord, si possible avec une capture.",
+          "es": "Tenga en cuenta: estas correcciones se comprobaron con imágenes guardadas, todavía no en el juego. Una línea de la que LazyPoe2 no está seguro se queda sin color. Si algo parece incorrecto, díganoslo en Discord, si es posible con una captura.",
+          "ru": "Важно: эти исправления проверены на сохранённых изображениях, но ещё не в самой игре. Строка, в которой LazyPoe2 не уверен, остаётся без цвета. Если что-то выглядит неверно, напишите нам в Discord, по возможности со снимком.",
+          "ko": "알아 두세요: 이 수정 사항은 저장된 이미지로 확인했으며 아직 게임에서 직접 시험하지 않았습니다. LazyPoe2가 확신하지 못하는 줄은 색 없이 남습니다. 이상한 점이 있으면 Discord에서 알려 주세요. 가능하면 스크린샷도 함께 보내 주세요.",
+          "zh-Hant": "請注意：這些修正已用儲存的圖片檢查過，但尚未在遊戲中實際試過。LazyPoe2 無法確定的行不會上色。如有異常，請在 Discord 告訴我們，可以的話請附上截圖。"
+        }
+      ],
+      "discord": true
+    }
+  ]
+},
+{
   "version": "0.3.60",
   "kind": "features",
   "title": {

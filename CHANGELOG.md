@@ -1,12 +1,13 @@
 # Changelog
-## Unreleased
+## 0.3.61
 
 **Fixed: with Alt held, some lines of an item kept the game's colour**
 
-- Windows' text recognition loses some numbers, whatever the size of the game: "+41(41-45)% to Fire Resistance" was read without its number, so a T1 stayed white. A lost number is now read by the shapes of the game's own digits, in the same single screenshot, and still checked against the game's data.
+- Windows' text recognition loses some numbers: "+41(41-45)% to Fire Resistance" was read without its number, so a T1 stayed white. A lost number is now read by the shapes of the game's own digits, in the same single screenshot, and still checked against the game's data.
 - Modifiers of several lines that the game shows in another order than its data (Evasion Rating, Energy Shield, then their %) are recognised.
 - Lines the game marks "CoW" instead of a tier (fractured and Reforging modifiers) take your colour when their text and range are those of one tier of one modifier of this base. Otherwise they stay as they are. The "CoW" label itself never turns gold.
-- Tier labels over a bright background are read more often.
+- Tier labels over a bright background are read more often, not always: on pictures reduced to 1080p, 5 labels out of 9 were read.
+- Checked on saved pictures, not in the game itself yet.
 
 **Fixed: Alt + B left the "Skill Level 20: …" rewards of the Runeshape Combinations window without a label**
 
