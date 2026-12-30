@@ -25,6 +25,13 @@ fn append(entry: &str) {
     if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
         let _ = file.write_all(format!("{entry}\n").as_bytes());
     }
+    // D's build: also in the copy of the log beside the program (src-tauri/src/log.rs), if any.
+    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(PathBuf::from))
+        && !dir.starts_with("/usr")
+        && let Ok(mut file) = std::fs::OpenOptions::new().append(true).open(dir.join("lazypoe2.log"))
+    {
+        let _ = file.write_all(format!("{entry}\n").as_bytes());
+    }
 }
 
 pub fn line(message: impl AsRef<str>) {

@@ -54,6 +54,9 @@ pub struct Screen {
 #[serde(rename_all = "camelCase")]
 struct Windows {
     game: Option<Game>,
+    /// The windows that look like the game's (title and size), for the log.
+    #[serde(default)]
+    candidates: String,
     active_pid: i64,
     game_active: bool,
     screens: Vec<Screen>,
@@ -86,7 +89,15 @@ impl Bridge {
                 if !CONNECTED.swap(true, Ordering::SeqCst) {
                     crate::log::line("KWin script connected");
                 }
-                *STATE.lock().unwrap_or_else(|e| e.into_inner()) = Some(windows);
+                let mut state = STATE.lock().unwrap_or_else(|e| e.into_inner());
+                if state.as_ref().is_none_or(|s| s.candidates != windows.candidates) && !windows.candidates.is_empty() {
+                    crate::log::line(format!(
+                        "game windows: {}; using {}",
+                        windows.candidates,
+                        windows.game.as_ref().map_or("none".into(), |g| format!("{}x{}", g.w, g.h))
+                    ));
+                }
+                *state = Some(windows);
             }
             Err(e) => crate::log::line(format!("unexpected window report: {e}")),
         }
@@ -158,10 +169,20 @@ function hasGameClass(w) {
 function isGame(w) {
     return !!w && (w.caption === "Path of Exile 2" || hasGameClass(w));
 }
+function gameWindows() {
+    return workspace.windowList().filter(isGame);
+}
+/// The game's main window: Proton can give the game's class to other windows too (small or
+/// hidden ones), so the largest normal, shown one with the game's title wins.
 function findGame() {
-    const list = workspace.windowList();
-    for (let i = 0; i < list.length; i++) if (isGame(list[i])) return list[i];
-    return null;
+    let best = null, bestScore = -1;
+    gameWindows().forEach(w => {
+        const g = w.clientGeometry;
+        const score = (w.caption === "Path of Exile 2" ? 4e9 : 0) + (w.normalWindow ? 2e9 : 0) + (w.minimized ? 0 : 1e9)
+            + Math.round(g.width) * Math.round(g.height);
+        if (score > bestScore) { best = w; bestScore = score; }
+    });
+    return best;
 }
 "#;
 
@@ -176,6 +197,8 @@ function report() {
         activePid: active ? active.pid : 0,
         gameActive: !!(game && active === game),
         screens: workspace.screens.map(o => ({ x: Math.round(o.geometry.x), y: Math.round(o.geometry.y), w: Math.round(o.geometry.width), h: Math.round(o.geometry.height) })),
+        candidates: gameWindows().map(w => JSON.stringify(String(w.caption)) + " " + Math.round(w.clientGeometry.width) + "x" + Math.round(w.clientGeometry.height)
+            + (w.normalWindow ? "" : " (not normal)") + (w.minimized ? " (minimized)" : "")).join(", "),
     };
     const json = JSON.stringify(s);
     if (json !== last) {
