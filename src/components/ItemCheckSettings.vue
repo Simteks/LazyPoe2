@@ -9,8 +9,10 @@ import { applyChanges, getSettings, saveSettings, type Changes, type FrameSpot, 
 import { modData, readItem } from "../mod-data";
 import { activeProfile } from "../item/map-check";
 import { editMapCheck, saveProfileRules } from "../profiles";
-import { DEFAULT_SKIP, NO_RULES, UNIQUE_TYPE, itemVerdict, scoreSkipped, scoreTypes, listingLook, verdictColor, rangeLabel, ruleClasses, ruleFamilies, withRule, type ItemRules, type RuleMode, type RuleRanges } from "../item/item-rules";
+import { DEFAULT_SKIP, NO_RULES, UNIQUE_TYPE, itemVerdict, scoreSkipped, scoreTypes, implicitStat, listingLook, markLabels, verdictColor, ruleClasses, ruleFamilies, statLabel, withRule, withoutPoints, type ItemRules, type RuleMode, type RuleRanges } from "../item/item-rules";
+import { hasOneValue } from "../item/implicits";
 import TierMarks from "./TierMarks.vue";
+import ValueMarks from "./ValueMarks.vue";
 import { readable } from "../readable-color";
 import { WEAPON_SLOTS, inactiveSlot, slotTitle } from "../item/gear-slots";
 import { remembered } from "../options-place";
@@ -60,6 +62,37 @@ const rows = computed(() => {
     })
     .filter((f) => (!onlyRuled.value || f.own) && words.every((w) => f.label.toLowerCase().includes(w)));
 });
+/**
+ * The implicits with a rule: the game's data has no list of them, so they come here once marked in the
+ * overlay. One whose rule is emptied stays until the page closes, to be filled again.
+ */
+const seen = ref<{ profile: string; types: string[] }>({ profile: "", types: [] });
+watch(
+  () => (settings.value ? { profile: `${profile.value.id ?? check.value.active}`, types: rules.value.rules.map((r) => r.type).filter((type) => implicitStat(type) !== undefined) } : undefined),
+  (now) => {
+    if (!now) return;
+    const before = seen.value.profile === now.profile ? seen.value.types : [];
+    seen.value = { profile: now.profile, types: [...new Set([...before, ...now.types])] };
+  },
+  { immediate: true },
+);
+const implicitRows = computed(() => {
+  const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+  return seen.value.types
+    .map((type) => {
+      const stat = implicitStat(type)!;
+      const own = rules.value.rules.find((r) => r.type === type && r.itemClass === scope.value);
+      const inherited = !own && scope.value && rules.value.mode === "exceptions" ? rules.value.rules.find((r) => r.type === type && r.itemClass === "") : undefined;
+      return { type, label: shown(statLabel(stat, modData)), byValue: hasOneValue(stat), own, inherited };
+    })
+    // "implicit" typed in the search finds them all.
+    .filter((r) => (!onlyRuled.value || r.own) && words.every((w) => `${r.label} ${t("implicit")}`.toLowerCase().includes(w)))
+    .sort((a, b) => a.label.localeCompare(b.label));
+});
+function removeImplicit(type: string) {
+  seen.value = { ...seen.value, types: seen.value.types.filter((s) => s !== type || rules.value.rules.some((r) => r.type === type && r.itemClass !== scope.value)) };
+  return saveRules(withRule(rules.value, type, scope.value, null));
+}
 const ruled = computed(() => rules.value.rules.filter((r) => r.itemClass === scope.value).length);
 
 /** Shown at once, then saved. */
@@ -101,10 +134,7 @@ async function clearAll() {
 /** Typed points removed (back to 100 for T1, 90 for T2…), tier marks kept; verdicts back to 300 / 420. */
 async function resetPoints() {
   confirmClear.value = null;
-  const kept = rules.value.rules
-    .map(({ score: _s, scores: _t, ...rest }) => rest)
-    .filter((r) => r.good || r.fair || r.low);
-  await saveRules({ ...rules.value, rules: kept });
+  await saveRules(withoutPoints(rules.value));
   await resetLevels();
 }
 const levels = computed(() => {
@@ -172,7 +202,7 @@ const setRule = (type: string, ranges: RuleRanges) => saveRules(withRule(rules.v
 /** "★ T1 · ⛔ T8–T9" */
 const rulesLabel = (rule: RuleRanges) =>
   [
-    ...(["good", "fair", "low"] as const).flatMap((g) => (rule[g] ? [`${{ good: "★", fair: "⚠", low: "⛔" }[g]} ${rangeLabel(rule[g]!)}`] : [])),
+    ...markLabels(rule),
     ...(rule.score != null ? [t("{n} pts", { n: rule.score })] : []),
   ].join(" · ");
 const pick = async (index: number) => {
@@ -382,6 +412,18 @@ onUnmounted(() => unlisten?.());
         </div>
       </div>
       <div class="list" data-keep-scroll="items">
+        <template v-if="implicitRows.length">
+          <h3 class="implicits">{{ t("Implicits") }}</h3>
+          <p class="help">{{ t("Marked by their value: from, to (an empty box has no limit), and the points of these values. \"any value\" gives the same points whatever the value. An implicit has no points until you type some.") }}</p>
+          <div v-for="r in implicitRows" :key="r.type" class="mod" :class="{ ruled: r.own }">
+            <span class="text">{{ r.label }} <span class="kind">{{ t("implicit") }}</span></span>
+            <span v-if="r.inherited" class="inherited" :title="t('The global rule applies here, until you set one for this item type.')">{{ t("global: {rule}", { rule: rulesLabel(r.inherited) }) }}</span>
+            <ValueMarks :ranges="r.own" :by-value="r.byValue" @change="(ranges) => setRule(r.type, ranges)" />
+            <button v-if="r.own" type="button" class="small" :title="t('Remove this rule')" :aria-label="t('Remove this rule')" @click="removeImplicit(r.type)"><AppIcon name="x" /></button>
+          </div>
+        </template>
+        <p v-else-if="!seen.types.length && !search" class="help">{{ t("Implicits: click one on an item in the overlay to mark it, its rule is then listed here.") }}</p>
+        <h3 v-if="implicitRows.length && rows.length" class="implicits">{{ t("Prefixes and suffixes") }}</h3>
         <div v-for="r in rows" :key="r.type" class="mod" :class="{ ruled: r.own }">
           <span class="text" :title="`${t('{n} tiers at most', { n: r.tiers })}\n${r.classes.map(className).join(', ')}`"
             >{{ r.label }} <span class="kind">{{ t(r.kind === "prefix" ? "prefix" : "suffix") }}<template v-if="!scope"> · {{ classesShort(r.classes) }}</template></span></span
@@ -389,7 +431,7 @@ onUnmounted(() => unlisten?.());
           <span v-if="r.inherited" class="inherited" :title="t('The global rule applies here, until you set one for this item type.')">{{ t("global: {rule}", { rule: rulesLabel(r.inherited) }) }}</span>
           <TierMarks :ranges="r.own" :tiers="r.tiers" @change="(ranges) => setRule(r.type, ranges)" />
         </div>
-        <p v-if="!rows.length" class="help">{{ t("No modifier matches.") }}</p>
+        <p v-if="!rows.length && !implicitRows.length" class="help">{{ t("No modifier matches.") }}</p>
       </div>
     </template>
   </section>
@@ -408,6 +450,7 @@ input.search { width: 16em; }
 .mod > .tier-marks { display: contents; }
 .mod.ruled { background: var(--prefix); box-shadow: inset 3px 0 0 var(--sel); }
 .mod .text { flex: 1 1 16em; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.implicits { margin: 0.4em 0 0; }
 .kind, .inherited { color: var(--muted); font-size: 0.88em; }
 .my-gear { margin: 0.2em 0 0.6em 1.7em; }
 .my-gear ul { list-style: none; margin: 0.3em 0; padding: 0; display: grid; gap: 0.15em; }

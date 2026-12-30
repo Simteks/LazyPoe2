@@ -30,7 +30,7 @@ const features = computed<Feature[]>(() => {
       icon: "search",
       name: "Mod check",
       key: keys?.modCheck,
-      text: "Hover an item in game and press it: its modifiers' tiers, what each currency can still add (click one in the bar), your tier rules in colour.",
+      text: "Hover an item in game and press it: its modifiers' tiers, what each currency can still add (click one in the bar), your rules in colour, on implicits too.",
     },
     !!s?.itemCheck?.showScore && {
       icon: "search",

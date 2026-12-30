@@ -20,7 +20,7 @@ import ListingSortNote from "./ListingSortNote.vue";
 import { nextSort, recentAnswers, withSort, type ListingSort } from "../item/listing-sort";
 import ValueSlider from "./ValueSlider.vue";
 import { adjustable } from "../item/value-slider";
-import { gradeColourOf, itemGrades, shownScore, type ItemRules } from "../item/item-rules";
+import { gradeColourOf, itemMarks, shownScore, type ItemRules } from "../item/item-rules";
 import { basesTooltip } from "../item/bases-tooltip";
 import { tiersTooltip } from "../item/tiers-tooltip";
 import { currentModTiers } from "../item/possible-mods";
@@ -88,7 +88,7 @@ const emit = defineEmits<{ back: [];
 // item view.
 // Hidden modifiers have none.
 const ownScore = computed(() => (!props.item.unidentified && props.ownLevels && props.gradeRules ? shownScore(props.item, modData, props.gradeRules, props.ownLevels) : undefined));
-const ownGrade = computed(() => (props.gradeRules ? gradeColourOf(itemGrades(props.item, modData, props.gradeRules)) : undefined));
+const ownGrade = computed(() => (props.gradeRules ? gradeColourOf(itemMarks(props.item, modData, props.gradeRules)) : undefined));
 watch(
   () => ({ grade: ownGrade.value, score: ownScore.value?.verdict?.color }),
   (colours) => emit("frame", colours),

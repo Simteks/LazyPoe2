@@ -51,8 +51,10 @@ import {
 } from "../item/currency";
 import { clashingMods } from "../item/craft-catalogue";
 import { priceLabel, prices, valueLabel } from "../prices";
-import { defaultScope, gradeColourOf, itemGrades, itemScore, modTypes, rangeLabel, ruleFor, shownScore, withRule, type ItemRules, type RuleMode, type RuleRanges } from "../item/item-rules";
+import { defaultScope, gradeColourOf, goesByValue, implicitType, itemMarks, itemScore, markLabels, modTypes, ruleFor, shownScore, withRule, type ItemRules, type RuleMode, type RuleRanges } from "../item/item-rules";
+import { implicitLines } from "../item/implicits";
 import TierMarks from "./TierMarks.vue";
+import ValueMarks from "./ValueMarks.vue";
 import { debugLog, debugState } from "../debug";
 
 const props = withDefaults(
@@ -114,7 +116,11 @@ const possible = computed(() => (relic.value ? undefined : possibleMods(props.it
 const gearSlots = computed(() => (!props.compare || relic.value || !possible.value || props.item.rarity === "Currency" ? [] : gearSlotsFor(props.item.itemClass)));
 /** The slot choice of "This is my gear…", open when the item has several slots. */
 const picking = ref(false);
-watch(() => props.item, () => (picking.value = false));
+watch(() => props.item, () => {
+  picking.value = false;
+  // Its number would be another line of the new item.
+  editing.value = null;
+});
 function saveIn(slot: string) {
   picking.value = false;
   emit("saveGear", slot, props.itemText!);
@@ -171,13 +177,22 @@ const MANUAL =
 
 // Item check: each modifier coloured by the profile's rule on its family; its tier, a button
 // that opens the rule's editor under it.
-const types = computed(() => (props.rules ? modTypes(props.item, data) : []));
-const modGrades = computed(() => (props.rules ? itemGrades(props.item, data, props.rules) : []));
+// The implicits come after the modifiers in these lists, one entry per line shown (`implicitAt`).
+const implicits = computed(() => implicitLines(props.item, data));
+const implicitAt = (row: number) => props.item.mods.length + row;
+const types = computed(() => (props.rules ? [...modTypes(props.item, data), ...implicits.value.map((l) => (l.stat === undefined ? undefined : implicitType(l.stat)))] : []));
+const modGrades = computed(() => (props.rules ? itemMarks(props.item, data, props.rules) : []));
 const gradeCount = (g: string) => modGrades.value.filter((x) => x === g).length;
+/** An implicit has a value, not a tier. */
+const lowLabel = computed(() => {
+  const n = gradeCount("low");
+  if (modGrades.value.slice(props.item.mods.length).includes("low")) return t("{n} too low", { n });
+  return t(n === 1 ? "1 low tier" : "{n} low tiers", { n });
+});
 const hasGrades = computed(() => modGrades.value.some(Boolean));
 /** The most frequent tier mark's colour (a tie goes to the worse mark). */
 const gradeColour = computed(() => gradeColourOf(modGrades.value));
-/** The modifier whose rule is being edited (its index), and where the rule goes ("" = every item). */
+/** The modifier or implicit whose rule is being edited (its index in `types`), and where the rule goes ("" = every item). */
 const editing = ref<number | null>(null);
 const editScope = ref("");
 function toggleEdit(index: number) {
@@ -217,13 +232,15 @@ const scopeTitle = computed(() =>
 );
 const ruleTitle = (index: number) => {
   const rule = props.rules && types.value[index] ? ruleFor(props.rules, types.value[index]!, props.item.itemClass) : undefined;
-  const parts = rule
-    ? (["good", "fair", "low"] as const).flatMap((g) => (rule[g] ? [`${{ good: "★", fair: "⚠", low: "⛔" }[g]} ${rangeLabel(rule[g]!)}`] : []))
-    : [];
+  const parts = rule ? markLabels(rule) : [];
   return parts.length
     ? t("Your rule: {rule}. Click to change it.", { rule: parts.join(" · ") })
-    : t("Click to mark which tiers of this modifier are wanted, fair or too low for your build.");
+    : index < props.item.mods.length
+      ? t("Click to mark which tiers of this modifier are wanted, fair or too low for your build.")
+      : t("Click to mark which values of this implicit are wanted, fair or too low for your build, and to give it gear score points.");
 };
+/** An implicit's marks go by its value when this item shows what it can roll, or when its rule already does. */
+const byValue = (row: number) => !!implicits.value[row]?.range || goesByValue(editedRule.value?.values);
 
 /** poe.ninja name of a picked currency at its grade ("Greater Chaos Orb", a bone's own name). */
 function priceName(p: { currency: { name: string }; grade: Grade; outcome: CurrencyOutcome }): string {
@@ -696,7 +713,7 @@ onUnmounted(() => headObserver.disconnect());
     <p v-if="hasGrades" class="grades">
       <span v-if="gradeCount('good')" class="g-good">★ {{ t(gradeCount("good") === 1 ? "1 good modifier" : "{n} good modifiers", { n: gradeCount("good") }) }}</span>
       <span v-if="gradeCount('fair')" class="g-fair">⚠ {{ t(gradeCount("fair") === 1 ? "1 fair" : "{n} fair", { n: gradeCount("fair") }) }}</span>
-      <span v-if="gradeCount('low')" class="g-low">⛔ {{ t(gradeCount("low") === 1 ? "1 low tier" : "{n} low tiers", { n: gradeCount("low") }) }}</span>
+      <span v-if="gradeCount('low')" class="g-low">⛔ {{ lowLabel }}</span>
     </p>
     <GearScore v-if="score" class="gear-score" :score="score" />
     <div v-if="gearSlots.length && itemText" class="my-gear">
@@ -825,10 +842,31 @@ onUnmounted(() => headObserver.disconnect());
     <div v-for="g in extras" :key="g.kind" class="group extra-mods" data-role="implicit">
       <h3 class="tab-label">{{ t(g.title) }}</h3>
       <ul class="current">
-        <li v-for="(line, i) in g.lines" :key="i" class="glass-row">
+        <template v-for="(line, i) in g.lines" :key="i">
+        <!-- An implicit: marked as a prefix or a suffix is, by its value. -->
+        <li
+          v-if="g.kind === 'implicit' && types[implicitAt(i)]"
+          tabindex="0"
+          class="glass-row rule-click"
+          :class="[{ open: editing === implicitAt(i) }, modGrades[implicitAt(i)] ? `g-${modGrades[implicitAt(i)]}` : '']"
+          :title="ruleTitle(implicitAt(i))"
+          @click="toggleEdit(implicitAt(i))"
+        >
+          <span class="mod-lines"><span><GameTerms :text="line.text" /></span></span>
+          <span v-if="score?.implicits?.[i] != null" class="pts" :title="t('Gear score points of this implicit')">{{ t("{n} pts", { n: score.implicits[i]! }) }}</span>
+        </li>
+        <li v-else class="glass-row">
           <span class="mod-lines"><span><GameTerms :text="line.text" /></span></span>
           <span v-if="line.augment" class="augment">{{ gameName(line.augment) }}</span>
         </li>
+        <li v-if="g.kind === 'implicit' && rules && editing === implicitAt(i)" class="rule-edit">
+          <select v-model="editScope" :title="scopeTitle">
+            <option value="">{{ t("Every item") }}</option>
+            <option :value="item.itemClass">{{ t("Only {type}", { type: item.itemClassLabel ?? item.itemClass }) }}</option>
+          </select>
+          <ValueMarks :ranges="editedRule" :by-value="byValue(i)" :roll="implicits[i]?.range" :higher-better="implicits[i]?.higherBetter" @change="setRule" />
+        </li>
+        </template>
       </ul>
     </div>
 

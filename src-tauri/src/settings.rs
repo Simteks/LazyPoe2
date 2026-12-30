@@ -438,6 +438,33 @@ pub struct ItemRule {
     /// Points typed for some tiers (index 0 = T1), over the automatic ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scores: Option<Vec<Option<f64>>>,
+    /// An implicit's marks, by the value it rolled in place of a tier (its `type` starts with "implicit: ").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub values: Option<ValueMarks>,
+}
+
+/// The values of an implicit marked green, orange and red.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ValueMarks {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub good: Option<ValueMark>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fair: Option<ValueMark>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub low: Option<ValueMark>,
+}
+
+/// From a value to another (none: no limit), and the gear score points of these values.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ValueMark {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub points: Option<f64>,
 }
 
 /// Colours on the game's own advanced tooltip, while Alt is held.
@@ -1459,6 +1486,15 @@ mod update_tests {
             apply_changes(&mut s, json!({"mapCheck": {"profileEdits": case["edits"]}})).unwrap();
             assert_eq!(serde_json::to_value(&s.map_check).unwrap(), serde_json::to_value(check("expected")).unwrap(), "{}", case["name"]);
         }
+    }
+
+    /// Implicits: written only once marked, so that the rules from before stay as they were, and read back whole.
+    #[test]
+    fn implicit_marks_change_nothing_in_the_other_rules() {
+        let old = r##"{"type":"# to maximum life","itemClass":"","good":[1,2],"score":10.0,"scores":[null,3.0]}"##;
+        assert_eq!(serde_json::to_string(&serde_json::from_str::<ItemRule>(old).unwrap()).unwrap(), old);
+        let marked = r##"{"type":"implicit: # to spirit","itemClass":"Amulets","score":5.0,"values":{"good":{"from":13.0,"points":40.5},"fair":{},"low":{"to":-2.0}}}"##;
+        assert_eq!(serde_json::to_string(&serde_json::from_str::<ItemRule>(marked).unwrap()).unwrap(), marked);
     }
 
     #[test]

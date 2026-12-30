@@ -165,3 +165,12 @@ export function isBetter(here: LineStat, mine: LineStat, items: [ParsedItem, Par
   const verdict = verdicts.size === 1 ? [...verdicts][0]! : 0;
   return verdict ? verdict > 0 : undefined;
 }
+
+/** Whether a higher number is the better one on this line ("5% reduced…" included); undefined when it has not one number or the data doesn't tell. */
+export function higherIsBetter(line: string, item: ParsedItem, data: ModData): boolean | undefined {
+  const kind = kindOf(item, data), { keys, sign, values } = lineStat(line, item, data);
+  if (!kind || values.length !== 1) return undefined;
+  const ways = new Set(keys.map((key) => betterDirections(key, kind, data)?.[0] ?? 0));
+  const way = ways.size === 1 ? [...ways][0]! * sign : 0;
+  return way ? way > 0 : undefined;
+}

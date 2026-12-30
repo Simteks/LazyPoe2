@@ -299,6 +299,8 @@ const settings = {
               mode: "exceptions",
               rules: [
                 { type: "#% to fire resistance", itemClass: "", good: [1, 2], low: [5, 8], score: 10 },
+                // &rules=implicit: an implicit too, marked by its value.
+                ...(params.get("rules") === "implicit" ? [{ type: "implicit: # to spirit", itemClass: "", values: { good: { from: 13, points: 40 }, fair: { from: 11, to: 12 }, low: { to: 10, points: -10 } } }] : []),
                 { type: "#% increased evasion and energy shield / # to maximum life", itemClass: "", good: [1, 2], fair: [3, 4], score: 15 },
               ],
             },

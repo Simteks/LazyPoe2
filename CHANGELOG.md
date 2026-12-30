@@ -1,4 +1,16 @@
 # Changelog
+## Unreleased: implicits
+
+**New: implicits can be marked and scored, by their value**
+
+- Click an implicit in the item check, such as "+13(10-15) to Spirit": the same menu as for a prefix or a suffix opens. An implicit has no tier, so each mark (★ ⚠ ⛔) takes the values it is for, "from" and "to"; an empty box has no limit. The menu says what the implicit can roll on this item, and which end is the better one when the game's data tells.
+- Without a range to choose from, or with two numbers ("Adds 2 to 6 damage"), an implicit has one colour, whatever its value. When an implicit has several lines, each line is marked on its own.
+- Gear score: an implicit has no points until you type some, so no score changes by itself. Give points to each range of values, or one number for any value; 0 and negative numbers work too. They are added to the score and to the potential, but an implicit doesn't fill a slot, and isn't counted in the average nor among the 3 modifiers a potential needs.
+- The points count everywhere the score is shown: the item, your saved gear, the comparisons and the price check's listings.
+- A rule applies to the same implicit on every base, for every item or only one item type, and is never mixed up with a prefix or a suffix of the same text. Those you marked are listed in Options → Item check, where they can be searched, changed and removed. "Default points" removes their points and keeps their colours.
+- Uniques, relics, enchantments and runes don't change. If you go back to an older version, it keeps your other rules but forgets the implicits' marks.
+- Tested with sample items, not in the game itself yet.
+
 ## Unreleased: comparison
 
 **Comparison: a changed line is green when it is better, red when it is worse**
