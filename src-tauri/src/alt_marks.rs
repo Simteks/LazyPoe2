@@ -6,7 +6,7 @@
 //! drawing. Held down, Alt never reads twice; pressed elsewhere and held into the game, it does nothing.
 //!
 //! The colours are drawn in a window the mouse goes through, taken away as soon as Alt is released,
-//! another key or a button is pressed, or the game is left. The mouse may go anywhere: held, Alt keeps
+//! another key (but Print Screen) or a button is pressed, or the game is left. The mouse may go anywhere: held, Alt keeps
 //! the game's tooltip on screen.
 //!
 //! Nothing is written nor kept, except while the user records a problem (debug.rs): each press then writes
