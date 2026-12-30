@@ -84,9 +84,13 @@ Rendered by the actual Vue frontend of LazyPoe2 0.3.62, with a simulated backend
 |:---:|:---:|
 | ![Three searches saved by name in Advanced Trading, with buttons to open, replace, rename or delete them](docs/saved-trades-glass.png) | ![Bulk exchange: what I want, what I have, the options and five sample offers](docs/bulk-exchange-glass.png) |
 
-| Stained glass (default) | Slate and gold (optional) | Minimal (optional) |
-|:---:|:---:|:---:|
-| ![Main window in Stained glass](docs/main-glass.png) | ![Main window in Slate and gold](docs/main-slate.png) | ![Main window in Minimal](docs/main-minimal.png) |
+| Stained glass (default) | Stained slate (optional) |
+|:---:|:---:|
+| ![Main window in Stained glass](docs/main-glass.png) | ![Main window in Stained slate](docs/main-stained-slate.png) |
+
+| Slate and gold (optional) | Minimal (optional) |
+|:---:|:---:|
+| ![Main window in Slate and gold](docs/main-slate.png) | ![Main window in Minimal](docs/main-minimal.png) |
 
 | Item and crafting | Price check |
 |:---:|:---:|
@@ -146,7 +150,7 @@ Chat commands are optional, and **nothing is on by default**; each has its own s
 - **Screen notes** — show a saved note with an optional title, font, size, text colour and background opacity. While the main menu has focus, drag or resize the note by its edges/corner, double-click to edit in Notepad, or use × to hide it. Otherwise notes lock and clicks pass through. Hiding preserves the saved note; Delete erases it, after a confirmation. A note stays on its monitor when you use several.
 - **Wealth** — manually open one of the game's fixed stash tabs and click **Refresh** once per read. The tab is recognised by itself: Currency, Expedition, Breach (Catalysts), Abyss, Fragments, Essences, Delirium, Ritual, Runes, Kalguuran Runes, Soul Cores, Idols and Ancient Augments. Not read yet: Breach's Wombgifts, Fragments' Tablets and Trials. Local history (the last 600 readings of each league), sortable quantities and totals use archived prices. Unknown counters and missing prices are excluded and named; an empty slot counts as 0; game windows from 1080 to 2880 px high are read, 4K and ultrawide included; this is a partial fixed-layout reader, not support for every stash layout or interface scale. Refresh never sends a game command. Moving currency between tabs can temporarily double-count it until both tabs are refreshed.
 - **Divines per hour** — uses comparable readings and a recent `/played` answer in Client.txt (English answers currently supported). Type the command yourself, or turn on the separate Send /played option. It returns to Wealth after the answer; Refresh remains a separate click.
-- **Themes** — **Stained glass** is the default; **Slate and gold** (sober: dark stone, thin gold lines), **Amethyst and gold** and **Minimal** are available under Options → Language and window. The selection persists across windows; note styles and the colours you chose stay yours.
+- **Themes** — **Stained glass** is the default; **Stained slate** (the same colours on dark stone), **Slate and gold** (sober: dark stone, thin gold lines), **Amethyst and gold** and **Minimal** are available under Options → Language and window. The selection persists across windows; note styles and the colours you chose stay yours.
 
 **Crafting**
 
@@ -308,4 +312,4 @@ Interface action and navigation icons use [Lucide](https://lucide.dev), licensed
 
 The text of every window uses [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) by the Braille Institute, bundled under the SIL Open Font License 1.1: [public/atkinson-hyperlegible-next-LICENSE.txt](public/atkinson-hyperlegible-next-LICENSE.txt). Its Cyrillic letters are those of [Golos Text](https://github.com/googlefonts/golos-text), under the same licence: [public/golos-text-LICENSE.txt](public/golos-text-LICENSE.txt). Korean and Chinese use fonts that come with Windows (Malgun Gothic, Microsoft JhengHei): none is bundled.
 
-The stone of the Slate and gold theme is made from [rock_face_04](https://polyhaven.com/a/rock_face_04) and [worn_concrete_floor](https://polyhaven.com/a/worn_concrete_floor) by [Poly Haven](https://polyhaven.com), dedicated to the public domain (CC0 1.0): [public/slate-stone-LICENSE.txt](public/slate-stone-LICENSE.txt).
+The stone of the Slate and gold and Stained slate themes is made from [rock_face_04](https://polyhaven.com/a/rock_face_04) and [worn_concrete_floor](https://polyhaven.com/a/worn_concrete_floor) by [Poly Haven](https://polyhaven.com), dedicated to the public domain (CC0 1.0): [public/slate-stone-LICENSE.txt](public/slate-stone-LICENSE.txt).

@@ -1,5 +1,5 @@
-/** Stained Glass is the look itself (theme.css); the others only change its colours, and Slate its material (slate.css). */
-export const THEMES = ["glass", "slate", "amethyst", "minimal"] as const;
+/** Stained Glass is the look itself (theme.css); the others only change its colours, and the two of slate its material (slate.css). */
+export const THEMES = ["glass", "stained-slate", "slate", "amethyst", "minimal"] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** Last theme read from the settings, shared by every window (same origin), read before the first render. */

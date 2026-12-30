@@ -1,0 +1,27 @@
+/*
+ * The "stained-slate" theme: the stone of slate.css, with Stained glass's colours. Only variables, so that both
+ * themes keep one set of rules; its plain colours are those of theme.css.
+ */
+:root[data-theme="stained-slate"] {
+  /* The lines between the parts are lead, not gold; what is chosen is lit in white. */
+  --rule: #6b7090;
+  --rule-lit: #ffffff;
+  --corners: none;
+
+  /* What a modifier is: its coloured glass, set in the stone. Dark enough for every text. */
+  --defence-cut: rgb(56 38 15 / calc(0.86 * var(--glass)));
+  --implicit-cut: rgb(17 48 31 / calc(0.86 * var(--glass)));
+  --prefix-cut: rgb(23 36 68 / calc(0.86 * var(--glass)));
+  --suffix-cut: rgb(58 22 43 / calc(0.86 * var(--glass)));
+
+  --stone-wash: rgb(58 62 82 / calc(0.72 * var(--glass)));
+  --stone-wash-hover: rgb(81 86 111 / calc(0.78 * var(--glass)));
+  --main-plate: linear-gradient(var(--main1), var(--main2) 60%, rgb(232 178 44 / var(--ink-glass)));
+  --main-rim: #ffc93f55;
+  --danger-wash: rgb(70 50 9 / calc(0.8 * var(--glass)));
+  --wanted-wash: rgb(20 73 47 / calc(0.8 * var(--glass)));
+
+  [data-role] { --tab-wash: var(--role); }
+  /* Once it matters, its glass is lit. */
+  .glass-row.lit { --lit-plate: linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 0%) 55%), var(--lit); }
+}

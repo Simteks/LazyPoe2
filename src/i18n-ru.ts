@@ -89,9 +89,10 @@ export const RU: Record<string, string> = {
   "Minimal": "Минимализм",
   "Amethyst and gold": "Аметист и золото",
   "Stained glass": "Витраж",
+  "Stained slate": "Витраж и сланец",
   "Slate and gold": "Сланец и золото",
-  "Choose Stained glass (default), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.":
-    "Выберите «Витраж» (по умолчанию), «Сланец и золото» (строгая: тёмный камень, тонкие золотые линии), «Аметист и золото» или «Минимализм» в «Настройки > Язык и окно». Тема сохраняется для всех окон; стили заметок на экране и выбранные вами цвета не меняются.",
+  "Choose Stained glass (default), Stained slate (the same colours on dark stone), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.":
+    "Выберите «Витраж» (по умолчанию), «Витраж и сланец» (те же цвета на тёмном камне), «Сланец и золото» (строгая: тёмный камень, тонкие золотые линии), «Аметист и золото» или «Минимализм» в «Настройки > Язык и окно». Тема сохраняется для всех окон; стили заметок на экране и выбранные вами цвета не меняются.",
   "Choose English, French, Spanish, Russian, Korean or Traditional Chinese in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish, Russian, Korean and Traditional Chinese are in beta: translated by AI, in languages the developer doesn't speak. Mistakes are likely and some names can stay in English: please report them on GitHub or Discord, with the buttons under the language.":
     "Выберите английский, французский, испанский, русский, корейский или традиционный китайский в «Настройки > Язык и окно». Предмет, скопированный из игры на любом из этих языков, читается при любом языке интерфейса. Испанский, русский, корейский и китайский переводы — бета: они сделаны ИИ, а разработчик не говорит на этих языках. Ошибки вероятны, некоторые названия могут остаться на английском: пожалуйста, сообщайте о них на GitHub или в Discord кнопками под выбором языка.",
   "Save, edit, delete and copy texts or regex rules exactly. Stored locally on this device.":

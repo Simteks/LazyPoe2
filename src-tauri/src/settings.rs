@@ -1145,7 +1145,7 @@ impl Settings {
 
     /// True when something changed. Minimal can only be a choice: it stays. So do the user's colours.
     fn migrate_theme(&mut self) -> bool {
-        let known = matches!(self.theme.as_str(), "glass" | "slate" | "amethyst" | "minimal");
+        let known = matches!(self.theme.as_str(), "glass" | "stained-slate" | "slate" | "amethyst" | "minimal");
         let before = (self.theme.clone(), self.theme_migrated, self.glass_migrated);
         if !self.theme_migrated || !known || (!self.glass_migrated && self.theme == "amethyst") {
             self.theme = "glass".into();
@@ -1889,10 +1889,12 @@ mod theme_tests {
             saved.migrate_theme();
             assert_eq!(saved.theme, "minimal");
             assert_eq!(saved.notepad, vec!["Keep"]);
-            // The sober theme: kept like any other choice.
-            saved.theme = "slate".into();
-            assert!(!saved.migrate_theme());
-            assert_eq!(saved.theme, "slate");
+            // The two of slate: kept like any other choice.
+            for theme in ["slate", "stained-slate"] {
+                saved.theme = theme.into();
+                assert!(!saved.migrate_theme());
+                assert_eq!(saved.theme, theme);
+            }
             saved.theme = "invalid".into();
             saved.migrate_theme();
             assert_eq!(saved.theme, "glass");

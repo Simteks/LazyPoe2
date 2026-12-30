@@ -1,6 +1,11 @@
 # Changelog
 ## Unreleased
 
+**A new theme: Stained slate**
+
+- Stained glass's colours on Slate and gold's dark stone: coloured panes for prefixes, suffixes, implicits and defences, golden main button and white ticks, on a calmer background that is easier to read. In **Options → Language and window**. The default theme and the one you chose don't change.
+- In the map check, the signs beside the lines no longer sit in a small dark frame with the stone themes.
+
 **Runeshape Combinations: the price of a gem, on a click**
 
 - With **Alt + B**, a gem poe.ninja has no price for ("Skill Level 20: Skyfall", "Support: Healing Runes"…) now has a **See the price** button instead of "no economy quote". One click makes one search on the trade site, for that gem at the level of its line, within the same limits as the price check. Nothing is searched without a click. A gem poe.ninja quotes keeps its price.

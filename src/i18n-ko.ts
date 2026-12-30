@@ -89,9 +89,10 @@ export const KO: Record<string, string> = {
   "Minimal": "미니멀",
   "Amethyst and gold": "자수정과 금",
   "Stained glass": "스테인드글라스",
+  "Stained slate": "스테인드글라스와 슬레이트",
   "Slate and gold": "슬레이트와 금",
-  "Choose Stained glass (default), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.":
-    "옵션 > 언어 및 창에서 스테인드글라스(기본), 슬레이트와 금(차분함: 어두운 돌, 가는 금색 선), 자수정과 금, 미니멀 중에서 고르세요. 테마는 모든 창에 저장되며, 화면 메모 스타일과 직접 고른 색상은 유지됩니다.",
+  "Choose Stained glass (default), Stained slate (the same colours on dark stone), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.":
+    "옵션 > 언어 및 창에서 스테인드글라스(기본), 스테인드글라스와 슬레이트(같은 색, 어두운 돌 배경), 슬레이트와 금(차분함: 어두운 돌, 가는 금색 선), 자수정과 금, 미니멀 중에서 고르세요. 테마는 모든 창에 저장되며, 화면 메모 스타일과 직접 고른 색상은 유지됩니다.",
   "Choose English, French, Spanish, Russian, Korean or Traditional Chinese in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish, Russian, Korean and Traditional Chinese are in beta: translated by AI, in languages the developer doesn't speak. Mistakes are likely and some names can stay in English: please report them on GitHub or Discord, with the buttons under the language.":
     "옵션 > 언어 및 창에서 영어, 프랑스어, 스페인어, 러시아어, 한국어 또는 중국어 번체를 고르세요. 이 언어들 중 하나로 된 게임에서 복사한 아이템은 인터페이스 언어와 관계없이 읽습니다. 스페인어, 러시아어, 한국어, 중국어 번체는 베타입니다. AI가 번역했고 개발자는 이 언어들을 할 줄 모릅니다. 오류가 있을 가능성이 높고 일부 이름은 영어로 남을 수 있습니다. 언어 아래의 버튼으로 GitHub나 Discord에 알려 주세요.",
   "Save, edit, delete and copy texts or regex rules exactly. Stored locally on this device.":
