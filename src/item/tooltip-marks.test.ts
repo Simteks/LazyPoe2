@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import data from "../data/mod-data.json";
+import type { MapProfile } from "../settings";
+import { statKey } from "./french";
 import type { ItemRules } from "./item-rules";
+import { mapLines, mapModTexts } from "./map-check";
+import { parseItem } from "./parser";
 import type { ModData } from "./possible-mods";
 import { implicitType } from "./item-rules";
 import { baseOf, getReady, knownImplicits, knownLines, tooltipMarks, type ReadTooltip, type TooltipColors } from "./tooltip-marks";
@@ -101,6 +105,86 @@ describe("the game's tooltip, checked against the data", () => {
   });
 });
 
+describe("two real items of 30 December 2026, their lines as the game shows them", () => {
+  const cow = (text: string) => ({ ...one(text, null), league: true });
+  const marked = (base: string, list: { lines: string[]; tier: number | null; league?: boolean }[]) => {
+    const read = tooltip(base, list);
+    return { ...read, tiers: read.tiers.map((t, i) => ({ ...t, league: !!list[i]!.league })) };
+  };
+  const texts = (read: ReadTooltip) => knownLines(read, mods, undefined).map((k) => `${k.league ? "CoW " : ""}T${k.tier} ${k.text}`);
+  const sandals = marked("Sekhema Sandals", [
+    cow("57(56-67)% increased Energy Shield"),
+    one("+120(120-139) to maximum Life", 2),
+    one("30% increased Movement Speed", 2),
+    cow("Immune to Chill — Unscalable Value"),
+    one("+41(41-45)% to Fire Resistance", 1),
+    one("+38(36-40)% to Cold Resistance", 2),
+  ]);
+
+  it("Sekhema Sandals: every line, those with the league's mark by their range alone", () => {
+    expect(texts(sandals)).toEqual([
+      "CoW T4 57(56-67)% increased Energy Shield",
+      "T2 +120(120-139) to maximum Life",
+      "T2 30% increased Movement Speed",
+      "CoW T1 Immune to Chill",
+      "T1 +41(41-45)% to Fire Resistance",
+      "T2 +38(36-40)% to Cold Resistance",
+    ]);
+    const rules: ItemRules = { mode: "global", rules: [{ type: "#% increased energy shield", itemClass: "", fair: [4, 4] }, { type: "#% to fire resistance", itemClass: "", good: [1, 3] }] };
+    const marks = tooltipMarks(sandals, mods, rules, COLORS);
+    expect(marks.lines.map((l) => l.color)).toEqual([COLORS.fair, COLORS.good]);
+    // "CoW" is no tier label: never gold. The four others are T1 and T2.
+    expect(marks.labels).toHaveLength(4);
+    expect(marks.missed).toEqual([]);
+  });
+
+  it("Falconer's Jacket: a modifier whose lines the game shows in another order than the data", () => {
+    const jacket = marked("Falconer's Jacket", [
+      one("+37(30-39) to Evasion Rating\n+11(11-12) to maximum Energy Shield\n34(33-38)% increased Evasion and Energy Shield", 2),
+      one("+145(142-161) to Evasion Rating\n+43(43-48) to maximum Energy Shield", 1),
+      one("94(92-100)% increased Evasion and Energy Shield", 2),
+      cow("31.1(29.1-33) Life Regeneration per second"),
+      one("+40(36-40)% to Lightning Resistance", 2),
+      one("+16(16-19)% to Chaos Resistance", 3),
+    ]);
+    expect(knownLines(jacket, mods, undefined).map((k) => [k.league ?? false, k.tier, k.text.split("\n").length])).toEqual([[false, 2, 3], [false, 1, 2], [false, 2, 1], [true, 2, 1], [false, 2, 1], [false, 3, 1]]);
+  });
+
+  it("the three T1 resistances, at every value of their range and none beside it", () => {
+    for (const element of ["Fire", "Cold", "Lightning"]) {
+      const at = (value: number) => found(tooltip("Sekhema Sandals", [one(`+${value}(41-45)% to ${element} Resistance`, 1)]));
+      for (const value of [41, 42, 43, 44, 45]) expect(at(value)).toEqual([`T1 +(41-45)% to ${element} Resistance`]);
+      expect([...at(40), ...at(46)]).toEqual([]);
+    }
+  });
+
+  it("a league's mark: nothing when the range, the text or the mark itself is in doubt", () => {
+    const only = (text: string, base = "Sekhema Sandals", league = true) => texts(marked(base, [{ ...one(text, null), league }])).length;
+    expect(only("57(56-67)% increased Energy Shield")).toBe(1);
+    expect(only("57(56-66)% increased Energy Shield")).toBe(0); // no tier has this range
+    expect(only("77(56-67)% increased Energy Shield")).toBe(0); // out of it
+    expect(only("57% increased Energy Shield")).toBe(0); // not read
+    expect(only("57(56-67)% increased Energy Shield", "Iron Ring")).toBe(0); // not on this base
+    expect(only("57(56-67)% increased Energy Shield", "Sekhema Sandals", false)).toBe(0); // "I", or the cursor
+  });
+
+  it("a league's mark: nothing when two modifiers or two tiers have the same text and range", () => {
+    const own = mods.mods.find((m) => m.text === "(56-67)% increased Energy Shield")!;
+    const twin = { ...mods, generatedAt: "league twin", mods: [...mods.mods, { ...own, id: "twin", type: "Twin" }] } as ModData;
+    expect(knownLines(sandals, twin, undefined).map((k) => k.text)).not.toContain("57(56-67)% increased Energy Shield");
+    // A Reforging modifier never has a tier beside it.
+    expect(texts(marked("Sekhema Sandals", [one("Immune to Chill", 1)]))).toEqual([]);
+  });
+
+  it("a league's mark is never taken for an implicit, nor an implicit for one", () => {
+    const line = "+29(20-30) to Spirit";
+    const mantle = (league: boolean) => marked("Conjurer Mantle", [{ ...one(line, null), league }, one("+128(120-139) to maximum Life", 6)]);
+    expect(knownImplicits(mantle(false), mods, undefined).map((k) => k.text)).toEqual([line]);
+    expect(knownImplicits(mantle(true), mods, undefined)).toEqual([]);
+    expect(texts(mantle(false)).some((t) => t.startsWith("CoW"))).toBe(false);
+  });
+});
+
 describe("a base's own implicit", () => {
   const spirit = (line = "+29(20-30) to Spirit", tier: number | null = null) => tooltip("Conjurer Mantle", [one(line, tier), one("+128(120-139) to maximum Life", 6)]);
   const texts = (read: ReadTooltip) => knownImplicits(read, mods, undefined).map((k) => k.text);
@@ -186,6 +270,141 @@ describe("colours", () => {
 
   it("a doubtful line gets no gold label either", () => {
     expect(tooltipMarks(tooltip("Cinched Boots", [one("+43(41-46)% to Cold Resistance", 1)]), mods, undefined, COLORS).labels).toEqual([]);
+  });
+});
+
+describe("waystones and tablets, by the map check's marks", () => {
+  const profile = (marks: Partial<MapProfile>): MapProfile => ({ name: "A", brick: [], danger: [], wanted: [], ...marks });
+  /** The colour of each line, by its place from the top, in lines. */
+  const colours = (read: ReadTooltip, marks: Partial<MapProfile> | undefined) =>
+    tooltipMarks(read, mods, undefined, COLORS, marks && profile(marks)).lines.map((l) => [Math.round((l.top - 280) / PITCH), Math.round((l.bottom - l.top) / PITCH), l.color]);
+  const magic = (title: string, list: { lines: string[]; tier: number | null }[]) => {
+    const read = tooltip("", list);
+    read.reads[0] = [{ text: title.toUpperCase(), x: 120, y: 19, width: 600, height: 18 }, ...read.reads[0]!.filter((l) => l.y > 90)];
+    return { ...read, title_lines: 1 };
+  };
+  const [BRICK, DANGER, WANTED] = [COLORS.low, COLORS.fair, COLORS.good];
+
+  const waystone = (base = "Waystone (Tier 15)") =>
+    tooltip(base, [
+      one("Monsters Break Armour equal to 28(25-30)% of Physical Damage dealt", 1),
+      one("Monsters have 214(200-240)% increased Critical Hit Chance\nMonsters have +22(21-25)% Critical Damage Bonus", 1),
+      one("Monster have 107(100-119)% increased Elemental Ailment Application", 1),
+      one("-7(-8--6)% maximum Player Resistances", 1),
+      one("Area has patches of Shocked Ground — Unscalable Value", 1),
+    ]);
+  const RESISTANCES = "#% maximum player resistances";
+
+  it("a waystone's marked line only, and its tier labels stay as they are", () => {
+    const marks = tooltipMarks(waystone(), mods, undefined, COLORS, profile({ danger: [RESISTANCES, "players are periodically cursed with temporal chains"] }));
+    expect(marks).toMatchObject({ base: true, known: 5, missed: [], labels: [] });
+    expect(marks.lines).toEqual([{ top: expect.closeTo(280 + 4 * PITCH), bottom: expect.closeTo(280 + 5 * PITCH), color: DANGER }]);
+  });
+
+  it("each mark has its colour, a line without numbers too", () => {
+    const marks = { brick: ["area has patches of shocked ground"], danger: [RESISTANCES], wanted: ["monsters break armour equal to #% of physical damage dealt"] };
+    expect(colours(waystone(), marks)).toEqual([[0, 1, WANTED], [4, 1, DANGER], [5, 1, BRICK]]);
+  });
+
+  it("a modifier of two lines has a mark for each", () => {
+    const [chance, bonus] = ["monsters have #% increased critical hit chance", "monsters have #% critical damage bonus"];
+    expect(colours(waystone(), { danger: [bonus] })).toEqual([[2, 1, DANGER]]);
+    expect(colours(waystone(), { danger: [bonus], wanted: [chance] })).toEqual([[1, 1, WANTED], [2, 1, DANGER]]);
+    expect(colours(waystone(), { danger: [bonus, chance] })).toEqual([[1, 2, DANGER]]);
+  });
+
+  it("its two lines in the other order, as the game shows some: each keeps its own mark", () => {
+    const read = tooltip("Waystone (Tier 15)", [one("Monsters have 78(70-79)% increased Ailment Threshold\nMonsters have 60(60-69)% increased Stun Threshold", 1)]);
+    expect(colours(read, { danger: ["monsters have #% increased ailment threshold"] })).toEqual([[0, 1, DANGER]]);
+    expect(colours(read, { danger: ["monsters have #% increased stun threshold"] })).toEqual([[1, 1, DANGER]]);
+  });
+
+  it("nothing with the map check off, whatever the item check's rules", () => {
+    expect(colours(waystone(), undefined)).toEqual([]);
+    expect(tooltipMarks(waystone(), mods, rule(RESISTANCES, { good: [1] }), COLORS, profile({})).lines).toEqual([]);
+  });
+
+  it("nothing when the text, the range or the waystone's own tier disagrees", () => {
+    const only = (text: string, tier: number | null = 1, base = "Waystone (Tier 15)") => colours(tooltip(base, [one(text, tier)]), { danger: [RESISTANCES, "area has patches of shocked ground"] }).length;
+    expect(only("-7(-8--6)% maximum Player Resistances")).toBe(1);
+    expect(only("-7% maximum Player Resistances")).toBe(0); // the range not read
+    expect(only("-7(-8--5)% maximum Player Resistances")).toBe(0);
+    expect(only("-9(-8--6)% maximum Player Resistances")).toBe(0);
+    expect(only("-7(-8--6)% maximum Player Resistances", null)).toBe(0);
+    expect(only("-7(-8--6)% maximum Player Resistances", 7)).toBe(0);
+    expect(only("-7(-8--6)% maximum Player Resistances", 1, "Waystone (Tier 16)")).toBe(0); // another waystone's range
+    expect(only("-7(-8--6)% maximum Player Resistances", 1, "Waystone")).toBe(0); // its number not read
+    expect(only("-3(-4--3)% maximum Player Resistances", 4, "Waystone (Tier 1)")).toBe(1);
+    expect(only("Area has patches of Shocked Ground")).toBe(1);
+    expect(only("Area has patches of Chilled Ground — Unscalable Value")).toBe(0); // not marked
+    expect(only("Area has patches of Shocked Ground — Something Else")).toBe(0);
+  });
+
+  it("the waystone's number: reads that disagree give none", () => {
+    const [a, b] = [waystone(), waystone("Waystone (Tier 16)")];
+    expect(baseOf(a, mods)).toBe("Waystone (Tier 15)");
+    expect(baseOf({ ...a, reads: [a.reads[0]!, b.reads[0]!] }, mods)).toBeUndefined();
+    expect(baseOf(magic("Penetrating Waystone (Tier 15) of Exposure", []), mods)).toBe("Waystone (Tier 15)");
+    expect(baseOf(magic("Waystone (Tier 9) of Exposure", []), mods)).toBe("Waystone (Tier 9)");
+  });
+
+  it("a tablet's lines: the user's marks, as the map check saves them", () => {
+    // As saved in the profile from the overlay.
+    const marks = { wanted: ["empowers the map boss of a map", "map bosses have # additional modifier", "breaches in map have #% increased pack size"] };
+    const breach = magic("Collector's Breach Tablet of the Horde", [
+      { lines: ["Adds an Otherworldy Breach to a Map", "10 uses remaining"], tier: null },
+      one("11(8-12)% increased Rarity of Items found in Map", 1),
+      one("Breaches in Map have 12(5-15)% increased Pack Size", 1),
+    ]);
+    expect(baseOf(breach, mods)).toBe("Breach Tablet");
+    expect(colours(breach, marks)).toEqual([[3, 1, WANTED]]);
+    expect(tooltipMarks(breach, mods, undefined, COLORS, profile(marks))).toMatchObject({ known: 2, labels: [] });
+    for (const uses of ["10 uses remaining", "3 uses remaining", "1 use remaining"]) {
+      const overseer = tooltip("Overseer Tablet", [{ lines: ["Empowers the Map Boss of a Map", uses], tier: null }, one("Map Bosses grant 55(40-80)% increased Experience", 1)]);
+      expect(colours(overseer, marks)).toEqual([[0, 1, WANTED]]);
+    }
+    // Never more than a new tablet has.
+    expect(knownImplicits(tooltip("Overseer Tablet", [{ lines: ["Empowers the Map Boss of a Map", "70 uses remaining"], tier: null }, one("Map Bosses grant 55(40-80)% increased Experience", 1)]), mods, undefined)).toEqual([]);
+  });
+
+  it("a tablet's line that rolled 1 is written another way: the same mark as in the map check", () => {
+    const tablet = (text: string) => tooltip("Overseer Tablet", [one(text, 1)]);
+    expect(colours(tablet("Map contains an additional Shrine"), { wanted: ["map contains an additional shrine"] })).toEqual([[0, 1, WANTED]]);
+    expect(colours(tablet("Map contains 2(1-2) additional Shrines"), { wanted: ["map contains # additional shrines"] })).toEqual([[0, 1, WANTED]]);
+    expect(colours(tablet("Map contains 2(1-2) additional Shrines"), { wanted: ["map contains an additional shrine"] })).toEqual([]);
+    expect(colours(tablet("Map contains an additional Shrine"), { wanted: ["map contains an additional essence", "map contains an additional strongbox"] })).toEqual([]);
+  });
+
+  /** A modifier as the game shows it, with a roll in its range. */
+  const shown = (text: string) => text.replace(/([+-]?)\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g, (_, sign: string, a: string, b: string) => (sign === "-" ? `-${a}(-${a}--${b})` : `${sign}${a}(${a}-${b})`));
+
+  it("every modifier of every waystone and tablet: known, and only its own lines take the mark set in the options", () => {
+    const listed = new Set(mapModTexts(mods).map((m) => m.key));
+    for (const [name, base] of Object.entries(mods.bases)) {
+      if (!["area", "tablet"].includes(base.domain) || !/Tier (?:1|6|15|16)\)|Tablet/.test(name)) continue;
+      const own = mods.mods.filter((m) => m.domain === base.domain && m.spawn.find(([tag]) => base.tags.includes(tag))?.[1]);
+      expect(own.length).toBeGreaterThan(20);
+      // One tier each: the reason why the labels don't turn gold.
+      expect(new Set(own.map((m) => m.type)).size).toBe(own.length);
+      // All of them on one tooltip, line after line marked in turn as the options do.
+      const read = tooltip(name, own.map((m) => one(shown(m.text), 1)));
+      const lines = own.flatMap((m) => m.text.split("\n"));
+      const keys = lines.map(statKey);
+      expect(keys.filter((k) => !listed.has(k))).toEqual([]);
+      expect(tooltipMarks(read, mods, undefined, COLORS)).toMatchObject({ known: own.length, missed: [] });
+      const part = (n: number) => keys.filter((_, i) => i % 4 === n);
+      const colour = [BRICK, DANGER, WANTED];
+      expect(colours(read, { brick: part(0), danger: part(1), wanted: part(2) }), name).toEqual(keys.flatMap((_, i) => (i % 4 < 3 ? [[i, 1, colour[i % 4]]] : [])));
+      // Every other mark there is: none of these lines.
+      expect(colours(read, { danger: [...listed].filter((k) => !keys.includes(k)) }), name).toEqual([]);
+    }
+  });
+
+  it("the same key as the map check gives the copied item", () => {
+    const text = "Item Class: Waystones\nRarity: Rare\nGodless Navigation\nWaystone (Tier 15)\n--------\nItem Level: 79\n--------\n{ Suffix Modifier \"of Exposure\" (Tier: 1) }\n-7(-8--6)% maximum Player Resistances\n{ Suffix Modifier \"of Shocking\" (Tier: 1) }\nArea has patches of Shocked Ground — Unscalable Value";
+    const keys = mapLines(parseItem(text)!, profile({})).map((l) => l.key);
+    expect(keys).toEqual([RESISTANCES, "area has patches of shocked ground"]);
+    expect(colours(waystone(), { brick: keys })).toHaveLength(2);
   });
 });
 

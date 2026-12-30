@@ -219,6 +219,8 @@ export interface Settings {
   screenReadBestColor: string;
   /** Tier marks coloured on the game's own tooltip while Alt is held; on by default. */
   tooltipMarks: { enabled: boolean; delayMs: number } & import("./item/tooltip-marks").TooltipColors;
+  /** The game's languages whose "couldn't be tested" notice about these colours was shown and closed. */
+  tooltipNotices: string[];
   /** Text colours of the item view ("#rrggbb"). */
   textColors: { currentMods: string; possibleMods: string; canRoll: string; destructive: string; priceBars: string };
   /** Currencies ticked in the overlay's currency bar when an item is shown (if usable on it). */

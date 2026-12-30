@@ -42,7 +42,7 @@ const features = computed<Feature[]>(() => {
       icon: "coins",
       name: "Price check",
       key: keys?.tradeSearch,
-      text: "The item's price on the trade site, with its search editable in the overlay. On a normal or magic item, the item level is ticked at first, and what makes the base exceptional: quality above 20% or an extra socket. A waystone is searched by its tier and what it shows (item rarity, pack size…). A unique is searched among copies in the same Corrupted state as yours at first. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.",
+      text: "The item's price on the trade site, with its search editable in the overlay. One slider lowers every minimum at once, down to 50% of the item's values. On a normal or magic item, the item level is ticked at first, and what makes the base exceptional: quality above 20% or an extra socket. A waystone is searched by its tier and what it shows (item rarity, pack size…). A unique is searched among copies in the same Corrupted state as yours at first. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.",
     },
     {
       icon: "hammer",
@@ -84,7 +84,7 @@ const features = computed<Feature[]>(() => {
       icon: "eye",
       name: "Colours on the game's tooltip",
       noKey: true,
-      text: "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. On by default, for a game in English; turn it off in Options → Item check.",
+      text: "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. On a waystone or tablet, it takes those of your map check marks. On by default; turn it off in Options → Item check. The game can be in English, French, Spanish, Russian, Korean or Traditional Chinese, but only English was tested in the game.",
     },
     !!s?.chatCommands && {
       icon: "house",

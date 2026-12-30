@@ -7,7 +7,8 @@
 
 use serde::Serialize;
 
-use crate::ocr::{self, Image, Line};
+use crate::numbers;
+use crate::ocr::{self, Image, Line, Size};
 use crate::win::Rect;
 
 /// One entry of the tier column.
@@ -17,6 +18,15 @@ pub struct Tier {
     pub y: i32,
     /// None: something else than a tier (an implicit's "I", a league's mark, the cursor over it).
     pub tier: Option<u32>,
+    /// A league's mark, in red letters ("CoW"), which the game shows instead of the tier.
+    pub league: bool,
+}
+
+impl Tier {
+    /// Beside a modifier: an implicit has neither a tier nor a league's mark.
+    fn is_modifier(&self) -> bool {
+        self.tier.is_some() || self.league
+    }
 }
 
 /// A tooltip read, its positions in pixels of a 1440 px high game, from the frame's top left corner.
@@ -25,21 +35,22 @@ pub struct Tooltip {
     pub width: i32,
     /// How many lines its title has: one for a magic item (the base inside its name), two for a rare one. None: not known.
     pub title_lines: Option<u8>,
-    /// The same text read three times, from the one screenshot treated differently: each misses lines now and then.
+    /// The same text read four times, from the one screenshot treated differently: each misses lines now and then.
+    /// Then the lines whose number they all lost, if any (numbers.rs).
     pub reads: Vec<Vec<Line>>,
     pub tiers: Vec<Tier>,
 }
 
 /// The tier column's digits, 0 to 9: 8 × 12 grey levels, then the top and bottom from the baseline
 /// (negative: above it) and the width, in digit heights. Averages of the game's own text at 1440 px.
-struct Glyph {
-    top: f32,
-    bottom: f32,
-    width: f32,
-    grey: [u8; 96],
+pub struct Glyph {
+    pub top: f32,
+    pub bottom: f32,
+    pub width: f32,
+    pub grey: [u8; 96],
 }
 #[rustfmt::skip]
-const DIGITS: [Glyph; 10] = [
+pub const DIGITS: [Glyph; 10] = [
     // 0
     Glyph { top: -1.000, bottom: 0.000, width: 0.667, grey: [
         0, 20, 99, 227, 255, 206, 73, 7, 18, 155, 253, 173, 173, 255, 224, 44, 49, 248, 162, 20, 22, 167, 255, 177,
@@ -433,17 +444,69 @@ impl Grey {
 
 const INK: u8 = 110;
 
-/// The tier column, looked at for a normal, a darker and a brighter game: the fullest answer.
+/// The tier column, looked at for a normal, a darker and a brighter game: the fullest answer, with the tiers only the others have.
 fn read_tiers(tooltip: &Image) -> Vec<Tier> {
-    let mut best: Vec<Tier> = Vec::new();
-    for (black, white) in [(95, 170), (80, 145), (70, 120), (115, 195)] {
-        let read = tier_column(tooltip, black, white);
-        let known = |tiers: &[Tier]| tiers.iter().filter(|t| t.tier.is_some()).count();
-        if known(&read) > known(&best) {
-            best = read;
+    let known = |tiers: &[Tier]| tiers.iter().filter(|t| t.tier.is_some()).count();
+    let mut reads = [(95, 170), (80, 145), (70, 120), (115, 195)].map(|(black, white)| tier_column(tooltip, black, white));
+    // The first of the fullest ones.
+    reads.sort_by_key(|read| std::cmp::Reverse(known(read)));
+    let [mut best, others @ ..] = reads;
+    if known(&best) == 0 {
+        best.clear();
+    }
+    for t in others.into_iter().flatten().filter(|t| t.tier.is_some()) {
+        if best.iter().all(|b| b.tier.is_none() || (b.y - t.y).abs() > 15) {
+            best.retain(|b| (b.y - t.y).abs() > 15);
+            best.push(t);
         }
     }
+    for y in league_marks(tooltip) {
+        // It may have been seen with the red behind it, a little off, or not at all.
+        best.retain(|t| t.tier.is_some() || (t.y - y).abs() > 15);
+        if best.iter().all(|t| (t.y - y).abs() > 15) {
+            best.push(Tier { y, tier: None, league: true });
+        }
+    }
+    best.sort_by_key(|t| t.y);
     best
+}
+
+/// The marks in red letters of the column ("CoW"), by the middle of their letters. The game puts a darker red behind them.
+fn league_marks(tooltip: &Image) -> Vec<i32> {
+    let (w, h) = (tooltip.width, tooltip.height);
+    let mut found: Vec<i32> = Vec::new();
+    if w < SIDE {
+        return found;
+    }
+    // For a normal, a darker and a brighter game.
+    for level in [150, 120, 185] {
+        let (mut from, mut left, mut right) = (-1, w, 0);
+        for y in 84..=h {
+            let mut on = false;
+            for x in w - SIDE..w - 5 {
+                if y < h {
+                    let (r, g, b) = rgb(tooltip, x, y);
+                    if r >= level && g * 2 < r && b * 2 < r + 20 {
+                        (on, left, right) = (true, left.min(x), right.max(x));
+                    }
+                }
+            }
+            if on && from < 0 {
+                from = y;
+            } else if !on && from >= 0 {
+                // As high and as wide as its three letters, at their place.
+                let word = (9..=15).contains(&(y - from)) && (9..=20).contains(&(left - w + SIDE)) && (44..=54).contains(&(right - w + SIDE));
+                if word && found.iter().all(|f| (f - from - 6).abs() > 15) {
+                    found.push(from + 6);
+                }
+                from = -1;
+            }
+            if !on {
+                (left, right) = (w, 0);
+            }
+        }
+    }
+    found
 }
 
 /// The width of the tier column.
@@ -468,7 +531,7 @@ fn tier_column(tooltip: &Image, black: i32, white: i32) -> Vec<Tier> {
             if (7..=22).contains(&(y - from))
                 && let Some(ink) = column.ink((0, from, column.width, y), INK)
             {
-                tiers.push(Tier { y: top + from + 6, tier: read_tier(&column, ink) });
+                tiers.push(Tier { y: top + from + 6, tier: read_tier(&column, ink), league: false });
             }
             from = -1;
         }
@@ -538,8 +601,8 @@ fn read_tier(column: &Grey, (l, t, r, b): Corner) -> Option<u32> {
     number.parse().ok()
 }
 
-/// The digit drawn in this box, when one is clearly the closest.
-fn read_digit(grey: &Grey, (l, t, r, b): Corner, baseline: i32, unit: f32) -> Option<char> {
+/// What is drawn in this box, as the shapes are kept: 8 × 12 grey levels.
+pub fn drawn(at: impl Fn(i32, i32) -> u8, (l, t, r, b): Corner) -> [f32; 96] {
     let (cols, rows) = (8, 12);
     let mut drawn = [0f32; 96];
     let (step_x, step_y) = ((r - l) as f32 / cols as f32, (b - t) as f32 / rows as f32);
@@ -551,12 +614,19 @@ fn read_digit(grey: &Grey, (l, t, r, b): Corner, baseline: i32, unit: f32) -> Op
             for y in y0.floor() as i32..y1.ceil() as i32 {
                 for x in x0.floor() as i32..x1.ceil() as i32 {
                     let covered = (x1.min(x as f32 + 1.0) - x0.max(x as f32)).max(0.0) * (y1.min(y as f32 + 1.0) - y0.max(y as f32)).max(0.0);
-                    sum += grey.at(x, y) as f32 * covered;
+                    sum += at(x, y) as f32 * covered;
                 }
             }
             drawn[j * cols + i] = sum / (step_x * step_y);
         }
     }
+    drawn
+}
+
+/// The digit drawn in this box, when one is clearly the closest.
+fn read_digit(grey: &Grey, ink: Corner, baseline: i32, unit: f32) -> Option<char> {
+    let drawn = drawn(|x, y| grey.at(x, y), ink);
+    let (l, t, r, b) = ink;
     let (top, bottom, width) = ((t - baseline) as f32 / unit, (b - baseline) as f32 / unit, (r - l) as f32 / unit);
     let mut scores: Vec<(f32, usize)> = DIGITS
         .iter()
@@ -572,7 +642,7 @@ fn read_digit(grey: &Grey, (l, t, r, b): Corner, baseline: i32, unit: f32) -> Op
 }
 
 /// How alike two pictures are, whatever their brightness: 1 for the same one.
-fn alike(a: &[f32; 96], b: &[u8; 96]) -> f32 {
+pub fn alike(a: &[f32; 96], b: &[u8; 96]) -> f32 {
     let (mean_a, mean_b) = (a.iter().sum::<f32>() / 96.0, b.iter().map(|&v| v as f32).sum::<f32>() / 96.0);
     let (mut both, mut only_a, mut only_b) = (0.0, 0.0, 0.0);
     for (x, y) in a.iter().zip(b) {
@@ -599,9 +669,45 @@ pub struct Found {
     pub seen: String,
 }
 
+/// Why there is no advanced tooltip to read.
+#[derive(Debug)]
+pub struct Missing {
+    pub why: String,
+    /// The title of a rare or magic item near the mouse, without any tier: maybe the game hadn't shown them yet.
+    pub without_tiers: Option<Rect>,
+}
+impl From<String> for Missing {
+    fn from(why: String) -> Missing {
+        Missing { why, without_tiers: None }
+    }
+}
+
+/// The band holds a rare item's name, or a magic one's, by the colour of its letters: the only items with tiers.
+/// (An unidentified one has none either: it can't be told apart here.)
+fn may_have_tiers(image: &Image, (l, t, r, _): Corner, title_lines: u8, s: f32) -> bool {
+    let px = |v: f32| (v * s).round() as i32;
+    let bottom = t + px(if title_lines == 1 { 44.0 } else { 74.0 });
+    let (mut rare, mut magic, mut bright, mut all) = (0, 0, 0, 0);
+    for y in (t + px(12.0)).max(0)..bottom.min(image.height) {
+        // Without the ornaments at both ends.
+        for x in (l + px(100.0)).max(0)..(r - px(100.0)).min(image.width) {
+            let (red, green, blue) = rgb(image, x, y);
+            all += 1;
+            if red.max(green).max(blue) < 170 {
+                continue;
+            }
+            bright += 1;
+            rare += i32::from(red - green < 45 && green >= 160 && red - blue >= 70);
+            magic += i32::from(blue - red >= 70);
+        }
+    }
+    // A few letters on a dark band: the gold plate of a panel's title ("Inventory") is bright all over.
+    bright as f32 >= 150.0 * s * s && bright * 100 <= all * 30 && rare.max(magic) * 2 >= bright
+}
+
 /// The advanced tooltip near the cursor. Without one, or with two (an equipped item to compare with:
 /// which one is the hovered item's isn't known), says why.
-pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, String> {
+pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, Missing> {
     let away = |(l, t, r, b): Corner| (l - cursor.0).max(cursor.0 - r).max(0).max((t - cursor.1).max(cursor.1 - b));
     let mut bands = banded(image, s);
     let all = bands.len();
@@ -624,16 +730,18 @@ pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, String> 
     let size = |(l, t, r, b): Corner| (r - l) * (b - t);
     found.sort_by_key(|(frame, tiers)| std::cmp::Reverse((known(tiers), size(*frame))));
     if found.is_empty() {
-        return Err(format!("no tooltip with tiers ({seen})"));
+        let title = bands.iter().max_by_key(|((l, _, r, _), _)| r - l).filter(|&&(band, lines)| may_have_tiers(image, band, lines, s));
+        let without_tiers = title.map(|&((l, t, r, _), lines)| Rect { left: l, top: t, width: r - l, height: ((if lines == 1 { 52.0 } else { 82.0 }) * s) as i32 });
+        return Err(Missing { why: format!("no tooltip with tiers ({seen})"), without_tiers });
     }
     let (frame, tiers) = found.swap_remove(0);
     let (l, t, r, b) = frame;
     if found.iter().any(|((l2, t2, r2, b2), ..)| *l2 >= r || *r2 <= l || *t2 >= b || *b2 <= t) {
-        return Err(format!("several tooltips with tiers ({seen})"));
+        return Err(format!("several tooltips with tiers ({seen})").into());
     }
     let away = away(frame);
     if away as f32 > REACH * s {
-        return Err(format!("a tooltip too far from the mouse: {away} px ({seen})"));
+        return Err(format!("a tooltip too far from the mouse: {away} px ({seen})").into());
     }
     seen = format!("{seen}, {} tier(s)", known(&tiers));
     let title_lines = bands.iter().find(|(band, _)| (band.0, band.1, band.2) == (l, t, r)).map(|b| b.1);
@@ -646,7 +754,7 @@ const BELOW: i32 = 45;
 /// The last tier of the column, from the first one down: further than a modifier of four lines and an
 /// entry without a tier from the one before, it is something of the game under the tooltip.
 fn end_of_tiers(tiers: &[Tier]) -> i32 {
-    let mut known = tiers.iter().filter(|t| t.tier.is_some()).map(|t| t.y);
+    let mut known = tiers.iter().filter(|t| t.is_modifier()).map(|t| t.y);
     let first = known.next().unwrap_or(0);
     known.fold(first, |end, y| if y - end <= 190 { y } else { end })
 }
@@ -693,8 +801,13 @@ impl Zones {
         .min(tooltip.height);
         // A modifier of four lines has two of them above and under its tier.
         const HALF: i32 = 64;
-        let known = || tiers.iter().filter(|t| t.tier.is_some()).map(|t| t.y);
-        let top = (known().min().unwrap_or(0) - HALF).clamp(title, tooltip.height);
+        const TWO_LINES: i32 = 34;
+        let known = || tiers.iter().filter(|t| t.is_modifier()).map(|t| t.y);
+        let first = known().min().unwrap_or(0);
+        // An implicit above them, when it is further than one line from a modifier of one line: one of the two
+        // has more (a tablet's implicit has two).
+        let implicit = tiers.iter().filter(|t| !t.is_modifier()).map(|t| t.y).filter(|y| (50..=90).contains(&(first - y))).max();
+        let top = implicit.map_or(first - HALF, |y| (first - HALF).min(y - TWO_LINES)).clamp(title, tooltip.height);
         let bottom = (known().max().unwrap_or(0) + HALF).clamp(top, tooltip.height);
         let gap = 12;
         let width = right - left;
@@ -720,6 +833,8 @@ impl Zones {
 
 /// A tooltip read lately: its letters, exactly, and what was read.
 struct Known {
+    /// The text recognition it was read with.
+    reader: &'static str,
     letters: Image,
     tooltip: Tooltip,
 }
@@ -727,28 +842,28 @@ static KNOWN: std::sync::Mutex<Vec<Known>> = std::sync::Mutex::new(Vec::new());
 const KNOWN_MOST: usize = 6;
 
 impl Known {
-    fn is(&self, letters: &Image, width: i32, tiers: &[Tier], title_lines: Option<u8>) -> bool {
+    fn is(&self, reader: &str, letters: &Image, width: i32, tiers: &[Tier], title_lines: Option<u8>) -> bool {
         let t = &self.tooltip;
-        (t.width, t.title_lines, t.tiers.as_slice()) == (width, title_lines, tiers) && self.letters.width == letters.width && self.letters.pixels == letters.pixels
+        self.reader == reader && (t.width, t.title_lines, t.tiers.as_slice()) == (width, title_lines, tiers) && self.letters.width == letters.width && self.letters.pixels == letters.pixels
     }
 }
 
-/// The tooltip's text. Read again only when a letter differs from the last ones read; true: it wasn't.
-pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>) -> Result<(Tooltip, bool), String> {
+/// The tooltip's text, with this text recognition (`ocr::reader`). Read again only when a letter differs from the last ones read; true: it wasn't.
+pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>, reader: &'static str) -> Result<(Tooltip, bool), String> {
     let zones = Zones::of(tooltip, &tiers, title_lines);
     let letters = zones.letters();
     let known = || KNOWN.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(same) = known().iter().find(|k| k.is(&letters, tooltip.width, &tiers, title_lines)) {
+    if let Some(same) = known().iter().find(|k| k.is(reader, &letters, tooltip.width, &tiers, title_lines)) {
         return Ok((same.tooltip.clone(), true));
     }
-    let read = read_zones(&zones, &letters, tooltip.width, tiers, title_lines)?;
+    let read = read_zones(&zones, &letters, tooltip.width, tiers, title_lines, reader)?;
     // Kept only when nothing failed.
     if read.reads.iter().all(|lines| !lines.is_empty()) {
         let mut known = known();
         if known.len() >= KNOWN_MOST {
             known.remove(0);
         }
-        known.push(Known { letters, tooltip: read.clone() });
+        known.push(Known { reader, letters, tooltip: read.clone() });
     }
     Ok((read, false))
 }
@@ -767,20 +882,25 @@ pub fn get_ready() {
             }
         }
     }
-    let tiers = vec![Tier { y: 180, tier: Some(1) }];
+    let tiers = vec![Tier { y: 180, tier: Some(1), league: false }];
     let zones = Zones::of(&image, &tiers, Some(2));
-    let _ = read_zones(&zones, &zones.letters(), width, tiers, Some(2));
+    let _ = read_zones(&zones, &zones.letters(), width, tiers, Some(2), "en");
 }
 
-/// Read from the image as it is, and with the game behind it taken away, as is and enlarged.
-fn read_zones(zones: &Zones, clean: &Image, width: i32, tiers: Vec<Tier>, title_lines: Option<u8>) -> Result<Tooltip, String> {
+/// Read from the image as it is, and with the game behind it taken away: as is, and enlarged with sharp pixels, then with soft
+/// ones. Each loses numbers the others keep ("73(71-80)%" was read with soft pixels only).
+fn read_zones(zones: &Zones, clean: &Image, width: i32, tiers: Vec<Tier>, title_lines: Option<u8>, reader: &str) -> Result<Tooltip, String> {
     let plain = &zones.image;
     let (first, others) = std::thread::scope(|scope| {
-        let others = [(plain, 1), (clean, 2)].map(|(image, enlarged)| scope.spawn(move || ocr::read(image, "en", enlarged, (0, 0))));
-        (ocr::read(clean, "en", 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
+        let others = [(plain, Size::Same), (clean, Size::Sharp(2)), (clean, Size::Soft)].map(|(image, size)| scope.spawn(move || ocr::read_at(image, reader, size, (0, 0))));
+        (ocr::read(clean, reader, 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
     });
     let mut reads = vec![first?];
     reads.extend(others);
+    let lost = numbers::lost(clean, &reads, zones.mods.1);
+    if !lost.is_empty() {
+        reads.push(lost);
+    }
     let reads = reads.into_iter().map(|lines| lines.into_iter().map(|l| zones.back(l)).collect()).collect();
     Ok(Tooltip { width, title_lines, reads, tiers })
 }
@@ -832,29 +952,67 @@ mod tests {
         }
     }
 
+    /// Only a rare or a magic item can be told "read too early": the others never have tiers.
+    #[test]
+    fn a_title_without_tiers_is_told_apart_by_its_colour() {
+        // Letters of this colour in the title, as many as a short name has.
+        let named = |magic: bool, (r, g, b): (u8, u8, u8)| {
+            let mut image = with_band(330, 150, 835, magic);
+            for y in 165..185 {
+                for x in (600..900).step_by(5) {
+                    let i = ((y * image.width + x) * 4) as usize;
+                    image.pixels[i..i + 3].copy_from_slice(&[b, g, r]);
+                }
+            }
+            find(&image, (300, 400), 1.0).err().unwrap().without_tiers
+        };
+        let title = named(false, (255, 255, 119)).unwrap();
+        assert!((title.left - 325).abs() <= 3 && (title.top - 147).abs() <= 1 && title.height == 82);
+        assert_eq!(named(true, (136, 136, 255)).unwrap().height, 52);
+        // A unique, a currency, a normal item, a gem.
+        for other in [(175, 96, 37), (170, 158, 130), (200, 200, 200), (27, 162, 155)] {
+            assert!(named(false, other).is_none() && named(true, other).is_none(), "{other:?}");
+        }
+        // A panel's title ("Inventory"): the same colours, on a gold plate.
+        let mut panel = with_band(330, 150, 835, true);
+        for y in 160..195 {
+            for x in 440..1050 {
+                let i = ((y * panel.width + x) * 4) as usize;
+                panel.pixels[i..i + 3].copy_from_slice(&[120, 210, 240]);
+            }
+        }
+        assert!(find(&panel, (300, 400), 1.0).err().unwrap().without_tiers.is_none());
+        // Too far from the mouse: another item's.
+        assert!(find(&with_band(330, 150, 835, false), (300, 400), 1.0).err().unwrap().without_tiers.is_none());
+    }
+
     #[test]
     fn only_the_title_and_the_modifiers_are_read_each_at_its_place() {
         let image = Image { width: 800, height: 600, pixels: vec![0; 800 * 600 * 4] };
-        let zones = Zones::of(&image, &[Tier { y: 300, tier: None }, Tier { y: 400, tier: Some(2) }, Tier { y: 430, tier: Some(1) }], Some(1));
+        let zones = Zones::of(&image, &[Tier { y: 300, tier: None, league: false }, Tier { y: 400, tier: Some(2), league: false }, Tier { y: 430, tier: Some(1), league: false }], Some(1));
         assert_eq!((zones.image.width, zones.image.height), (800 - 84 - 58, 52 + 12 + 158));
         assert_eq!(zones.image.pixels.len(), (zones.image.width * zones.image.height * 4) as usize);
         let line = |y: i32| Line { text: String::new(), x: 10, y, width: 50, height: 18 };
         let place = |y: i32| { let l = zones.back(line(y)); (l.x, l.y) };
         assert_eq!(place(20), (94, 20));
         assert_eq!(place(64), (94, 336));
+        // An implicit of one line is close to the first modifier, one of two lines (a tablet's) further: read whole.
+        let from = |implicit: i32| Zones::of(&image, &[Tier { y: implicit, tier: None, league: false }, Tier { y: 400, tier: Some(1), league: false }], Some(1)).mods.0;
+        assert_eq!((from(358), from(343)), (336, 309));
     }
 
     #[test]
     fn a_tooltip_is_known_again_only_when_every_letter_is_the_same() {
         let letters = |v: u8| Image { width: 4, height: 1, pixels: vec![0, 0, 0, 255, v, v, v, 255, 0, 0, 0, 255, 9, 9, 9, 255] };
-        let tiers = vec![Tier { y: 300, tier: Some(2) }];
-        let known = Known { letters: letters(80), tooltip: Tooltip { width: 800, title_lines: Some(1), reads: vec![], tiers: tiers.clone() } };
-        assert!(known.is(&letters(80), 800, &tiers, Some(1)));
-        assert!(!known.is(&letters(81), 800, &tiers, Some(1)));
-        assert!(!known.is(&letters(80), 801, &tiers, Some(1)));
-        assert!(!known.is(&letters(80), 800, &tiers, Some(2)));
-        assert!(!known.is(&letters(80), 800, &[Tier { y: 300, tier: Some(1) }], Some(1)));
-        assert!(!known.is(&letters(80), 800, &[Tier { y: 330, tier: Some(2) }], Some(1)));
+        let tiers = vec![Tier { y: 300, tier: Some(2), league: false }];
+        let known = Known { reader: "en", letters: letters(80), tooltip: Tooltip { width: 800, title_lines: Some(1), reads: vec![], tiers: tiers.clone() } };
+        assert!(known.is("en", &letters(80), 800, &tiers, Some(1)));
+        assert!(!known.is("ru", &letters(80), 800, &tiers, Some(1)));
+        assert!(!known.is("en", &letters(81), 800, &tiers, Some(1)));
+        assert!(!known.is("en", &letters(80), 801, &tiers, Some(1)));
+        assert!(!known.is("en", &letters(80), 800, &tiers, Some(2)));
+        assert!(!known.is("en", &letters(80), 800, &[Tier { y: 300, tier: Some(1), league: false }], Some(1)));
+        assert!(!known.is("en", &letters(80), 800, &[Tier { y: 330, tier: Some(2), league: false }], Some(1)));
     }
 
     #[test]
@@ -865,9 +1023,32 @@ mod tests {
         assert_eq!(part.pixels, [0, 0, 0, 255, 9, 10, 11, 12, 13, 14, 15, 16, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255]);
     }
 
+    /// "CoW", in red on a darker red: a mark at the middle of its letters, neither for the red behind it alone nor for grey letters.
+    #[test]
+    fn a_league_mark_is_known_by_its_red_letters() {
+        let column = |letters: [u8; 3], behind: [u8; 3]| {
+            let (w, h) = (300, 400);
+            let mut image = Image { width: w, height: h, pixels: [0, 0, 0, 255].repeat((w * h) as usize) };
+            for y in 285..315 {
+                for x in w - SIDE..w {
+                    // Three letters, 13 to 50 px from the column's side.
+                    let ink = (294..306).contains(&y) && [13..22, 25..33, 36..51].iter().any(|r| r.contains(&(x - w + SIDE)));
+                    let [r, g, b] = if ink { letters } else { behind };
+                    image.pixels[((y * w + x) * 4) as usize..][..3].copy_from_slice(&[b, g, r]);
+                }
+            }
+            league_marks(&image)
+        };
+        assert_eq!(column([184, 45, 55], [115, 37, 45]), [300]);
+        assert_eq!(column([135, 33, 40], [80, 26, 32]), [300]); // a darker game
+        assert!(column([115, 37, 45], [115, 37, 45]).is_empty());
+        assert!(column([170, 170, 170], [115, 37, 45]).is_empty());
+        assert!(column([190, 45, 55], [190, 45, 55]).is_empty()); // something red, higher than letters
+    }
+
     #[test]
     fn the_tiers_end_where_the_tooltip_does() {
-        let at = |y: i32, tier: Option<u32>| Tier { y, tier };
+        let at = |y: i32, tier: Option<u32>| Tier { y, tier, league: false };
         // An implicit, a league's mark between two tiers, then something of the game far below.
         let tiers = [at(245, None), at(286, Some(2)), at(316, None), at(400, Some(3)), at(450, None), at(700, Some(1))];
         assert_eq!(end_of_tiers(&tiers), 400);
@@ -894,10 +1075,10 @@ mod tests {
             let s = height / 1440.0;
             let read = find(&image, cursor.unwrap_or((image.width / 2, image.height / 2)), s).map(|Found { place, image, tiers, title_lines, seen }| {
                 let search = start.elapsed().as_millis();
-                let (read, _) = read(&image, tiers, title_lines).unwrap();
+                let (read, _) = read(&image, tiers, title_lines, "en").unwrap();
                 serde_json::json!({ "x": place.left, "y": place.top, "width": place.width, "height": place.height, "scale": s, "search": search as u64, "ms": start.elapsed().as_millis() as u64, "seen": seen, "tooltip": read })
             });
-            println!("{name}: {banded:?} {}", read.as_ref().map_or_else(|why| why.clone(), |r| format!("{} {} ms, search {}", r["seen"], r["ms"], r["search"])));
+            println!("{name}: {banded:?} {}", read.as_ref().map_or_else(|m| format!("{} (without tiers: {:?})", m.why, m.without_tiers.map(|r| (r.left, r.top, r.width, r.height))), |r| format!("{} {} ms, search {}", r["seen"], r["ms"], r["search"])));
             out.insert(name, read.unwrap_or_default());
         }
         if let Ok(file) = std::env::var("TOOLTIP_OUT") {
@@ -927,7 +1108,7 @@ mod tests {
                 let Ok(found) = found else { continue };
                 let start = std::time::Instant::now();
                 let zones = Zones::of(&found.image, &found.tiers, found.title_lines);
-                read_zones(&zones, &zones.letters(), found.image.width, found.tiers, found.title_lines).unwrap();
+                read_zones(&zones, &zones.letters(), found.image.width, found.tiers, found.title_lines, "en").unwrap();
                 took[1].push(start.elapsed().as_secs_f32() * 1000.0);
             }
             let first: Vec<_> = took.iter().map(|t| t.first().copied().unwrap_or_default().round()).collect();

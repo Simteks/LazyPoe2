@@ -14,6 +14,8 @@ x11rb = { version = "0.13.2", features = ["xtest", "xfixes", "randr", "xinput"] 
 libc = "0.2"
 ring = "0.17"
 gtk = "0.19"
+# Text in a picture; the version GTK's own crate goes with.
+pangocairo = "0.22"
 zbus = "5"
 libloading = "0.9"
 png = "0.18"

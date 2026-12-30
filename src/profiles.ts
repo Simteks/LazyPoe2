@@ -12,6 +12,11 @@ export function profileRules(settings: Settings | null | undefined): ItemRules |
   return activeProfile(settings.mapCheck).items ?? NO_RULES;
 }
 
+/** The active profile, for its map marks, or undefined when the map check is off. */
+export function mapProfile(settings: Settings | null | undefined): MapProfile | undefined {
+  return settings?.mapCheck?.enabled ? activeProfile(settings.mapCheck) : undefined;
+}
+
 /** A number no profile has or had: two windows can add one. */
 export const newProfileId = (check: MapCheck) => Math.max(Date.now(), ...check.profiles.map((p) => (p.id ?? 0) + 1));
 

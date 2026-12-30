@@ -9,6 +9,7 @@
     "allow-wealth-capture",
     "allow-fit-main-window",
     "allow-played-answers",
+    "allow-tooltip-readable",
     "allow-send-played",
     "core:event:allow-listen",
     "core:event:allow-unlisten",

@@ -118,8 +118,10 @@ calls upstream's, then reads more of the Currency tab's counts and empty cells i
 Everything else in upstream's file is passed on as it is.
 If upstream's own reader reads them all one day, delete it.
 
-`web/compact.ts` makes the downloaded mod data small enough for WebKit's local storage;
-`vite.config.ts` puts it where `src/mod-data.ts` saves it, and stops the build if that line changes.
+`web/compact.ts` makes the downloaded mod data small enough for WebKit's local storage: it watches what is
+saved, whatever upstream's code for it. `vite.config.ts` starts it with the app.
+
+When upstream moves what these two stand on, the build warns and goes on without them.
 
 A new Windows-only dependency needs a new stand-in, and its name in `STAND_INS` in `sync.mjs`.
 
@@ -159,6 +161,8 @@ log, on the lines with `[linux]`.
 - The colours on the game's tooltip while Alt is held need a desktop that draws see-through windows
   (a compositing manager, on X11), and in KDE mode the input devices too (above). KDE mode takes its
   screenshot with Spectacle, so they come later than on Windows.
+- The colours on the tooltip work in English, French and Spanish: the text recognition here isn't used for
+  Russian, Korean or Chinese.
 - Wealth needs a game from 1080 to 2880 pixels high, after the screen's scaling.
 - The trade site's login (travel to a hideout, off by default) is encrypted with a key kept in
   `~/.local/share/lazypoe2-secret/`, readable by you alone, instead of by Windows.

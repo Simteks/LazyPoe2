@@ -15,6 +15,7 @@ mod overlay;
 mod overlay_watch;
 mod note_edits;
 mod note_overlay;
+mod numbers;
 mod played;
 mod prices;
 mod saved;
@@ -342,6 +343,8 @@ pub fn run() {
             overlay::keep_screen_list,
             overlay::update_screen_list,
             alt_marks::show_tooltip_marks,
+            alt_marks::show_tooltip_early,
+            alt_marks::tooltip_readable,
             labels::show_labels,
             labels::hide_labels,
             labels::read_region,

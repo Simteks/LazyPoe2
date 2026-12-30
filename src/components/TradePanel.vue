@@ -35,7 +35,11 @@ import {
   DEFAULT_TRADE_OPTIONS,
   GEM_STATES,
   ITEM_STATES,
+  followsPercent,
+  LOWEST_PERCENT,
+  picksAt,
   presetPicks,
+  startPercent,
   SALE_TYPES,
   UNKNOWN_BASE,
   NO_UNIDENTIFIED,
@@ -148,9 +152,22 @@ const asUnique = shallowRef<PossibleUnique>();
 const uniqueName = (u: PossibleUnique) => tradeTexts()?.text(u.name) ?? u.name;
 const preset = ref<Preset>("similar");
 const picks = ref<Picks>({});
+/** The share of the item's values searched from, for this item only: the options keep theirs. */
+const percent = ref(100);
+/** The rows whose value was set by hand: the share leaves them alone, until a preset is chosen. */
+const byHand = new Set<string>();
+/** Something on the item the share can change. */
+const percentShown = computed(() => found.value.rows.some(followsPercent));
+/** Moves every lowest value at once. Nothing is searched. */
+function setPercent(value: number) {
+  percent.value = value;
+  picks.value = picksAt(found.value.rows, picks.value, value, byHand);
+}
 
 function apply(p: Preset) {
   preset.value = p;
+  percent.value = startPercent(p, opts.value);
+  byHand.clear();
   picks.value = presetPicks(found.value, p, { ...opts.value, sameBase: sameBase.value });
 }
 // A new item: back to the options' defaults.
@@ -242,6 +259,7 @@ function toggle(r: TradeRow) {
 /** The lowest or highest value searched (empty: no bound). Typing one ticks the row. */
 function setBound(r: TradeRow, bound: "min" | "max", raw: string) {
   const n = raw.trim() === "" ? undefined : Number(raw.replace(",", "."));
+  byHand.add(r.key);
   picks.value[r.key] = { ...picks.value[r.key], [bound]: Number.isFinite(n) ? n : undefined, checked: true };
 }
 
@@ -494,6 +512,23 @@ watch([found, () => props.league], () => {
       <button :class="{ active: preset === 'base' }" :title="t('Nothing ticked: the base alone')" @click="apply('base')">{{ t("Base only") }}</button>
       <button class="all" @click="tickAll(true)">{{ t("Tick all") }}</button>
       <button @click="tickAll(false)">{{ t("Untick all") }}</button>
+      <div v-if="percentShown" class="percent">
+        <label for="trade-percent">{{ t("Minimum values") }}</label>
+        <input
+          id="trade-percent"
+          type="range"
+          :min="LOWEST_PERCENT"
+          max="100"
+          step="1"
+          :value="percent"
+          :style="{ '--fill': `${Math.max(0, percent - LOWEST_PERCENT) / (100 - LOWEST_PERCENT) * 100}%` }"
+          :aria-valuetext="t('{percent}% of the item\'s', { percent })"
+          aria-describedby="trade-percent-help"
+          @input="setPercent(Number(($event.target as HTMLInputElement).value))"
+        />
+        <strong>{{ t("{percent}% of the item's", { percent }) }}</strong>
+        <p id="trade-percent-help">{{ t("Changes every minimum at once, except values under 10, a waystone's tier, sockets, quality and those you set yourself. Press Search prices to apply.") }}</p>
+      </div>
     </div>
     <div class="pane filters">
     <label v-if="!found.unique && found.category && found.resolved" class="check base">
@@ -724,6 +759,10 @@ p { margin: 0; }
 .craft-open { display: block; width: 100%; text-align: left; padding-block: 0.22em; }
 .presets { display: flex; flex-wrap: wrap; gap: 0.25em; padding: 0.25em 0.45em; }
 .presets button.all { margin-left: auto; }
+.percent { flex: 1 0 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.3em 0.6em; padding: 0.15em 0.2em; font-size: calc(var(--u) * 0.9); line-height: 1.2; }
+/* As wide at 50% as at 100%: the bar doesn't move under the pointer. */
+.percent strong { min-width: 8.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.percent p { grid-column: 1 / -1; color: var(--text2); font-size: calc(var(--u) * 0.84); }
 /* Two columns of filters: a tick or a list, and its box. Dense: a note across both leaves no hole beside the filter above it. */
 .filters { display: grid; grid-auto-flow: row dense; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 0.18em 0.9em; align-items: center; padding: 0.35em 0.65em; }
 .filters .states { display: contents; }
