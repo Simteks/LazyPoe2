@@ -126,6 +126,17 @@ fn bindings_for(current: Settings, game: bool, in_game: bool, overlay_shown: boo
 }
 
 pub fn run_action(app: &AppHandle, action: Action) {
+    // D's Linux build: pressing a check's key again closes its overlay. With a controller (a button
+    // mapped to the key) the mouse never moves or clicks, so nothing else would close it.
+    #[cfg(target_os = "linux")]
+    if matches!(action, Action::ModCheck | Action::ModCheckSticky | Action::TradeSearch | Action::Compare)
+        && overlay::is_visible(app)
+        && !overlay::is_pinned(app)
+    {
+        debug::line(format!("[keys] {action:?} pressed again: overlay closed"));
+        overlay::hide(app, "pressed again");
+        return;
+    }
     match action {
         Action::ModCheck => crate::on_mod_check(app, false, crate::Trade::No),
         Action::ModCheckSticky => crate::on_mod_check(app, true, crate::Trade::No),

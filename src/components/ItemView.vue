@@ -14,6 +14,7 @@ import type { ItemSection } from "../settings";
 import { chanceText, chaosChances, familyChances, familyKey, formatChance, mergeChances, tierShares, type Chances } from "../item/chances";
 import { affixSlots, canBeRare, changesLimits, isFractured, isSimpleCopy, type ParsedItem } from "../item/parser";
 import { weaponDps } from "../item/weapon";
+import { qualityPotential } from "../item/quality-potential";
 import { gearSlotsFor, inactiveSlot, slotTitle } from "../item/gear-slots";
 import { basesTooltip, formatDps } from "../item/bases-tooltip";
 import { tiersTooltip as sharedTiersTooltip } from "../item/tiers-tooltip";
@@ -153,10 +154,11 @@ watch(
   ([, now]) => {
     comparing.value = null;
     noGearSaved.value = false;
-    if (!now || !gearSlots.value.length) return;
+    if (!gearSlots.value.length) return;
+    // Open by default: the first saved piece of gear for this item type is compared at once.
     const saved = gearSlots.value.find((s) => props.myGear?.[s] && s !== savedHere.value && !inactiveSlot(s, props.weaponSets, props.activeSet));
     if (saved) comparing.value = saved;
-    else noGearSaved.value = true;
+    else if (now) noGearSaved.value = true;
   },
   { immediate: true },
 );
@@ -663,6 +665,8 @@ const baseTooltip = computed(() => basesTooltip(props.item, data));
 const tierRange = (family: ModFamily) => tierSpan(family.tiers);
 
 const dps = computed(() => weaponDps(props.item));
+/** What grows with quality, and where it ends up at 20%. */
+const qualityGroups = computed(() => qualityPotential(props.item));
 const dpsTitle = computed(() =>
   t("Damage per second of the weapon alone, from the damage and attack speed shown in game (quality and the weapon's own mods included)."),
 );
@@ -768,6 +772,16 @@ onUnmounted(() => headObserver.disconnect());
         · {{ t("Physical at 20% quality: {dps}", { dps: formatDps(dps.physicalAtQ20) }) }}</span
       >
     </p>
+    <div v-if="qualityGroups.length" class="pane quality-potential">
+      <template v-for="g in qualityGroups" :key="g.title">
+        <p class="qp-head">{{ g.title }}</p>
+        <div v-for="(r, i) in g.rows" :key="i" class="qp-row" :class="{ 'qp-mod': r.line }">
+          <span class="qp-label">{{ r.line ? r.lineMax : t(r.label) }}</span>
+          <span class="qp-bar"><span class="qp-fill" :style="{ width: (100 * r.now) / Math.max(1, r.max) + '%' }"></span></span>
+          <span class="qp-num">{{ r.now }}<template v-if="r.max > r.now"> → <b>{{ r.max }}</b></template></span>
+        </div>
+      </template>
+    </div>
     <p v-if="item.unidentified && item.rarity !== 'Normal'" class="warn note-warn">
       {{ t("Unidentified: its modifiers stay hidden until you identify it, so the free slots below aren't real.") }}
     </p>
@@ -1094,6 +1108,14 @@ p.grades { gap: 0.1em 0.8em; font-weight: 700; font-size: 0.93em; }
 .dps .ele { color: var(--accent); }
 .dps .chaos { color: var(--chaos); }
 .dps .q20 { color: var(--muted); }
+.quality-potential { display: grid; gap: 0.2em; }
+.qp-head { margin: 0; color: var(--muted); }
+.qp-row { display: grid; grid-template-columns: minmax(7em, auto) minmax(4em, 1fr) auto; gap: 0.5em; align-items: center; }
+.qp-label { color: var(--text2); }
+.qp-bar { height: 0.55em; border-radius: 0.3em; background: rgba(128, 128, 128, 0.3); overflow: hidden; }
+.qp-fill { display: block; height: 100%; background: var(--accent); }
+.qp-num { color: var(--text2); font-variant-numeric: tabular-nums; }
+.qp-num b { color: var(--text); }
 
 .groups { display: grid; gap: 0.25em; align-items: start; }
 .group, .groups > .group { min-width: 0; }

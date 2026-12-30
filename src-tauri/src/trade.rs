@@ -419,8 +419,20 @@ fn read(status: reqwest::StatusCode, body: &[u8]) -> Result<Value, String> {
     Ok(json)
 }
 
+/// D's Linux build leaves the trade site alone by default: its search, fetch, exchange and travel
+/// addresses aren't in GGG's documented API (https://www.pathofexile.com/developer/docs).
+/// `LAZYPOE2_TRADE_SITE=1` turns them back on.
+pub(crate) fn trade_site_allowed() -> bool {
+    cfg!(test) || !cfg!(target_os = "linux") || std::env::var("LAZYPOE2_TRADE_SITE").is_ok_and(|v| v == "1")
+}
+pub(crate) const TRADE_SITE_OFF: &str =
+    "Trade site lookups are off in this Linux build, to keep to GGG's developer rules (the trade site's addresses aren't part of its documented API). Start LazyPoe2 with LAZYPOE2_TRADE_SITE=1 to turn them on.";
+
 /// `account`: the request carries the login.
 async fn ask(kind: Kind, account: bool, request: reqwest::RequestBuilder) -> Result<Answer, String> {
+    if !trade_site_allowed() {
+        return Err(TRADE_SITE_OFF.into());
+    }
     with_limiter(kind, |l| l.leave(account, Instant::now())).map_err(|secs| format!("wait:{secs}"))?;
     if account && matches!(kind, Kind::Search) {
         trade_session::leaves();

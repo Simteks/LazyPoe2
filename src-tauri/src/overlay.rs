@@ -207,6 +207,11 @@ fn close_left_behind(app: &AppHandle, window: &WebviewWindow) {
     let _ = window.close();
 }
 
+/// The overlay is pinned (it stays until closed by hand).
+pub fn is_pinned(app: &AppHandle) -> bool {
+    app.state::<OverlayState>().pinned.load(Ordering::SeqCst)
+}
+
 pub fn is_visible(app: &AppHandle) -> bool {
     app.state::<OverlayState>().visible.load(Ordering::SeqCst)
 }

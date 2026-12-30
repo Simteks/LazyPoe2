@@ -54,10 +54,10 @@ describe("the item view opened by the compare shortcut", () => {
   });
 });
 
-it("a plain mod check shows no comparison until it is asked for", () => {
+it("a plain mod check opens the comparison with saved gear by default (D's Linux build)", () => {
   const { root, errors, close } = open(rareGloves, { compareNow: false, myGear: { Gloves: savedGloves } });
   expect(errors).toEqual([]);
-  expect(root.all("div", "compare")).toHaveLength(0);
+  expect(root.all("div", "compare")).toHaveLength(1);
   expect(root.all("div", "my-gear")).toHaveLength(1);
   close();
 });

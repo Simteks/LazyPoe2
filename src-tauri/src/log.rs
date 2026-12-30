@@ -13,6 +13,10 @@ use windows::Win32::System::SystemInformation::GetLocalTime;
 const MAX_SIZE: u64 = 512 * 1024;
 
 static PATH: OnceLock<PathBuf> = OnceLock::new();
+/// D's Linux build: a copy of the log beside the program (lazypoe2.log in its folder), when that
+/// folder can be written to.
+#[cfg(target_os = "linux")]
+static MIRROR: OnceLock<PathBuf> = OnceLock::new();
 static WRITE: Mutex<()> = Mutex::new(());
 
 fn rotate_if_needed(path: &Path, incoming_bytes: u64, max_size: u64) {
@@ -41,6 +45,13 @@ pub fn init(app: &AppHandle) {
         rotate_if_needed(&path, 0, MAX_SIZE);
     }
     let _ = PATH.set(path);
+    #[cfg(target_os = "linux")]
+    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf))
+        && fs::metadata(&dir).is_ok_and(|m| !m.permissions().readonly())
+        && !dir.starts_with("/usr")
+    {
+        let _ = MIRROR.set(dir.join("lazypoe2.log"));
+    }
 }
 
 pub fn path() -> Option<&'static PathBuf> {
@@ -69,6 +80,10 @@ pub fn line(message: impl AsRef<str>) {
     let entry = format!("{} {message}", timestamp());
     let _guard = WRITE.lock().unwrap_or_else(|e| e.into_inner());
     append_line(path, &entry, MAX_SIZE);
+    #[cfg(target_os = "linux")]
+    if let Some(mirror) = MIRROR.get() {
+        append_line(mirror, &entry, MAX_SIZE);
+    }
 }
 
 /// The last `count` lines of the log.

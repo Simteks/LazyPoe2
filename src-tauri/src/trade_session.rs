@@ -66,7 +66,7 @@ fn accepted(settings: &Settings) -> bool {
 
 /// Whether travel to hideout is turned on.
 pub fn on(app: &AppHandle) -> bool {
-    accepted(&settings::current(app))
+    crate::trade::trade_site_allowed() && accepted(&settings::current(app))
 }
 
 /// Whether a login found on this PC was given knowing what it is used for.
@@ -257,6 +257,9 @@ fn turn_on(settings: &mut Settings, accepted: bool) -> Result<(), String> {
 /// `accepted`: the box under the warning is ticked.
 #[tauri::command]
 pub fn travel_turn_on(app: AppHandle, accepted: bool) -> Result<TravelStatus, String> {
+    if !crate::trade::trade_site_allowed() {
+        return Err(crate::trade::TRADE_SITE_OFF.into());
+    }
     // A login left on this PC that isn't to be used: turning travel on must not bring it back.
     if accepted && !login_allowed(&settings::current(&app)) {
         delete_login(&app)?;
@@ -308,6 +311,9 @@ fn compared(before: Option<&str>, now: &str) -> &'static str {
 /// Saves the login the user pasted, travel turned on or not. Nothing is sent to the site.
 #[tauri::command]
 pub fn travel_sign_in(app: AppHandle, id: String) -> Result<TravelStatus, String> {
+    if !crate::trade::trade_site_allowed() {
+        return Err(crate::trade::TRADE_SITE_OFF.into());
+    }
     let id = login_in(&id)?;
     let encrypted = protect(id.as_bytes(), true).ok_or("Windows could not encrypt it.")?;
     let dir = folder(&app).ok_or("no settings folder")?;
