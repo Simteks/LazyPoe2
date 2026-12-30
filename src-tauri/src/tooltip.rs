@@ -23,6 +23,8 @@ pub struct Tier {
 #[derive(Clone, Debug, Serialize)]
 pub struct Tooltip {
     pub width: i32,
+    /// How many lines its title has: one for a magic item (the base inside its name), two for a rare one. None: not known.
+    pub title_lines: Option<u8>,
     /// The same text read three times, from the one screenshot treated differently: each misses lines now and then.
     pub reads: Vec<Vec<Line>>,
     pub tiers: Vec<Tier>,
@@ -209,7 +211,8 @@ const LONGEST: f32 = 1100.0;
 /// The tooltips found by their title band. The game draws the thin frame of `frames` only once the mouse
 /// is on the tooltip: with the mouse on the item, there is only the band and a see-through black panel
 /// under it, whose end can't be seen over a dark game. Their corners are where that frame would be, which may be a little outside of the image.
-fn banded(image: &Image, s: f32) -> Vec<Corner> {
+/// With how many lines the title has.
+fn banded(image: &Image, s: f32) -> Vec<(Corner, u8)> {
     let px = |v: f32| (v * s).round() as i32;
     let level = |x: i32, y: i32| {
         let i = ((y * image.width + x) * 4) as usize;
@@ -217,14 +220,15 @@ fn banded(image: &Image, s: f32) -> Vec<Corner> {
     };
     let line = |x: i32, y: i32, under: i32| {
         let here = level(x, y);
-        here >= 45 && level(x, y + under) <= here / 2
+        here >= 30 && level(x, y + under) <= here / 2
     };
     let (under, gap, near) = (px(2.0).max(2), px(8.0), px(8.0) + 2);
     // The bands: left, top, right, last line, pixels seen.
     let mut bands: Vec<(i32, i32, i32, i32, i32)> = Vec::new();
     for y in px(38.0)..image.height - px(80.0) {
-        // The band's last lines: bright, right above the black, from one side to the other. A few
-        // pixels rule most rows out.
+        // The band's last lines: brighter than the black right under them, from one side to the other.
+        // (A magic item's: a bright one between the round corners, then a dim one over the whole
+        // width.) A few pixels rule most rows out.
         if ((0..image.width).step_by(11).filter(|&x| line(x, y, under)).count() as f32) < 300.0 * s * 0.8 / 11.0 {
             continue;
         }
@@ -242,6 +246,7 @@ fn banded(image: &Image, s: f32) -> Vec<Corner> {
                     continue;
                 }
                 let Some(top) = band_top(&level, (l, r), y, s) else { continue };
+                let (l, r) = if one_line(y - top, s) { band_sides(image, (l, r), top, s) } else { (l, r) };
                 // Several lines of the same band: the fullest.
                 match bands.iter_mut().find(|b| (b.1 - top).abs() <= near && b.0 < r && b.2 > l) {
                     Some(b) if b.4 >= seen => {}
@@ -252,7 +257,33 @@ fn banded(image: &Image, s: f32) -> Vec<Corner> {
         }
     }
     // As far down as a tooltip goes: where it ends is known once its tiers are read.
-    bands.iter().map(|&(l, top, r, ..)| (l - px(5.0), top - px(3.0), r + px(5.0), (top + px(LONGEST)).min(image.height))).collect()
+    bands
+        .iter()
+        .map(|&(l, top, r, y, _)| ((l - px(5.0), top - px(3.0), r + px(5.0), (top + px(LONGEST)).min(image.height)), if one_line(y - top, s) { 1 } else { 2 }))
+        .collect()
+}
+
+/// A band this high holds one line: a magic item's name.
+fn one_line(high: i32, s: f32) -> bool {
+    (high as f32) < 60.0 * s
+}
+
+/// The sides of a magic item's band. The line found at its end may stop at the round corners: its
+/// first line goes on to the left side, never darker, up to a dark edge. The right side is as far from
+/// its corner, under the cross that closes the tooltip, which hides the line there.
+fn band_sides(image: &Image, (l, r): (i32, i32), top: i32, s: f32) -> (i32, i32) {
+    let line = rgb(image, (l + (60.0 * s) as i32).min(image.width - 1), top);
+    let mut left = l;
+    for x in ((l - (45.0 * s) as i32).max(0)..l).rev() {
+        let here = rgb(image, x, top);
+        if [(here.0, line.0), (here.1, line.1), (here.2, line.2)].iter().all(|(a, b)| a * 10 >= b * 7) {
+            left = x;
+        } else if left - x > 1 {
+            break;
+        }
+    }
+    let corner = l - left;
+    if (corner as f32) < 10.0 * s { (l, r) } else { (left, r + corner + (5.0 * s) as i32) }
 }
 
 /// The first line of the title band whose last one is at `y`: one or two names high.
@@ -553,6 +584,7 @@ pub struct Found {
     /// At the size it has in a 1440 px high game.
     pub image: Image,
     pub tiers: Vec<Tier>,
+    pub title_lines: Option<u8>,
     /// What was seen, for the log: numbers only.
     pub seen: String,
 }
@@ -564,8 +596,8 @@ pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, String> 
     let mut bands = banded(image, s);
     let mut seen = format!("{} title band(s)", bands.len());
     // An item's tooltip is beside it: the others aren't looked at.
-    bands.retain(|&band| away(band) as f32 <= REACH * s);
-    let mut found = with_tiers(image, bands, s);
+    bands.retain(|&(band, _)| away(band) as f32 <= REACH * s);
+    let mut found = with_tiers(image, bands.iter().map(|b| b.0).collect(), s);
     for ((_, top, _, bottom), tiers) in &mut found {
         let end = end_of_tiers(tiers);
         tiers.retain(|t| t.y <= end);
@@ -593,7 +625,8 @@ pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, String> 
         return Err(format!("a tooltip too far from the mouse: {away} px ({seen})"));
     }
     seen = format!("{seen}, {} tier(s)", known(&tiers));
-    Ok(Found { place: Rect { left: l, top: t, width: r - l, height: b - t }, image: crop(image, frame, s), tiers, seen })
+    let title_lines = bands.iter().find(|(band, _)| (band.0, band.1, band.2) == (l, t, r)).map(|b| b.1);
+    Ok(Found { place: Rect { left: l, top: t, width: r - l, height: b - t }, image: crop(image, frame, s), tiers, title_lines, seen })
 }
 
 /// Under the middle of the last tier: half of a modifier of three lines.
@@ -629,16 +662,60 @@ fn with_tiers(image: &Image, corners: Vec<Corner>, s: f32) -> Vec<(Corner, Vec<T
     found
 }
 
+/// What is read of the tooltip: its title and its modifiers beside the tiers, one under the other,
+/// without the item's own numbers in between nor the side columns.
+struct Zones {
+    image: Image,
+    left: i32,
+    /// The first row of the modifiers, in the tooltip and here.
+    mods: (i32, i32),
+}
+
+impl Zones {
+    fn of(tooltip: &Image, tiers: &[Tier], title_lines: Option<u8>) -> Zones {
+        let (left, right) = (84.min(tooltip.width / 4), (tooltip.width - 58).max(tooltip.width / 2));
+        let title = match title_lines {
+            Some(1) => 52,
+            Some(_) => 82,
+            None => 92,
+        }
+        .min(tooltip.height);
+        // A modifier of four lines has two of them above and under its tier.
+        const HALF: i32 = 64;
+        let known = || tiers.iter().filter(|t| t.tier.is_some()).map(|t| t.y);
+        let top = (known().min().unwrap_or(0) - HALF).clamp(title, tooltip.height);
+        let bottom = (known().max().unwrap_or(0) + HALF).clamp(top, tooltip.height);
+        let gap = 12;
+        let width = right - left;
+        let mut image = crop(tooltip, (left, 0, right, title), 1.0);
+        image.pixels.extend([0, 0, 0, 255].repeat((width * gap) as usize));
+        image.pixels.extend(crop(tooltip, (left, top, right, bottom), 1.0).pixels);
+        image.height = title + gap + bottom - top;
+        Zones { image, left, mods: (top, title + gap) }
+    }
+    /// A line read here, at its place in the tooltip.
+    fn back(&self, mut line: Line) -> Line {
+        line.x += self.left;
+        if line.y + line.height / 2 >= self.mods.1 {
+            line.y += self.mods.0 - self.mods.1;
+        }
+        line
+    }
+}
+
 /// The tooltip's text, read from the image as it is, and with the game behind it taken away, as is and enlarged.
-pub fn read(tooltip: &Image, tiers: Vec<Tier>) -> Result<Tooltip, String> {
-    let clean = Grey::of(tooltip, (0, 0, tooltip.width, tooltip.height), 100, 200).without_underlines().image();
+pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>) -> Result<Tooltip, String> {
+    let zones = Zones::of(tooltip, &tiers, title_lines);
+    let plain = &zones.image;
+    let clean = Grey::of(plain, (0, 0, plain.width, plain.height), 100, 200).without_underlines().image();
     let (first, others) = std::thread::scope(|scope| {
-        let others = [(tooltip, 1), (&clean, 2)].map(|(image, enlarged)| scope.spawn(move || ocr::read(image, "en", enlarged, (0, 0))));
+        let others = [(plain, 1), (&clean, 2)].map(|(image, enlarged)| scope.spawn(move || ocr::read(image, "en", enlarged, (0, 0))));
         (ocr::read(&clean, "en", 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
     });
     let mut reads = vec![first?];
     reads.extend(others);
-    Ok(Tooltip { width: tooltip.width, reads, tiers })
+    let reads = reads.into_iter().map(|lines| lines.into_iter().map(|l| zones.back(l)).collect()).collect();
+    Ok(Tooltip { width: tooltip.width, title_lines, reads, tiers })
 }
 
 #[cfg(test)]
@@ -646,13 +723,19 @@ mod tests {
     use super::*;
 
     /// A tooltip as it is with the mouse on the item: a title band, black under it, and no frame around.
-    fn with_band(left: i32, top: i32, width: i32) -> Image {
+    fn with_band(left: i32, top: i32, width: i32, magic: bool) -> Image {
         let (w, h) = (1400, 700);
         let mut image = Image { width: w, height: h, pixels: vec![255; (w * h * 4) as usize] };
         for y in 0..h {
             for x in 0..w {
                 let inside = x >= left && x < left + width && y >= top;
+                let round = x < left + 26 || x >= left + width - 26;
                 let v = match y - top {
+                    // A magic item's band: one name, its last bright line between the round corners only.
+                    0 | 3..=5 if inside && magic => 140,
+                    42..=44 if inside && magic => if round { 8 } else { 74 },
+                    47 if inside && magic => 40,
+                    _ if inside && magic && y < top + 330 => 3,
                     0 | 3..=6 if inside => 180,
                     69..=72 if inside => 100,
                     75 | 76 if inside => 70,
@@ -669,16 +752,29 @@ mod tests {
 
     #[test]
     fn a_tooltip_without_a_frame_is_found_by_its_title_band() {
-        for (left, top) in [(200, 0), (330, 150)] {
-            let image = with_band(left, top, 835);
+        for (left, top, magic) in [(200, 0, false), (330, 150, false), (330, 150, true)] {
+            let image = with_band(left, top, 835, magic);
             assert!(frames(&image, 1.0).is_empty());
             let found = banded(&image, 1.0);
             assert_eq!(found.len(), 1, "{found:?}");
-            let (l, t, r, _) = found[0];
+            let ((l, t, r, _), lines) = found[0];
+            assert_eq!(lines, if magic { 1 } else { 2 });
             assert!((l - (left - 5)).abs() <= 3 && (t - (top - 3)).abs() <= 1 && (r - (left + 835 + 5)).abs() <= 3, "{found:?}");
             // No tier in it: not an advanced tooltip.
             assert!(find(&image, (left - 60, top + 200), 1.0).is_err());
         }
+    }
+
+    #[test]
+    fn only_the_title_and_the_modifiers_are_read_each_at_its_place() {
+        let image = Image { width: 800, height: 600, pixels: vec![0; 800 * 600 * 4] };
+        let zones = Zones::of(&image, &[Tier { y: 300, tier: None }, Tier { y: 400, tier: Some(2) }, Tier { y: 430, tier: Some(1) }], Some(1));
+        assert_eq!((zones.image.width, zones.image.height), (800 - 84 - 58, 52 + 12 + 158));
+        assert_eq!(zones.image.pixels.len(), (zones.image.width * zones.image.height * 4) as usize);
+        let line = |y: i32| Line { text: String::new(), x: 10, y, width: 50, height: 18 };
+        let place = |y: i32| { let l = zones.back(line(y)); (l.x, l.y) };
+        assert_eq!(place(20), (94, 20));
+        assert_eq!(place(64), (94, 336));
     }
 
     #[test]
@@ -705,12 +801,12 @@ mod tests {
             let image = ocr::load(&std::fs::read(&path).unwrap()).unwrap();
             let banded = banded(&image, height / 1440.0);
             // Where the cursor was, from a name ending in "+660x480". Not known otherwise: anywhere near.
-            let cursor = name.split_once('+').and_then(|(_, at)| at.split_once('x')).and_then(|(x, y)| Some((x.parse().ok()?, y.parse().ok()?)));
+            let cursor = name.split_once('+').and_then(|(_, at)| at.split_once('x')).and_then(|(x, y)| Some((x.parse().ok()?, y.split('@').next()?.parse().ok()?)));
             let start = std::time::Instant::now();
             let s = height / 1440.0;
-            let read = find(&image, cursor.unwrap_or((image.width / 2, image.height / 2)), s).map(|Found { place, image, tiers, seen }| {
+            let read = find(&image, cursor.unwrap_or((image.width / 2, image.height / 2)), s).map(|Found { place, image, tiers, title_lines, seen }| {
                 let search = start.elapsed().as_millis();
-                let read = read(&image, tiers).unwrap();
+                let read = read(&image, tiers, title_lines).unwrap();
                 serde_json::json!({ "x": place.left, "y": place.top, "width": place.width, "height": place.height, "scale": s, "search": search as u64, "ms": start.elapsed().as_millis() as u64, "seen": seen, "tooltip": read })
             });
             println!("{name}: {banded:?} {}", read.as_ref().map_or_else(|why| why.clone(), |r| format!("{} {} ms, search {}", r["seen"], r["ms"], r["search"])));

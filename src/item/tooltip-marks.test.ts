@@ -45,6 +45,38 @@ describe("the game's tooltip, checked against the data", () => {
     expect(only("+118(100-119) to maximum Life", null)).toEqual([]); // "I", "CoW", the cursor over it
   });
 
+  describe("a magic item, its base inside its name", () => {
+    const magic = (title: string, list: { lines: string[]; tier: number | null }[] = []) => {
+      const read = tooltip("", list);
+      read.reads[0] = read.reads[0]!.filter((l) => l.y > 90);
+      read.reads[0]!.unshift({ text: title.toUpperCase(), x: 120, y: 19, width: 600, height: 18 });
+      return { ...read, title_lines: 1 };
+    };
+    it("finds the base between the affixes' names", () => {
+      expect(baseOf(magic("Tempered Mortuary Sword of Celebration"), mods)).toBe("Mortuary Sword");
+      expect(baseOf(magic("Mortuary Sword of Celebration"), mods)).toBe("Mortuary Sword");
+      expect(baseOf(magic("Tempered Mortuary Sword"), mods)).toBe("Mortuary Sword");
+      // "Striking" is a prefix's name too, but no base is just "Spear".
+      expect(baseOf(magic("Striking Spear of Legend"), mods)).toBe("Striking Spear");
+    });
+    it("takes none when something in the name isn't known", () => {
+      expect(baseOf(magic("Wobbly Mortuary Sword of Celebration"), mods)).toBeUndefined();
+      expect(baseOf(magic("Mortuary Sword of Nothing at All"), mods)).toBeUndefined();
+    });
+    it("takes none when two different bases fit", () => {
+      const twin = { ...mods, generatedAt: "twin", bases: { ...mods.bases, "Tempered Mortuary Sword": { ...mods.bases["Mortuary Sword"]!, tags: ["ring"] } } } as ModData;
+      expect(baseOf(magic("Tempered Mortuary Sword of Celebration"), twin)).toBeUndefined();
+      expect(baseOf(magic("Mortuary Sword of Celebration"), twin)).toBe("Mortuary Sword");
+    });
+    it("knows added damage by its two ranges, and says which tiers it missed", () => {
+      const read = magic("Tempered Mortuary Sword of Celebration", [one("Adds 29(21-31) to 44(36-53) Physical Damage", 2), one("27(26-28)% increased Attack Speed", 1)]);
+      expect(found(read)).toEqual(["T2 Adds (21-31) to (36-53) Physical Damage", "T1 (26-28)% increased Attack Speed"]);
+      expect(tooltipMarks(read, mods, undefined, COLORS)).toMatchObject({ base: true, known: 2, missed: [] });
+      const wrong = magic("Tempered Mortuary Sword of Celebration", [one("Adds 29(21-31) to 44(36-52) Physical Damage", 2), one("27(26-28)% increased Attack Speed", 1)]);
+      expect(tooltipMarks(wrong, mods, undefined, COLORS)).toMatchObject({ known: 1, missed: [2] });
+    });
+  });
+
   it("does nothing for an item it doesn't know", () => {
     expect(found(tooltip("Winged Slippers", [one("+118(100-119) to maximum Life", 3)]))).toEqual([]);
   });

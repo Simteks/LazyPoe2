@@ -17,8 +17,10 @@
 - A line is coloured only when its text, its range and its tier are all those of one modifier this item can have. Anything else keeps the game's colour: an implicit, a league's modifier ("CoW"), a line under the cursor or a line in doubt.
 - Each press of Alt reads the screen once. LazyPoe2 sends no key, doesn't use the clipboard, and does nothing when the game isn't in front.
 - Fixed: nothing was ever coloured in the game. The tooltip was looked for by a thin gold frame that the game only draws once the mouse is on the tooltip itself; it is now found by its title band, with the mouse on the item.
-- While the trial is on, each press writes its steps in the log (never which keys), and the last five screenshots where nothing was recognised are kept on this computer, in the app's data folder ("alt-trial"). Nothing is sent, and turning the option off deletes them.
-- For a game in English. Tried on pictures of rare items and on two full screens of the game, not while playing yet.
+- While the trial is on, each press writes its steps in the log (never which keys), and the last five screenshots where something wasn't recognised are kept on this computer, in the app's data folder ("alt-trial"). Nothing is sent, and turning the option off deletes them.
+- Magic items are recognised too: their title has one line, with the base inside the name ("Tempered Mortuary Sword of Celebration"). When two different bases fit a name, nothing is coloured.
+- The colours come sooner: only the title and the modifiers are read, not the whole tooltip.
+- For rare and magic items, in a game in English. It works in the game on rare gear; magic items were tried on full screens of the game only. Not for waystones, unique or normal items.
 
 ## 0.3.57
 

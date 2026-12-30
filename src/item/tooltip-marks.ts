@@ -12,6 +12,8 @@ import { similarity, type ScreenLine } from "./screen-read";
 
 export interface ReadTooltip {
   width: number;
+  /** How many lines the title has: one for a magic item, two for a rare one; null: not known. */
+  title_lines?: number | null;
   /** The text, read several times: each read misses lines now and then. */
   reads: ScreenLine[][];
   /** The tier column; no tier: an implicit's "I", a league's mark… */
@@ -116,8 +118,48 @@ function poolOf(baseName: string, data: ModData): Wanted[] {
   return list;
 }
 
-/** The base named under the item's name, when one is clearly the closest. */
+/** Names of affixes, as letters: what may be before and after the base in a magic item's name. */
+const affixNames = new WeakMap<ModData, { stamp: string; prefix: string[]; suffix: string[] }>();
+function namesOf(data: ModData) {
+  let kept = affixNames.get(data);
+  if (!kept || kept.stamp !== data.generatedAt) {
+    const names = (kind: string) => [...new Set([...data.mods, ...data.desecrated].filter((m) => m.kind === kind && m.name).map((m) => letters(m.name)))];
+    affixNames.set(data, (kept = { stamp: data.generatedAt, prefix: names("prefix"), suffix: names("suffix") }));
+  }
+  return kept;
+}
+
+/**
+ * The base inside a magic item's name: "Tempered Mortuary Sword of Celebration". The name has to be
+ * a prefix the game has or none, a base, and a suffix the game has or none. Two different bases that
+ * fit ("Runic" + "Shortsword" or "Runic Shortsword"): none is taken.
+ */
+function magicBaseOf(titles: string[], data: ModData): string | undefined {
+  const { prefix, suffix } = namesOf(data);
+  const alike = (a: string, b: string) => a === b || (b.length > 4 && similarity(a, b) >= 0.85);
+  const fits: { name: string; score: number }[] = [];
+  for (const title of new Set(titles)) {
+    const ends = ["", ...suffix.filter((n) => n.length < title.length && alike(title.slice(-n.length), n))];
+    const starts = ["", ...prefix.filter((n) => n.length < title.length && alike(title.slice(0, n.length), n))];
+    const middles = new Set(ends.flatMap((e) => starts.map((s) => title.slice(s.length, title.length - e.length))));
+    for (const middle of middles) {
+      if (middle.length < 3) continue;
+      for (const name of Object.keys(data.bases)) {
+        const wantedName = letters(name);
+        if (Math.abs(wantedName.length - middle.length) > 2) continue;
+        const score = middle === wantedName ? 1 : similarity(middle, wantedName);
+        if (score >= 0.88) fits.push({ name, score });
+      }
+    }
+  }
+  const best = Math.max(0, ...fits.map((f) => f.score));
+  const close = fits.filter((f) => f.score >= best - 0.05);
+  return new Set(close.map((f) => data.bases[f.name]!.tags.join())).size === 1 ? close[0]!.name : undefined;
+}
+
+/** The base named under a rare item's name, or inside a magic item's, when one is clearly the closest. */
 export function baseOf(read: ReadTooltip, data: ModData): string | undefined {
+  if (read.title_lines === 1) return magicBaseOf(read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 50)).map((r) => letters(r.text)), data);
   const heads = read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 90)).map((r) => letters(r.text));
   let best: { name: string; score: number } | undefined;
   let rival = 0;
@@ -220,6 +262,8 @@ export interface TooltipMarks {
   /** For the log: whether the item's base was recognised, and how many modifiers were. */
   base: boolean;
   known: number;
+  /** The tiers read beside a line that isn't recognised, from the top. */
+  missed: number[];
   /** Lines to colour, from the top of the tooltip. */
   lines: { top: number; bottom: number; color: string }[];
   /** Tier labels to colour, by their middle. */
@@ -233,6 +277,7 @@ export function tooltipMarks(read: ReadTooltip, data: ModData, rules: ItemRules 
   return {
     base: !!base,
     known: known.length,
+    missed: read.tiers.filter((t) => t.tier && !known.some((k) => k.y === t.y)).map((t) => t.tier!),
     lines: known.flatMap((k) => (k.grade ? [{ top: k.top, bottom: k.bottom, color: colors[k.grade] }] : [])),
     labels: colors.tierLabels ? known.filter((k) => colors.tiers.includes(k.tier)).map((k) => ({ y: k.y, color: colors.tierColor })) : [],
   };

@@ -31,12 +31,12 @@ const toggleTier = (tier: number) => {
       <span class="name">{{ t("Colour the game's own tooltip while Alt is held (trial)") }}</span>
       <span class="help">{{
         t(
-          "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For a game in English; tried on pictures of rare items only. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.",
+          "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.",
         )
       }}</span>
       <span class="help">{{
         t(
-          "During the trial, each press writes its steps in the log (never which keys), and the last five screenshots where nothing was recognised are kept on this computer. Nothing is sent, and turning this off deletes them.",
+          "During the trial, each press writes its steps in the log (never which keys), and the last five screenshots where something wasn't recognised are kept on this computer. Nothing is sent, and turning this off deletes them.",
         )
       }}</span>
     </span>

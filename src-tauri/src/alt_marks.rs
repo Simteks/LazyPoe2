@@ -37,6 +37,9 @@ use crate::{labels, log, overlay, settings, tooltip};
 /// a shortcut (Alt + V) to be typed whole, which cancels the read.
 const WAIT: Duration = Duration::from_millis(250);
 const POLL: Duration = Duration::from_millis(10);
+/// How long the mouse must have been on the same item by then: just moved to another one, the tooltip
+/// on screen could still be the one before's.
+const STILL: Duration = Duration::from_millis(120);
 /// How far the mouse may move over the item it was on, in pixels of a 1440 px high game: a third of a
 /// stash cell. Further could be another item, whose tooltip takes the place of the one read.
 const ITEM_REACH: f32 = 24.0;
@@ -157,8 +160,13 @@ pub fn cancel(why: End) -> bool {
 fn read(app: &AppHandle, session: u64, pressed: Instant) {
     let stop = |why: &str| note(session, pressed, &format!("stopped, {why}"));
     note(session, pressed, "Alt pressed in the game");
-    while pressed.elapsed() < WAIT {
+    let (mut place, mut since) = (win::cursor_pos(), pressed);
+    while pressed.elapsed() < WAIT || since.elapsed() < STILL {
         std::thread::sleep(POLL);
+        let now = win::cursor_pos();
+        if ((now.0 - place.0) as f32).hypot((now.1 - place.1) as f32) > ITEM_REACH {
+            (place, since) = (now, Instant::now());
+        }
         if let Some(why) = over(session) {
             return stop(&format!("{why}, before the screenshot"));
         }
@@ -177,7 +185,7 @@ fn read(app: &AppHandle, session: u64, pressed: Instant) {
     let Ok(image) = ocr::capture(game) else { return stop("the screenshot failed") };
     note(session, pressed, &format!("screenshot of the game, {}x{}", game.width, game.height));
     let mouse = (cursor.0 - game.left, cursor.1 - game.top);
-    let tooltip::Found { place, image: small, tiers, seen } = match tooltip::find(&image, mouse, scale) {
+    let tooltip::Found { place, image: small, tiers, title_lines, seen } = match tooltip::find(&image, mouse, scale) {
         Ok(found) => found,
         Err(why) => {
             stop(&format!("{why}, mouse at {}, {}", mouse.0, mouse.1));
@@ -193,7 +201,7 @@ fn read(app: &AppHandle, session: u64, pressed: Instant) {
     if let Some(why) = over(session) {
         return stop(&format!("{why}, before the text is read"));
     }
-    let tooltip = match tooltip::read(&small, tiers) {
+    let tooltip = match tooltip::read(&small, tiers, title_lines) {
         Ok(tooltip) => tooltip,
         Err(e) => return stop(&format!("the text can't be read: {e}")),
     };
@@ -228,9 +236,9 @@ fn keep(app: &AppHandle, image: &Image, why: &str) {
 
 fn keep_file(folder: &std::path::Path, name: &str, png: &[u8]) -> std::io::Result<String> {
     std::fs::create_dir_all(folder)?;
-    // Named by date: the oldest first.
+    // Those without a tooltip go first (often no item at all), then by their name: the oldest.
     let mut kept: Vec<_> = std::fs::read_dir(folder)?.flatten().map(|f| f.path()).filter(|p| p.extension().is_some_and(|e| e == "png")).collect();
-    kept.sort();
+    kept.sort_by_key(|p| (!p.to_string_lossy().ends_with("no-tooltip.png"), p.clone()));
     let extra = (kept.len() + 1).saturating_sub(KEPT);
     kept.iter().take(extra).for_each(|old| drop(std::fs::remove_file(old)));
     std::fs::write(folder.join(name), png)?;
@@ -261,17 +269,26 @@ pub struct MarkedLabel {
 }
 
 /// Draws the colours decided by tooltip-marks.ts over the tooltip read, unless its press is over.
-/// `known`: the modifiers recognised for certain; `base`: whether the item's base was.
+/// `known`: the modifiers recognised for certain; `missed`: the tiers of the others; `base`: whether
+/// the item's base was recognised.
 #[tauri::command]
-pub fn show_tooltip_marks(app: AppHandle, session: u64, base: bool, known: usize, lines: Vec<MarkedLine>, labels: Vec<MarkedLabel>) {
+pub fn show_tooltip_marks(app: AppHandle, session: u64, base: bool, known: usize, missed: Vec<u32>, lines: Vec<MarkedLine>, labels: Vec<MarkedLabel>) {
     let pending = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take_if(|p| p.session == session);
-    let Some(pending) = pending else { return };
+    let Some(mut pending) = pending else { return };
     std::thread::spawn(move || {
         let say = |text: &str| note(session, pending.pressed, text);
         let found = if base { "base recognised" } else { "base not recognised" };
         say(&format!("{found}, {known} modifier(s) recognised, {} line(s) and {} tier label(s) to colour", lines.len(), labels.len()));
         if known == 0 {
             return keep(&app, &pending.screen, "nothing-recognised");
+        }
+        if !missed.is_empty() {
+            let tiers: Vec<_> = missed.iter().map(|t| format!("T{t}")).collect();
+            say(&format!("not recognised, from the top: {}", tiers.join(", ")));
+            // Beside the colours, not before: it takes a moment.
+            let app = app.clone();
+            let screen = Image { width: pending.screen.width, height: pending.screen.height, pixels: std::mem::take(&mut pending.screen.pixels) };
+            std::thread::spawn(move || keep(&app, &screen, "some-not-recognised"));
         }
         if lines.is_empty() && labels.is_empty() {
             return say("stopped, none of these modifiers has a colour to show");
@@ -470,10 +487,19 @@ mod tests {
         for n in 1..=8 {
             keep_file(&folder, &format!("2026-{n}.png"), b"png").unwrap();
         }
-        let mut names: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|f| f.unwrap().file_name().into_string().unwrap()).collect();
-        names.sort();
+        let names = || {
+            let mut names: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|f| f.unwrap().file_name().into_string().unwrap()).collect();
+            names.sort();
+            names
+        };
+        assert_eq!(names(), ["2026-4.png", "2026-5.png", "2026-6.png", "2026-7.png", "2026-8.png"]);
+        // Those without a tooltip don't push the others out one after the other.
+        for n in 91..=94 {
+            keep_file(&folder, &format!("2026-{n}-no-tooltip.png"), b"png").unwrap();
+        }
+        let left = names();
         let _ = std::fs::remove_dir_all(&folder);
-        assert_eq!(names, ["2026-4.png", "2026-5.png", "2026-6.png", "2026-7.png", "2026-8.png"]);
+        assert_eq!(left, ["2026-5.png", "2026-6.png", "2026-7.png", "2026-8.png", "2026-94-no-tooltip.png"]);
     }
 
     #[test]
