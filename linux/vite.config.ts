@@ -1,5 +1,6 @@
-// Upstream's build, with web/reader.ts in the place of src/wealth/reader.ts, and the mod data made
-// smaller by web/compact.ts before it is saved.
+// Upstream's build, with web/reader.ts in the place of src/wealth/reader.ts, and web/compact.ts started
+// with the app. Both only make something better: when upstream's code no longer has their place, the build
+// says so and goes on without them.
 import { fileURLToPath } from "node:url";
 import { defineConfig, mergeConfig, type Plugin } from "vite";
 import upstream from "../vite.config";
@@ -21,23 +22,25 @@ function standIn(): Plugin {
       return OURS;
     },
     buildEnd(error) {
-      if (!error && this.meta.watchMode === false && !used) this.error("src/wealth/reader.ts isn't used any more: see linux/web/reader.ts");
+      if (!error && this.meta.watchMode === false && !used) this.warn("src/wealth/reader.ts isn't used any more: upstream's reading alone is, see linux/web/reader.ts");
     },
   };
 }
 
-const MOD_DATA = path("../src/mod-data.ts");
-const SAVE = "localStorage.setItem(STORAGE_KEY, JSON.stringify(remote))";
+const APP = path("../src/main.ts");
 
 function compactModData(): Plugin {
+  let used = false;
   return {
     name: "linux-compact-mod-data",
     enforce: "pre",
     transform(code, id) {
-      if (id !== MOD_DATA) return null;
-      if (code.split(SAVE).length !== 2) this.error("src/mod-data.ts saves the mod data in another way: see linux/web/compact.ts");
-      const saved = code.replace(SAVE, "localStorage.setItem(STORAGE_KEY, compactJson(JSON.stringify(remote)))");
-      return { code: `${saved}\nimport { compactJson } from ${JSON.stringify(path("./web/compact.ts"))};\n`, map: null };
+      if (id !== APP) return null;
+      used = true;
+      return { code: `${code}\nimport { compactStorage } from ${JSON.stringify(path("./web/compact.ts"))};\ncompactStorage(localStorage);\n`, map: null };
+    },
+    buildEnd(error) {
+      if (!error && this.meta.watchMode === false && !used) this.warn("src/main.ts isn't the app's start any more: newer mod data isn't kept, see linux/web/compact.ts");
     },
   };
 }
