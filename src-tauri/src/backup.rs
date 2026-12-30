@@ -115,7 +115,12 @@ pub fn merged(current: &Settings, backup: &Backup) -> Result<Settings, String> {
         return Ok(next);
     }
     let value = backup.settings.clone().ok_or("This file holds no settings.")?;
+    // A file from before the colours on the game's tooltip says nothing about them: this computer's choice stays.
+    let has_tooltip_marks = value.get("tooltipMarks").is_some();
     let mut next: Settings = serde_json::from_value(value).map_err(|_| "This file's settings can't be read.".to_string())?;
+    if !has_tooltip_marks {
+        next.tooltip_marks = current.tooltip_marks.clone();
+    }
     next.migrate_keys();
     next.migrate_rarity();
     next.custom_commands.truncate(crate::chat_command::MAX_COMMANDS);
@@ -224,10 +229,11 @@ pub fn import_apply(app: AppHandle, apply: bool) -> Result<(), String> {
     }
     // First, as they only add: when it fails, nothing else changes; tried again, nothing comes twice.
     crate::saved::import(&app, saved_to_apply(&backup))?;
-    settings::update(&app, |s| {
+    let saved = settings::update(&app, |s| {
         *s = merged(s, &backup)?;
         Ok(())
     })?;
+    crate::alt_marks::settings_changed(&app, &saved);
     crate::log::line(format!("Settings imported ({}).", backup.kind));
     Ok(())
 }
@@ -292,6 +298,28 @@ mod tests {
             let next = merged(&Settings::default(), &backup).unwrap();
             assert_eq!((next.trade.rarity_filter.as_str(), next.rarity_migrated), (expected, true));
         }
+    }
+
+    #[test]
+    fn an_older_file_gets_the_defaults_of_uniques_and_waystones_and_a_newer_one_keeps_its_choices() {
+        for (trade, expected) in [(serde_json::json!({"listings": 20}), ("item", "stats")), (serde_json::json!({"uniqueCorrupted": "any", "waystoneTicks": "mods"}), ("any", "mods"))] {
+            let backup = Backup { app: "LazyPoe2".into(), kind: "all".into(), settings: Some(serde_json::json!({"trade": trade})), ..Default::default() };
+            let trade = merged(&Settings::default(), &backup).unwrap().trade;
+            assert_eq!((trade.unique_corrupted.as_str(), trade.waystone_ticks.as_str()), expected);
+        }
+    }
+
+    #[test]
+    fn a_file_from_before_the_tooltip_colours_keeps_this_computers_choice() {
+        let mut current = Settings::default();
+        current.tooltip_marks.enabled = false;
+        current.tooltip_marks.delay_ms = 120;
+        let file = |settings| Backup { app: "LazyPoe2".into(), kind: "all".into(), settings: Some(settings), ..Default::default() };
+        let next = merged(&current, &file(serde_json::json!({"language": "fr"}))).unwrap();
+        assert_eq!((next.language.as_str(), &next.tooltip_marks), ("fr", &current.tooltip_marks));
+        // A file that has them decides.
+        let next = merged(&current, &file(serde_json::json!({"tooltipMarks": {"enabled": true, "delayMs": 80}}))).unwrap();
+        assert_eq!((next.tooltip_marks.enabled, next.tooltip_marks.delay_ms), (true, 80));
     }
 
     #[test]

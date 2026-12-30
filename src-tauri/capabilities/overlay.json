@@ -62,6 +62,7 @@
     "allow-open-options",
     "allow-open-help",
     "allow-screen-read-stash",
+    "allow-show-tooltip-marks",
     "allow-show-labels",
     "allow-hide-labels"
   ]

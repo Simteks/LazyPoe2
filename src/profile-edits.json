@@ -56,6 +56,14 @@
     "expected": { "active": 1, "profiles": [{ "id": 2, "name": "B", "danger": ["x"] }, { "id": 1, "name": "A2" }, { "id": 3, "name": "New" }] }
   },
   {
+    "name": "an implicit's marks and points, beside the rules another window saved",
+    "stored": { "active": 0, "profiles": [{ "id": 1, "name": "A", "items": { "mode": "global", "rules": [{ "type": "life", "itemClass": "", "good": [1, 2] }] } }] },
+    "before": { "active": 0, "profiles": [{ "id": 1, "name": "A" }] },
+    "after": { "active": 0, "profiles": [{ "id": 1, "name": "A", "items": { "mode": "global", "rules": [{ "type": "implicit: # to spirit", "itemClass": "", "score": 5, "values": { "good": { "from": 13, "points": 40.5 }, "low": { "to": -2 }, "fair": {} } }] } }] },
+    "edits": { "edit": [{ "id": 1, "rules": [{ "type": "implicit: # to spirit", "itemClass": "", "score": 5, "values": { "good": { "from": 13, "points": 40.5 }, "low": { "to": -2 }, "fair": {} } }] }] },
+    "expected": { "active": 0, "profiles": [{ "id": 1, "name": "A", "items": { "mode": "global", "rules": [{ "type": "life", "itemClass": "", "good": [1, 2] }, { "type": "implicit: # to spirit", "itemClass": "", "score": 5, "values": { "good": { "from": 13, "points": 40.5 }, "low": { "to": -2 }, "fair": {} } }] } }] }
+  },
+  {
     "name": "a profile picked from a list that has moved since",
     "stored": { "active": 0, "profiles": [{ "id": 2, "name": "B" }, { "id": 3, "name": "C" }] },
     "before": { "active": 0, "profiles": [{ "id": 1, "name": "A" }, { "id": 2, "name": "B" }, { "id": 3, "name": "C" }] },

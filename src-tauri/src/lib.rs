@@ -1,3 +1,4 @@
+mod alt_marks;
 mod backup;
 mod chat_command;
 mod crash;
@@ -23,6 +24,7 @@ mod trade;
 mod trade_cache;
 mod trade_login;
 mod trade_session;
+mod tooltip;
 mod tray;
 mod win;
 mod wealth;
@@ -164,6 +166,7 @@ pub fn on_mod_check(app: &AppHandle, sticky: bool, trade: Trade) {
         let event = match copied {
             Ok(text) => {
                 debug::line(format!("[copy] item text received:\n{text}"));
+                alt_marks::note_language(&text);
                 // Pinned overlay: shown in another overlay window, if the user wants the pinned one kept.
                 let window = overlay::target_for_new_item(&app);
                 ItemCopyEvent::Copied { text, trade: shown, window }
@@ -256,7 +259,7 @@ fn screen_read(app: &AppHandle) {
         let start = std::time::Instant::now();
         // Our overlays hidden for the capture: their own text isn't read.
         let hidden = overlay::hide_for_capture(&app);
-        if !hidden.is_empty() || labels::just_cleared() {
+        if alt_marks::cancel(alt_marks::End::ScreenRead) || !hidden.is_empty() || labels::just_cleared() {
             std::thread::sleep(std::time::Duration::from_millis(60));
         }
         if !settings::current(&app).screen_read || !win::is_game_focused() {
@@ -338,6 +341,7 @@ pub fn run() {
             overlay::overlay_ready,
             overlay::keep_screen_list,
             overlay::update_screen_list,
+            alt_marks::show_tooltip_marks,
             labels::show_labels,
             labels::hide_labels,
             labels::read_region,
@@ -382,12 +386,14 @@ pub fn run() {
             debug::debug_line,
             debug::debug_report,
             debug::open_debug_report,
+            debug::open_debug_pictures,
             supporter::supporter_status,
             supporter::unlock_supporter,
         ])
         .setup(|app| {
             let handle = app.handle().clone();
             log::init(&handle);
+            debug::init(&handle);
             log::line(format!("LazyPoe2 {} started.", handle.package_info().version));
             crash::install(&handle);
             trade_session::delete_unused_logins(&handle);
@@ -399,6 +405,7 @@ pub fn run() {
             hot_corner::start(handle.clone());
             let watch = handle.clone();
             std::thread::spawn(move || hotkeys::watch_show_window_key(watch));
+            alt_marks::get_ready(&handle);
             std::thread::spawn(move || hotkeys::sync_keyboard_shortcuts(handle));
             Ok(())
         })

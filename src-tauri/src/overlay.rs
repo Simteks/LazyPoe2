@@ -261,6 +261,14 @@ fn overlay_window(app: &AppHandle) -> Result<WebviewWindow, String> {
 pub struct HiddenCapture { windows: Vec<(String, isize)>, generation: u64 }
 impl HiddenCapture { pub fn is_empty(&self) -> bool { self.windows.is_empty() } }
 
+/// One of our overlays is on screen over this area.
+pub fn covers(app: &AppHandle, area: win::Rect) -> bool {
+    overlay_windows(app).iter().filter_map(overlay_hwnd).filter(|&hwnd| on_screen(hwnd)).any(|hwnd| {
+        let r = win::window_rect(hwnd);
+        r.left < area.left + area.width && r.right > area.left && r.top < area.top + area.height && r.bottom > area.top
+    })
+}
+
 pub fn hide_for_capture(app: &AppHandle) -> HiddenCapture {
     let generation = app.state::<OverlayState>().generation.load(Ordering::SeqCst);
     let mut hidden = Vec::new();

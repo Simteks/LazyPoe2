@@ -438,6 +438,65 @@ pub struct ItemRule {
     /// Points typed for some tiers (index 0 = T1), over the automatic ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scores: Option<Vec<Option<f64>>>,
+    /// An implicit's marks, by the value it rolled in place of a tier (its `type` starts with "implicit: ").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub values: Option<ValueMarks>,
+}
+
+/// The values of an implicit marked green, orange and red.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ValueMarks {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub good: Option<ValueMark>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fair: Option<ValueMark>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub low: Option<ValueMark>,
+}
+
+/// From a value to another (none: no limit), and the gear score points of these values.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ValueMark {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub points: Option<f64>,
+}
+
+/// Colours on the game's own advanced tooltip, while Alt is held.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct TooltipMarks {
+    pub enabled: bool,
+    /// Between the press of Alt and the screenshot, in milliseconds (see alt_marks.rs).
+    pub delay_ms: u32,
+    /// The tier labels ("T1") highlighted too, for these tiers and in this colour.
+    pub tier_labels: bool,
+    pub tiers: Vec<u32>,
+    pub tier_color: String,
+    /// The colours of the user's tier marks there ("#rrggbb").
+    pub good: String,
+    pub fair: String,
+    pub low: String,
+}
+
+impl Default for TooltipMarks {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            delay_ms: 50,
+            tier_labels: true,
+            tiers: vec![1, 2],
+            tier_color: "#ffc53d".into(),
+            good: "#8fd6a8".into(),
+            fair: "#f0a65a".into(),
+            low: "#ff7a6b".into(),
+        }
+    }
 }
 
 /// Item check: modifiers coloured by the active build profile's tier rules.
@@ -700,6 +759,10 @@ pub struct TradeSettings {
     pub totals: String,
     /// A unique's lines ticked at first: "rolled", "all" or "none".
     pub unique_ticks: String,
+    /// The Corrupted state a unique is searched in at first: "item" (its own) or "any".
+    pub unique_corrupted: String,
+    /// What of a waystone is ticked at first: "stats" (its tier and all it shows), "tier" or "mods" (as other items).
+    pub waystone_ticks: String,
     /// Rows ticked whatever their modifiers' tiers: "defences", "resistances", "life", "attributes", "dps", "pdps", "edps".
     pub always_tick: Vec<String>,
     /// Rows ticked at first: "settings" (as the options say), "all" or "none" (overriding them).
@@ -713,7 +776,7 @@ pub struct TradeSettings {
 
 impl Default for TradeSettings {
     fn default() -> Self {
-        Self { same_base: false, min_percent: 100, sale_type: "securable".into(), tick_tier_min: 1, tick_tier: 2, best_tiers: 2, listings: 10, totals: "both".into(), unique_ticks: "rolled".into(), always_tick: Vec::new(), start_ticks: "settings".into(), account: String::new(), rarity_filter: "normal-magic".into() }
+        Self { same_base: false, min_percent: 100, sale_type: "securable".into(), tick_tier_min: 1, tick_tier: 2, best_tiers: 2, listings: 10, totals: "both".into(), unique_ticks: "rolled".into(), unique_corrupted: "item".into(), waystone_ticks: "stats".into(), always_tick: Vec::new(), start_ticks: "settings".into(), account: String::new(), rarity_filter: "normal-magic".into() }
     }
 }
 
@@ -755,6 +818,8 @@ pub struct Settings {
     /// The most expensive line's price label stands out, in this colour ("#rrggbb").
     pub screen_read_best: bool,
     pub screen_read_best_color: String,
+    /// Tier marks coloured on the game's own tooltip while Alt is held (alt_marks.rs). On by default.
+    pub tooltip_marks: TooltipMarks,
     pub text_colors: TextColors,
     /// Currency ids ticked in the overlay's currency bar when an item is shown (if usable on it).
     pub default_currencies: Vec<String>,
@@ -826,6 +891,7 @@ impl Default for Settings {
             screen_read_interval: 2.0,
             screen_read_best: true,
             screen_read_best_color: "#2fd6a6".into(),
+            tooltip_marks: TooltipMarks::default(),
             text_colors: TextColors::default(),
             default_currencies: BASIC_CURRENCIES.iter().map(|c| c.to_string()).collect(),
             currency_multi: false,
@@ -1117,7 +1183,9 @@ pub fn get_settings(app: AppHandle) -> Settings {
 /// Saves the settings a window changed (only those, see `merge_json`); returns them all.
 #[tauri::command]
 pub fn save_settings(app: AppHandle, changes: serde_json::Value) -> Result<Settings, String> {
-    update(&app, |settings| apply_changes(settings, changes))
+    let saved = update(&app, |settings| apply_changes(settings, changes))?;
+    crate::alt_marks::settings_changed(&app, &saved);
+    Ok(saved)
 }
 
 /// Changes the settings as they are now: saved to disk, then the in-memory copy updated and the
@@ -1423,6 +1491,15 @@ mod update_tests {
         }
     }
 
+    /// Implicits: written only once marked, so that the rules from before stay as they were, and read back whole.
+    #[test]
+    fn implicit_marks_change_nothing_in_the_other_rules() {
+        let old = r##"{"type":"# to maximum life","itemClass":"","good":[1,2],"score":10.0,"scores":[null,3.0]}"##;
+        assert_eq!(serde_json::to_string(&serde_json::from_str::<ItemRule>(old).unwrap()).unwrap(), old);
+        let marked = r##"{"type":"implicit: # to spirit","itemClass":"Amulets","score":5.0,"values":{"good":{"from":13.0,"points":40.5},"fair":{},"low":{"to":-2.0}}}"##;
+        assert_eq!(serde_json::to_string(&serde_json::from_str::<ItemRule>(marked).unwrap()).unwrap(), marked);
+    }
+
     #[test]
     fn simultaneous_profile_changes_are_all_kept() {
         let dir = folder("profiles");
@@ -1576,6 +1653,23 @@ mod update_tests {
         read_settings(&path).unwrap();
         assert!(fs::read_to_string(&path).unwrap().contains("\"themeMigrated\": true"));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn uniques_and_waystones_start_on_the_defaults_unless_chosen_otherwise() {
+        let read = |old: serde_json::Value| serde_json::from_value::<Settings>(old).unwrap().trade;
+        // Settings and exports from before it: the default, their other choices kept.
+        let old = read(json!({"trade": {"uniqueTicks": "all", "startTicks": "none", "sameBase": true}}));
+        assert_eq!((old.unique_corrupted.as_str(), old.unique_ticks.as_str(), old.start_ticks.as_str(), old.same_base), ("item", "all", "none", true));
+        assert_eq!(old.waystone_ticks, "stats");
+        assert_eq!((read(json!({})).unique_corrupted.as_str(), read(json!({})).waystone_ticks.as_str()), ("item", "stats"));
+        // A choice, as Options saves it: written, read again, and left alone by another change.
+        let mut settings = Settings::default();
+        apply_changes(&mut settings, json!({"trade": {"uniqueCorrupted": "any", "waystoneTicks": "tier"}})).unwrap();
+        apply_changes(&mut settings, json!({"trade": {"listings": 20}})).unwrap();
+        let written = serde_json::to_value(&settings).unwrap();
+        assert_eq!((&written["trade"]["uniqueCorrupted"], &written["trade"]["waystoneTicks"]), (&json!("any"), &json!("tier")));
+        assert_eq!((read(written.clone()).unique_corrupted.as_str(), read(written).listings), ("any", 20));
     }
 
     #[test]
@@ -1837,5 +1931,26 @@ mod shortcut_tests {
         let on_disk: Settings = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!((on_disk.shortcuts.mod_check.code.as_str(), on_disk.language.as_str()), ("KeyA", "fr"));
         let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod tooltip_marks_tests {
+    use super::*;
+
+    #[test]
+    fn on_by_default_and_a_player_who_turned_it_off_keeps_it_off() {
+        // The settings of a version before it.
+        let old: Settings = serde_json::from_str(r#"{"screenRead":false,"language":"fr"}"#).unwrap();
+        assert_eq!(old.tooltip_marks, TooltipMarks::default());
+        assert!(old.tooltip_marks.enabled && !old.screen_read && old.language == "fr");
+        assert_eq!(old.tooltip_marks.delay_ms, 50);
+        assert_eq!((old.tooltip_marks.tier_labels, old.tooltip_marks.tiers.as_slice()), (true, &[1, 2][..]));
+        // One value saved: the others keep their default.
+        let off: Settings = serde_json::from_str(r#"{"tooltipMarks":{"enabled":false}}"#).unwrap();
+        assert_eq!(off.tooltip_marks, TooltipMarks { enabled: false, ..Default::default() });
+        // Still off once written and read back.
+        let again: Settings = serde_json::from_str(&serde_json::to_string(&off).unwrap()).unwrap();
+        assert!(!again.tooltip_marks.enabled);
     }
 }

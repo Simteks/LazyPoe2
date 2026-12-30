@@ -1,4 +1,85 @@
 # Changelog
+## 0.3.59
+
+**The trade site now refuses most searches sent without an account**
+
+- On 30 December 2026 the official trade site became much stricter with visitors: it answers "Query is too complex" to searches it accepted that same morning. Measured that evening without a login: a type or a name with one or two modifiers still passes; three modifiers, a DPS filter alone, or a unique with the Corrupted filter don't. LazyPoe2 can't lift that limit, and GGG can change it again.
+- A trade-site login (Options → Price check) is now recommended. It stays optional, and at your own risk.
+- The price check and Advanced Trading say why such a search was refused, with a button to the login's setting and one that opens the same search on the trade site.
+- When the search went with a saved login the site no longer knows, the first refusal says that it has most likely expired. The login isn't deleted nor stopped for that alone.
+- A total and its only modifier ("total maximum Mana: 276" and "+276 to maximum Mana") are one condition: it is sent once instead of twice, with the same results. Both stay ticked, and the total says so. In Advanced Trading, that total is there, switched off.
+- Not in this version: a lighter search made for visitors. Nothing is left out of a search without telling you.
+
+## 0.3.58
+
+**New, on by default: your tier marks on the game's own tooltip, while Alt is held**
+
+- Hold Alt over an item in the game: each modifier you marked in Options → Item check takes its mark's colour on the game's tooltip, and the tier labels you choose (T1 and T2 by default) are drawn in gold. A marked implicit takes its colour too.
+- It is on for everyone, and turned off in Options → Item check, where the tiers, every colour and the delay can be changed. If you had turned it off in a beta, it stays off.
+- For a game in English, and for rare and magic items. Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. When the last item you copied is in another language, or when Windows has no text recognition to use, nothing is read.
+- The game must be the active window: if nothing is coloured, click in it first.
+- One press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.
+- A line is coloured only when its text, its range and its tier are all those of one modifier this item can have. Anything else keeps the game's colour: a league's modifier ("CoW"), a line under the cursor or a line in doubt. When two different bases fit a magic item's name, nothing is coloured.
+- The colours stay as long as Alt is held, wherever the mouse goes, like the game's tooltip. Alt released, another key, a click, the wheel or leaving the game take them away.
+- The delay between Alt and the read is 50 ms (0 to 500). If nothing is coloured, or if the colours are out of place, make it longer: a slower computer needs more time to show the game's detailed tooltip.
+- No press is noted in the log and no picture is kept, except while you record a problem (Options → About): the recording then notes the steps of each press (never which keys), and keeps up to 5 pictures of the game when something wasn't recognised. A picture shows the whole game window, chat included. They aren't in the report and nothing is sent; a button opens their folder. They are deleted an hour after the recording stops, when a new one starts, at the next start of LazyPoe2, or when the option is turned off.
+- It works in the game on rare gear. Magic items were tried on full screenshots of the game only.
+
+**New: implicits can be marked and scored, by their value**
+
+- Click an implicit in the item check, such as "+13(10-15) to Spirit": the same menu as for a prefix or a suffix opens. An implicit has no tier, so each mark (★ ⚠ ⛔) takes the values it is for, "from" and "to"; an empty box has no limit. The menu says what the implicit can roll on this item, and which end is the better one when the game's data tells.
+- Without a range to choose from, or with two numbers ("Adds 2 to 6 damage"), an implicit has one colour, whatever its value. When an implicit has several lines, each line is marked on its own.
+- Gear score: an implicit has no points until you type some, so no score changes by itself. Give points to each range of values, or one number for any value; 0 and negative numbers work too. They are added to the score and to the potential, but an implicit doesn't fill a slot, and isn't counted in the average nor among the 3 modifiers a potential needs.
+- The points count everywhere the score is shown: the item, your saved gear, the comparisons and the price check's listings.
+- A rule applies to the same implicit on every base, for every item or only one item type, and is never mixed up with a prefix or a suffix of the same text. Those you marked are listed in Options → Item check, where they can be searched, changed and removed. "Default points" removes their points and keeps their colours.
+- Uniques, relics, enchantments and runes don't change. If you go back to an older version, it keeps your other rules but forgets the implicits' marks.
+- Tested with sample items, not in the game itself yet.
+
+**Comparison: a changed line is green when it is better, red when it is worse**
+
+- "Compare with my item" in the price check, and the comparison with your saved gear: "+3% (was 36%)" was always yellow. It is now green or red, in every game language.
+- The direction comes from the game's own tiers, not from the sign: less "Ignite Duration on you" or fewer "Flask Charges used" is green. A modifier without tiers is judged only when it is a plain gain, and a tablet's only when it gives more of a reward or an optional reward (waystones, Shrines, gold, Tribute…).
+- It keeps its usual colour when LazyPoe2 can't be sure: waystone modifiers, a tablet's harder monsters, trade-offs, "Adds 10 to 20" when one number rises and the other falls, and lines the game's data doesn't know.
+- A colour judges one line, not the whole item. The sentence under the comparison says so.
+- Tested with sample items, not in the game itself yet.
+
+## 0.3.57
+
+**New: the gear score shows the potential of an unfinished item**
+
+- An item with free slots shows a second number beside its gear score, such as "Gear score 360 · Potential 540 (2 free)": the score it would have if its free slots were filled with modifiers as good, on average, as the ones it has. A focus with four T2 modifiers has a score of 360, and a potential of 540. Hover the potential to read what it means. It is an estimate, not a promise of what crafting will give.
+- The verdict, and the colour of the title bar or border, follow the potential when there is one, the same in the item check and at the top of the price check. The score itself, your points and your verdicts' names and ranges don't change.
+- No potential for a full item, an item with fewer than 3 modifiers with points, nor one that can't be modified any more (corrupted, mirrored or sanctified). A modifier without known points keeps its slot: it isn't counted as free. One you set to 0 points counts in the average.
+- Compare, your saved gear and its total, and the price check's listings with their verdicts keep the score alone.
+- Tested with sample items, not in the game itself yet.
+
+**New: Wealth reads the other fixed stash tabs**
+
+- Open a tab in the game and click Refresh: LazyPoe2 recognises it by itself and reads its counts. As well as Currency: Expedition, Breach (Catalysts), Abyss, Fragments, Essences, Delirium, Ritual, Runes, Kalguuran Runes, Soul Cores, Idols and Ancient Augments. Any other screen is refused, and nothing is saved.
+- Each tab has its own line, with its counts, prices and total, and the total at the top adds them all. Reading one tab leaves the others as they were. One tab of each kind is kept in a league; you can still have several Currency tabs.
+- An empty slot counts as 0 only when it is recognised for certain. A count in doubt is "Unknown" and left out of the total, and an item without a price says so.
+- Not read yet: the Wombgifts page of Breach, and the Tablets and Trials pages of Fragments.
+- Your history is kept, and now holds the last 600 readings of each league instead of 200.
+- Still one screen read per click: nothing is sent to the game, and nothing is read by itself.
+- Tested on screenshots of a game window 1440 px high, not in the game itself yet. Other sizes were only simulated from them, or seen on a few public images at 1080. Ancient Augments was only seen empty. If a count is wrong, tell us on Discord.
+
+## 0.3.56
+
+**New: a unique is priced among copies in the same Corrupted state**
+
+- The price check of a unique starts with Corrupted on Yes if it is corrupted, on No if it isn't. The same goes for the Trade site button, Alt + T, Advanced Trading, unidentified uniques and the Price button of the uniques they can be. Nothing changes for other items, nor for Mirrored, Sanctified and Fractured.
+- A note under Corrupted says so, until you choose a value yourself. Your choice stays while you check the same item, even with the panel closed and opened again.
+- Options → Price check → "Corrupted, for uniques, at first" goes back to any copy, corrupted or not. "Rows ticked at first" and "Base only" don't change it.
+- When nothing is listed and Corrupted filters the search, for any item, LazyPoe2 says which items were left out and how to include them. It doesn't search again by itself.
+
+**New: waystones are priced by their tier and stats (#17)**
+
+- The price check of a waystone lists what it shows at the top: its tier, revives, item rarity, pack size, monster rarity, monster effectiveness and waystone drop chance. They are ticked at first, the tier exactly and the others from their value, with a slider. The modifiers stay in the list, unticked.
+- Zero revives isn't ticked: a minimum of 0 leaves nothing out.
+- The same search starts from the Trade site button, Alt + T and Advanced Trading, for normal, magic, rare and corrupted waystones, in every game language. An unidentified waystone shows no stats: it is searched by its base, as before. Tablets don't change.
+- Options → Price check → "Waystones: ticked at first": the tier and all its stats, the tier only, or its modifiers as on other items. "Rows ticked at first" on All or None comes before it, and "Base only" unticks everything.
+- No result, or too few? Untick a row or lower a slider, then search again.
+- Tested with sample items and a few real searches on the trade site, not in the game itself yet; the same goes for uniques, above.
 
 ## 0.3.55
 
