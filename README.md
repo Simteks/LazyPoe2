@@ -100,7 +100,7 @@ LazyPoe2 uses clipboard text, screen reading and online data rather than game me
 
 - it **never reads or writes the game's memory**, injects nothing and doesn't touch network traffic;
 - the normal item checks request **one item copy per key press**; optional chat commands are described below;
-- it only uses the **clipboard** (the game's own item copy, read once per key press), the **Client.txt** log file (read only), online data from **the official trade site and poe.ninja** and, on manual screen reads, a **capture of the game window** (Windows OCR for Alt + B; a fixed-layout reader of the game's fixed stash tabs for Wealth, and of the Currency tab for Alt + B) (read only, nothing sent to the game).
+- it only uses the **clipboard** (the game's own item copy, read once per key press), the **Client.txt** log file (read only), online data from **the official trade site and poe.ninja** and, on manual screen reads, a **capture of the game window** (Windows OCR for Alt + B, and for Alt held on an item when that trial is on; a fixed-layout reader of the game's fixed stash tabs for Wealth, and of the Currency tab for Alt + B) (read only, nothing sent to the game).
 
 The trade site's addresses that LazyPoe2 uses for prices and searches are the ones its own pages use: they are **not in [GGG's list of documented APIs](https://www.pathofexile.com/developer/docs/reference)**. LazyPoe2 only asks them when you check a price or press Search, follows the limits the site sends back, and names itself in each request.
 
@@ -164,6 +164,7 @@ Chat commands are optional, and **nothing is on by default**; each has its own s
 **Reading the screen** *(experimental, can be turned off)*
 
 - 👁️ **Alt + B** reads the game window with Windows' own text recognition, only when you press it: on the **Runeshape tome**, each rune's poe.ninja price appears beside its line until you press a key, click or scroll (10 seconds at most; press again to read the page again); on the game's **Currency tab**, the price of each stack is written in its cell, with the total above ("?" when an amount can't be read for certain); on the **Well of Souls**, the tier of each option, for the item whose name is on screen (it is named above the tiers). For **Heart of the Well**, which has modifiers of its own without tiers, it shows the range of each option and where its value falls, and one click opens the whole list (35 prefixes, 38 suffixes), which you can pin while you play. If the item isn't recognised, a message says what to do. OCR can miss or misread lines; verify the item type and result before choosing.
+- 🎨 **Alt held on an item** *(trial, off by default, not in a published version yet)*: each modifier you marked takes its mark's colour on the game's own tooltip, and the tier labels you choose (T1 and T2 by default) are drawn in gold. For a game in English. A line that isn't recognised for certain keeps the game's colour. One press of Alt reads the screen once; no key is sent, and nothing happens when the game isn't in front.
 
 **Everything else**
 

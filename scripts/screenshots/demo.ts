@@ -313,6 +313,7 @@ const settings = {
   screenReadInterval: 2,
   screenReadBest: true,
   screenReadBestColor: "#2fd6a6",
+  tooltipMarks: { enabled: false, tierLabels: true, tiers: [1, 2], tierColor: "#ffc53d", good: "#8fd6a8", fair: "#f0a65a", low: "#ff7a6b" },
   // &colors=dark: a user's own colours, hard to read on the panes (they are lightened where they are drawn).
   textColors: params.get("colors") ? { currentMods: "#5a2bd0", possibleMods: "#6b7a2a", canRoll: "#0f6b2f", destructive: "#8a1010", priceBars: "#ff2fd0" } : { currentMods: "#8888ff", possibleMods: "#c9c2ad", canRoll: "#7bc67b", destructive: "#e05a4f", priceBars: "#4f8f7b" },
   defaultCurrencies: (params.get("pick") ?? "").split(",").filter(Boolean),

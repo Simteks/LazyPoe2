@@ -21,6 +21,7 @@ const COMMANDS: &[&str] = &[
     "overlay_ready",
     "keep_screen_list",
     "update_screen_list",
+    "show_tooltip_marks",
     "show_labels",
     "hide_labels",
     "read_region",

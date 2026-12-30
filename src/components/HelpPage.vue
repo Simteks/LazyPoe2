@@ -178,6 +178,14 @@ const sections = computed<Section[]>(() => {
         "The game can be in English, French or Spanish. A line that could be two modifiers, or a name that isn't certain, gets no tier or price.",
       ].map((step) => t(step, { key: keyLabel(k?.screenRead), mod })),
     },
+    {
+      icon: "eye",
+      title: "Colours on the game's tooltip (trial)",
+      steps: [
+        "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For a game in English; tried on pictures of rare items only. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.",
+        "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. Turn it on in Options → Experimental.",
+      ].map((step) => t(step)),
+    },
     !!s?.chatCommands && {
       icon: "house",
       title: "Go to hideout",

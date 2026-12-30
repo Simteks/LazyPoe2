@@ -440,6 +440,35 @@ pub struct ItemRule {
     pub scores: Option<Vec<Option<f64>>>,
 }
 
+/// Colours on the game's own advanced tooltip, while Alt is held.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct TooltipMarks {
+    pub enabled: bool,
+    /// The tier labels ("T1") highlighted too, for these tiers and in this colour.
+    pub tier_labels: bool,
+    pub tiers: Vec<u32>,
+    pub tier_color: String,
+    /// The colours of the user's tier marks there ("#rrggbb").
+    pub good: String,
+    pub fair: String,
+    pub low: String,
+}
+
+impl Default for TooltipMarks {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            tier_labels: true,
+            tiers: vec![1, 2],
+            tier_color: "#ffc53d".into(),
+            good: "#8fd6a8".into(),
+            fair: "#f0a65a".into(),
+            low: "#ff7a6b".into(),
+        }
+    }
+}
+
 /// Item check: modifiers coloured by the active build profile's tier rules.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -759,6 +788,8 @@ pub struct Settings {
     /// The most expensive line's price label stands out, in this colour ("#rrggbb").
     pub screen_read_best: bool,
     pub screen_read_best_color: String,
+    /// Trial: tier marks coloured on the game's own tooltip while Alt is held (alt_marks.rs). Off by default.
+    pub tooltip_marks: TooltipMarks,
     pub text_colors: TextColors,
     /// Currency ids ticked in the overlay's currency bar when an item is shown (if usable on it).
     pub default_currencies: Vec<String>,
@@ -830,6 +861,7 @@ impl Default for Settings {
             screen_read_interval: 2.0,
             screen_read_best: true,
             screen_read_best_color: "#2fd6a6".into(),
+            tooltip_marks: TooltipMarks::default(),
             text_colors: TextColors::default(),
             default_currencies: BASIC_CURRENCIES.iter().map(|c| c.to_string()).collect(),
             currency_multi: false,
@@ -1858,5 +1890,21 @@ mod shortcut_tests {
         let on_disk: Settings = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!((on_disk.shortcuts.mod_check.code.as_str(), on_disk.language.as_str()), ("KeyA", "fr"));
         let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod tooltip_marks_tests {
+    use super::*;
+
+    #[test]
+    fn the_trial_is_off_until_turned_on_and_older_settings_are_kept() {
+        let old: Settings = serde_json::from_str(r#"{"screenRead":false,"language":"fr"}"#).unwrap();
+        assert_eq!(old.tooltip_marks, TooltipMarks::default());
+        assert!(!old.tooltip_marks.enabled && !old.screen_read && old.language == "fr");
+        assert_eq!((old.tooltip_marks.tier_labels, old.tooltip_marks.tiers.as_slice()), (true, &[1, 2][..]));
+        // One value saved: the others keep their default.
+        let on: Settings = serde_json::from_str(r#"{"tooltipMarks":{"enabled":true}}"#).unwrap();
+        assert_eq!(on.tooltip_marks, TooltipMarks { enabled: true, ..Default::default() });
     }
 }

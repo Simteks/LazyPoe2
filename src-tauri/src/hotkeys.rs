@@ -274,6 +274,9 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
             _ => None,
         };
         let injected = info.flags & LLMHF_INJECTED != 0;
+        if !injected && (button.is_some() || matches!(msg, WM_MOUSEWHEEL | WM_MOUSEHWHEEL)) {
+            crate::alt_marks::cancel();
+        }
         if !injected && matches!(msg, WM_MOUSEWHEEL | WM_MOUSEHWHEEL) {
             crate::labels::note_input();
         }
@@ -389,6 +392,8 @@ static KEYBOARD_HOOK: AtomicBool = AtomicBool::new(false);
 /// they're released (Ctrl let go first, the repeats of D would move the character).
 static SWALLOW_REPEATS: [AtomicBool; 256] = [const { AtomicBool::new(false) }; 256];
 
+const LEFT_ALT: u32 = 0xA4;
+
 /// Ctrl, Alt, Shift: the keyboard says which side (0xA0–0xA5), the bindings say neither.
 fn either_side(vk: u32) -> u32 {
     match vk {
@@ -410,6 +415,13 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
         // SAFETY: for WH_KEYBOARD_LL, lparam points to a KBDLLHOOKSTRUCT.
         let info = unsafe { &*(lparam.0 as *const KBDLLHOOKSTRUCT) };
         if info.flags.0 & LLKHF_INJECTED.0 == 0 {
+            // Watched only: the event goes on to the game and Windows as it is.
+            match (info.vkCode, HOOK_APP.get()) {
+                (LEFT_ALT, Some(app)) => crate::alt_marks::alt_down(app),
+                _ => {
+                    crate::alt_marks::cancel();
+                }
+            }
             let slot = &SWALLOW_REPEATS[(info.vkCode & 0xFF) as usize];
             if let Some(app) = HOOK_APP.get() {
                 let pressed: Vec<_> = active_bindings(app)
@@ -447,6 +459,9 @@ unsafe extern "system" fn keyboard_proc(code: i32, wparam: WPARAM, lparam: LPARA
         // SAFETY: for WH_KEYBOARD_LL, lparam points to a KBDLLHOOKSTRUCT.
         let info = unsafe { &*(lparam.0 as *const KBDLLHOOKSTRUCT) };
         if info.flags.0 & LLKHF_INJECTED.0 == 0 {
+            if info.vkCode == LEFT_ALT {
+                crate::alt_marks::alt_up();
+            }
             RELEASED_BY_COPY[(either_side(info.vkCode) & 0xFF) as usize].store(false, Ordering::SeqCst);
             SWALLOW_REPEATS[(info.vkCode & 0xFF) as usize].store(false, Ordering::SeqCst);
         }

@@ -1132,6 +1132,17 @@ export const ZH_HANT: Record<string, string> = {
   "Show the map check for waystones and tablets": "對換界石與碑牌顯示地圖檢查",
   "With the mod check shortcut, a waystone or tablet opens on its map check: bricks (can't run it) in red, dangerous modifiers in orange, wanted ones in green. Tabs switch to crafting or price. Click a modifier in the overlay, or here, to mark it.":
     "使用詞綴檢查快捷鍵時，換界石或碑牌會開啟地圖檢查：無法進行的為紅色、危險的詞綴為橘色、想要的為綠色。分頁可切換到製作或價格。點擊疊加視窗中或這裡的詞綴即可標記。",
+  "Colour the game's own tooltip while Alt is held (trial)": "按住 Alt 時為遊戲的物品說明上色（試用）",
+  "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For a game in English; tried on pictures of rare items only. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.": "將游標移到物品上並按住 Alt：在「選項 → 物品檢查」中標記過的每個詞綴，會在遊戲的物品說明上顯示其標記的顏色。適用於英文版遊戲；只用稀有物品的圖片測試過。無法確定辨識的行會保留遊戲的顏色。每按一次 Alt 只讀取畫面一次：要看另一件物品，請放開 Alt 再按一次。LazyPoe2 不會送出任何按鍵，遊戲不在最前方時也不會做任何事。",
+  "Highlight the tier labels (T1, T2…)": "醒目顯示階層標籤（T1、T2…）",
+  "Colour of the tier labels": "階層標籤的顏色",
+  "At the right of the game's tooltip, whether the modifier is marked or not. Tiers to highlight:": "位於遊戲物品說明的右側，不論詞綴是否已標記。要醒目顯示的階層：",
+  "Colours of your marks on the game's tooltip": "你的標記在遊戲物品說明上的顏色",
+  "★ good tiers": "★ 好的階層",
+  "⚠ fair tiers": "⚠ 普通的階層",
+  "⛔ low tiers": "⛔ 低的階層",
+  "Colours on the game's tooltip (trial)": "遊戲物品說明上的顏色（試用）",
+  "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. Turn it on in Options → Experimental.": "將游標移到物品上並按住 Alt：遊戲的物品說明會顯示你的階層標記顏色，並突顯最好的階層。請在「選項 → 實驗性」中開啟。",
   "Read the screen ({key})": "讀取畫面（{key}）",
   "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune beside its line, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
     "用於無法複製的內容。在靈魂之井：顯示畫面上物品每個選項的階層。在符文塑形典籍：在每行旁顯示每個符文的價格，直到您按下按鍵、點擊或捲動（最多 10 秒）。LazyPoe2 僅在您按下按鍵時以 Windows 的文字辨識讀取畫面，不會向遊戲傳送任何內容。關閉後，該按鍵會還給遊戲。",

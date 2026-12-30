@@ -4,6 +4,7 @@ import { onMounted, onUnmounted, ref } from "vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { chosenBestColor, getSettings, saveSettings, themeColor, type Changes, type Settings } from "../settings";
 import { t } from "../i18n";
+import TooltipMarkSettings from "./TooltipMarkSettings.vue";
 import UnreadGameNote from "./UnreadGameNote.vue";
 
 const settings = ref<Settings | null>(null);
@@ -77,6 +78,7 @@ onUnmounted(() => unlisten?.());
         <span class="help">{{ t("Its price label is drawn in this colour, so the best reward of a list (tome, stash tab…) shows at a glance.") }}</span>
       </span>
     </label>
+    <TooltipMarkSettings v-if="settings.tooltipMarks" :marks="settings.tooltipMarks" @saved="settings = $event" />
   </section>
 </template>
 

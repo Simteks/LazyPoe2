@@ -1,0 +1,561 @@
+//! Reads the game's advanced item tooltip (Alt held) in one screenshot: finds its frame, wherever it
+//! is, reads its text with Windows' OCR and its tier column ("T1"…"T13") with the shapes of the
+//! game's own digits, which Windows' OCR can't read when they stand alone. Images only: no input, no
+//! window, nothing sent. Which modifier each line is, and its colour, is decided in tooltip-marks.ts.
+//!
+//! Everything below the frame search works at the size of a 1440 px high game window.
+
+use serde::Serialize;
+
+use crate::ocr::{self, Image, Line};
+use crate::win::Rect;
+
+/// One entry of the tier column.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Tier {
+    /// The middle of its letters.
+    pub y: i32,
+    /// None: something else than a tier (an implicit's "I", a league's mark, the cursor over it).
+    pub tier: Option<u32>,
+}
+
+/// A tooltip read, its positions in pixels of a 1440 px high game, from the frame's top left corner.
+#[derive(Clone, Debug, Serialize)]
+pub struct Tooltip {
+    pub width: i32,
+    /// The same text read three times, from the one screenshot treated differently: each misses lines now and then.
+    pub reads: Vec<Vec<Line>>,
+    pub tiers: Vec<Tier>,
+}
+
+/// The tier column's digits, 0 to 9: 8 × 12 grey levels, then the top and bottom from the baseline
+/// (negative: above it) and the width, in digit heights. Averages of the game's own text at 1440 px.
+struct Glyph {
+    top: f32,
+    bottom: f32,
+    width: f32,
+    grey: [u8; 96],
+}
+#[rustfmt::skip]
+const DIGITS: [Glyph; 10] = [
+    // 0
+    Glyph { top: -1.000, bottom: 0.000, width: 0.667, grey: [
+        0, 20, 99, 227, 255, 206, 73, 7, 18, 155, 253, 173, 173, 255, 224, 44, 49, 248, 162, 20, 22, 167, 255, 177,
+        177, 253, 100, 0, 0, 103, 255, 255, 255, 194, 41, 0, 0, 45, 198, 255, 255, 194, 41, 0, 0, 2, 155, 255,
+        255, 194, 41, 0, 0, 0, 153, 255, 255, 215, 62, 0, 0, 0, 153, 255, 254, 254, 101, 0, 0, 48, 201, 254,
+        204, 255, 143, 14, 0, 88, 241, 174, 84, 255, 234, 73, 31, 194, 224, 44, 10, 133, 255, 224, 214, 227, 95, 7,
+    ] },
+    // 1
+    Glyph { top: -1.000, bottom: 0.000, width: 0.467, grey: [
+        0, 0, 32, 48, 108, 205, 225, 45, 102, 102, 198, 247, 255, 255, 251, 224, 255, 252, 170, 117, 168, 255, 251, 224,
+        51, 50, 23, 5, 109, 255, 251, 224, 0, 0, 0, 0, 109, 255, 251, 224, 0, 0, 0, 0, 109, 255, 251, 224,
+        0, 0, 0, 0, 109, 255, 251, 224, 0, 0, 0, 0, 109, 255, 251, 224, 0, 0, 0, 0, 109, 255, 251, 224,
+        0, 0, 0, 0, 109, 255, 251, 224, 0, 0, 0, 0, 109, 255, 251, 224, 0, 0, 0, 0, 109, 255, 253, 244,
+    ] },
+    // 2
+    Glyph { top: -1.000, bottom: 0.000, width: 0.667, grey: [
+        10, 104, 226, 249, 245, 144, 27, 2, 113, 255, 194, 137, 173, 255, 184, 27, 109, 205, 64, 0, 50, 252, 255, 51,
+        9, 34, 8, 0, 45, 238, 255, 51, 0, 0, 0, 0, 46, 239, 244, 47, 0, 0, 0, 0, 82, 255, 162, 20,
+        0, 0, 0, 0, 205, 217, 64, 0, 0, 0, 0, 142, 241, 118, 8, 0, 0, 5, 82, 230, 162, 0, 0, 0,
+        5, 68, 200, 170, 0, 0, 0, 0, 63, 208, 247, 171, 153, 153, 153, 152, 202, 255, 255, 255, 255, 255, 255, 198,
+    ] },
+    // 3
+    Glyph { top: -1.000, bottom: 0.133, width: 0.667, grey: [
+        15, 122, 230, 248, 247, 158, 40, 3, 98, 255, 165, 95, 135, 255, 207, 35, 47, 153, 40, 0, 46, 241, 255, 51,
+        0, 0, 0, 0, 50, 253, 200, 33, 0, 0, 2, 18, 207, 198, 53, 3, 0, 0, 23, 142, 246, 232, 133, 18,
+        0, 0, 0, 3, 114, 255, 255, 82, 0, 0, 0, 0, 22, 167, 255, 223, 0, 0, 0, 0, 20, 162, 255, 193,
+        0, 0, 0, 0, 64, 238, 247, 67, 0, 1, 43, 98, 227, 229, 124, 16, 163, 181, 211, 250, 170, 57, 12, 0,
+    ] },
+    // 4
+    Glyph { top: -1.000, bottom: 0.133, width: 0.800, grey: [
+        0, 0, 0, 0, 135, 255, 0, 0, 0, 0, 0, 66, 255, 255, 0, 0, 0, 0, 17, 180, 234, 255, 0, 0,
+        0, 0, 128, 194, 152, 255, 0, 0, 0, 9, 232, 90, 152, 255, 0, 0, 0, 157, 172, 2, 152, 255, 0, 0,
+        49, 219, 64, 0, 152, 255, 0, 0, 111, 254, 131, 131, 221, 255, 131, 111, 181, 239, 239, 239, 255, 255, 234, 153,
+        29, 40, 40, 40, 170, 255, 38, 12, 0, 0, 0, 0, 152, 255, 0, 0, 0, 0, 0, 0, 152, 255, 0, 0,
+    ] },
+    // 5
+    Glyph { top: -1.000, bottom: 0.133, width: 0.533, grey: [
+        48, 228, 228, 228, 228, 228, 228, 246, 194, 255, 161, 161, 161, 161, 161, 105, 217, 255, 11, 11, 11, 11, 11, 0,
+        235, 255, 27, 0, 0, 0, 0, 0, 240, 240, 199, 193, 195, 168, 15, 0, 0, 0, 61, 140, 198, 255, 255, 94,
+        0, 0, 0, 0, 33, 255, 255, 255, 0, 0, 0, 0, 0, 219, 255, 255, 0, 0, 0, 0, 0, 230, 255, 255,
+        0, 0, 0, 0, 30, 253, 255, 223, 0, 0, 67, 105, 253, 255, 172, 4, 180, 180, 228, 255, 189, 75, 16, 0,
+    ] },
+    // 6
+    Glyph { top: -1.133, bottom: 0.000, width: 0.667, grey: [
+        0, 0, 45, 152, 255, 255, 218, 97, 0, 60, 213, 255, 109, 105, 105, 196, 33, 200, 249, 73, 1, 0, 0, 18,
+        73, 255, 167, 22, 0, 0, 0, 0, 185, 255, 111, 15, 85, 74, 32, 3, 255, 255, 218, 171, 179, 243, 255, 123,
+        255, 255, 131, 10, 14, 144, 255, 255, 255, 255, 102, 0, 0, 54, 207, 255, 253, 255, 102, 0, 0, 40, 193, 255,
+        163, 255, 121, 6, 0, 44, 197, 252, 46, 240, 244, 80, 5, 103, 241, 157, 12, 128, 246, 218, 183, 220, 147, 15,
+    ] },
+    // 7
+    Glyph { top: -1.000, bottom: 0.133, width: 0.733, grey: [
+        218, 212, 154, 145, 145, 145, 145, 80, 139, 247, 255, 255, 255, 255, 255, 120, 7, 28, 30, 30, 30, 235, 225, 52,
+        0, 0, 0, 0, 50, 239, 141, 1, 0, 0, 0, 2, 151, 231, 71, 0, 0, 0, 0, 56, 218, 186, 0, 0,
+        0, 0, 0, 96, 255, 66, 0, 0, 0, 0, 20, 232, 204, 16, 0, 0, 0, 0, 88, 255, 95, 0, 0, 0,
+        0, 4, 199, 204, 42, 0, 0, 0, 0, 76, 231, 140, 0, 0, 0, 0, 26, 183, 236, 32, 0, 0, 0, 0,
+    ] },
+    // 8
+    Glyph { top: -1.133, bottom: 0.000, width: 0.733, grey: [
+        4, 48, 172, 247, 248, 172, 40, 0, 47, 217, 171, 97, 98, 241, 172, 20, 107, 255, 55, 0, 0, 169, 224, 51,
+        105, 255, 136, 0, 0, 194, 169, 18, 57, 234, 249, 143, 111, 199, 35, 0, 0, 88, 238, 255, 255, 87, 0, 0,
+        0, 90, 231, 202, 255, 237, 90, 0, 87, 236, 54, 10, 130, 250, 248, 74, 204, 183, 22, 0, 0, 136, 255, 136,
+        249, 173, 19, 0, 0, 58, 255, 133, 161, 241, 105, 0, 42, 183, 224, 51, 32, 190, 239, 180, 210, 226, 73, 7,
+    ] },
+    // 9
+    Glyph { top: -1.000, bottom: 0.133, width: 0.667, grey: [
+        0, 30, 147, 242, 254, 183, 57, 8, 30, 192, 186, 110, 134, 253, 226, 41, 144, 253, 104, 1, 6, 120, 255, 198,
+        255, 243, 90, 0, 0, 96, 249, 255, 255, 244, 91, 0, 0, 90, 243, 255, 255, 255, 115, 4, 0, 90, 243, 255,
+        128, 255, 214, 154, 149, 195, 251, 255, 12, 112, 195, 194, 181, 174, 247, 255, 0, 0, 0, 0, 0, 102, 255, 218,
+        6, 0, 0, 0, 25, 178, 253, 74, 133, 80, 41, 53, 135, 255, 182, 27, 116, 237, 210, 218, 254, 181, 30, 0,
+    ] },
+];
+
+type Corner = (i32, i32, i32, i32);
+
+fn rgb(image: &Image, x: i32, y: i32) -> (i32, i32, i32) {
+    let i = ((y * image.width + x) * 4) as usize;
+    let p = &image.pixels[i..i + 3];
+    (p[2] as i32, p[1] as i32, p[0] as i32)
+}
+
+/// The dull gold of the tooltip's thin frame.
+fn is_frame((r, g, b): (i32, i32, i32)) -> bool {
+    (40..=175).contains(&r) && r >= g && g >= b && (14..=80).contains(&(r - b)) && (r - g) * 3 <= r
+}
+
+/// Black, however bright the game is set.
+fn is_black((r, g, b): (i32, i32, i32), beside: i32) -> bool {
+    r.max(g).max(b) <= (beside / 4).clamp(14, 32)
+}
+
+/// Upright lines of the frame: gold, with black right beside it on the `side` of the text.
+fn frame_sides(image: &Image, side: i32, s: f32) -> Vec<(i32, i32, i32)> {
+    let (gap, least) = ((70.0 * s) as i32, (180.0 * s) as i32);
+    let mut found = Vec::new();
+    // Per column: top, last row and rows seen of the run going on.
+    let mut runs = vec![(-1i32, 0i32, 0i32); image.width as usize];
+    let mut close = |x: usize, (top, last, seen): (i32, i32, i32)| {
+        if top >= 0 && last - top >= least && seen * 4 >= (last - top) * 3 {
+            found.push((x as i32, top, last));
+        }
+    };
+    for y in 0..image.height {
+        let row = &image.pixels[(y * image.width * 4) as usize..((y + 1) * image.width * 4) as usize];
+        for x in 3..(image.width - 3) as usize {
+            // The red level alone rules most pixels out.
+            if !(40..=175).contains(&row[x * 4 + 2]) {
+                continue;
+            }
+            let here = rgb(image, x as i32, y);
+            let black = |n: i32| is_black(rgb(image, x as i32 + side * n, y), here.0);
+            if !is_frame(here) || !(black(2) || black(3)) {
+                continue;
+            }
+            let run = &mut runs[x];
+            // A few specks above the frame aren't its top.
+            let speck = run.0 >= 0 && run.2 < gap / 2 && (y - run.1) * 4 > gap;
+            if run.0 >= 0 && (speck || y - run.1 > gap) {
+                close(x, *run);
+                *run = (-1, 0, 0);
+            }
+            if run.0 < 0 {
+                *run = (y, y, 0);
+            }
+            run.1 = y;
+            run.2 += 1;
+        }
+    }
+    for (x, run) in runs.into_iter().enumerate() {
+        close(x, run);
+    }
+    found
+}
+
+/// The frames of the image that could be a tooltip's (left, top, right, bottom).
+fn frames(image: &Image, s: f32) -> Vec<Corner> {
+    let (left, right) = (frame_sides(image, 1, s), frame_sides(image, -1, s));
+    let near = (4.0 * s) as i32 + 2;
+    let mut out: Vec<Corner> = Vec::new();
+    for l in &left {
+        for r in &right {
+            let width = (r.0 - l.0) as f32;
+            if !(300.0 * s..=1300.0 * s).contains(&width) || (l.2 - r.2).abs() > near || (l.1 - r.1).abs() > (120.0 * s) as i32 {
+                continue;
+            }
+            let bottom = l.2.max(r.2);
+            let (mut on, mut all) = (0, 0);
+            for x in (l.0 + 4..r.0 - 4).step_by(3) {
+                all += 1;
+                if ((bottom - 3).max(0)..=(bottom + 3).min(image.height - 1)).any(|y| is_frame(rgb(image, x, y))) {
+                    on += 1;
+                }
+            }
+            if on * 100 < all * 92 {
+                continue;
+            }
+            let new = (l.0, l.1.min(r.1), r.0, bottom);
+            match out.iter_mut().find(|o| (o.0 - new.0).abs() <= near && (o.2 - new.2).abs() <= near && (o.3 - new.3).abs() <= near) {
+                Some(o) => *o = (o.0.min(new.0), o.1.min(new.1), o.2.max(new.2), o.3.max(new.3)),
+                None => out.push(new),
+            }
+        }
+    }
+    out
+}
+
+/// This part of the image as it is.
+pub fn part(image: &Image, area: Rect) -> Image {
+    crop(image, (area.left, area.top, area.left + area.width, area.top + area.height), 1.0)
+}
+
+/// This part of the image, at the size it has in a 1440 px high game.
+fn crop(image: &Image, (l, t, r, b): Corner, s: f32) -> Image {
+    let (w, h) = (((r - l) as f32 / s).round() as i32, ((b - t) as f32 / s).round() as i32);
+    let mut pixels = vec![255u8; (w * h * 4) as usize];
+    let source = |x: i32, y: i32, c: usize| {
+        let (x, y) = (x.clamp(l, r - 1), y.clamp(t, b - 1));
+        image.pixels[((y * image.width + x) * 4) as usize + c] as f32
+    };
+    let same = (s - 1.0).abs() < 0.005;
+    // Each pixel is the average of what it covers, or a blend of its neighbours when enlarged.
+    let reach = |n: i32, from: i32| {
+        let middle = (n as f32 + 0.5) * s - 0.5 + from as f32;
+        let half = s.max(1.0);
+        let mut parts = Vec::with_capacity(4);
+        let mut total = 0.0;
+        for k in (middle - half).floor() as i32..=(middle + half).ceil() as i32 {
+            let weight = (1.0 - (k as f32 - middle).abs() / half).max(0.0);
+            if weight > 0.0 {
+                parts.push((k, weight));
+                total += weight;
+            }
+        }
+        parts.iter_mut().for_each(|p| p.1 /= total);
+        parts
+    };
+    let columns: Vec<_> = (0..w).map(|x| reach(x, l)).collect();
+    for y in 0..h {
+        if same {
+            let from = (((y + t) * image.width + l) * 4) as usize;
+            let to = (y * w * 4) as usize;
+            pixels[to..to + (w * 4) as usize].copy_from_slice(&image.pixels[from..from + (w * 4) as usize]);
+            continue;
+        }
+        let rows = reach(y, t);
+        for x in 0..w {
+            for c in 0..3 {
+                let mut v = 0.0;
+                for &(sy, wy) in &rows {
+                    for &(sx, wx) in &columns[x as usize] {
+                        v += source(sx, sy, c) * wx * wy;
+                    }
+                }
+                pixels[((y * w + x) * 4) as usize + c] = v.round() as u8;
+            }
+        }
+    }
+    Image { width: w, height: h, pixels }
+}
+
+/// Grey levels, everything as dark as the game seen through the tooltip being black.
+struct Grey {
+    width: i32,
+    height: i32,
+    levels: Vec<u8>,
+}
+
+impl Grey {
+    fn of(image: &Image, (l, t, r, b): Corner, black: i32, white: i32) -> Grey {
+        let (width, height) = (r - l, b - t);
+        let mut levels = Vec::with_capacity((width * height).max(0) as usize);
+        for y in t..b {
+            for x in l..r {
+                let (red, green, blue) = rgb(image, x, y);
+                let v = red.max(green).max(blue);
+                levels.push(((v - black) * 255 / (white - black)).clamp(0, 255) as u8);
+            }
+        }
+        Grey { width, height, levels }
+    }
+    fn at(&self, x: i32, y: i32) -> u8 {
+        if x < 0 || y < 0 || x >= self.width || y >= self.height { 0 } else { self.levels[(y * self.width + x) as usize] }
+    }
+    fn erase(&mut self, x: i32, y: i32) {
+        if x >= 0 && y >= 0 && x < self.width && y < self.height {
+            self.levels[(y * self.width + x) as usize] = 0;
+        }
+    }
+    /// The lines under the game's keywords, longer than any stroke of a letter.
+    fn without_underlines(mut self) -> Grey {
+        for y in 0..self.height {
+            let mut from = -1;
+            for x in 0..=self.width {
+                let on = x < self.width && self.at(x, y) > 90;
+                if on && from < 0 {
+                    from = x;
+                } else if !on && from >= 0 {
+                    if x - from >= 17 {
+                        (from..x).for_each(|k| self.erase(k, y));
+                    }
+                    from = -1;
+                }
+            }
+        }
+        self
+    }
+    fn image(&self) -> Image {
+        let pixels = self.levels.iter().flat_map(|&v| [v, v, v, 255]).collect();
+        Image { width: self.width, height: self.height, pixels }
+    }
+    /// The box of what is drawn in this part.
+    fn ink(&self, (l, t, r, b): Corner, level: u8) -> Option<Corner> {
+        let mut found: Option<Corner> = None;
+        for y in t..b {
+            for x in l..r {
+                if self.at(x, y) > level {
+                    let f = found.get_or_insert((x, y, x + 1, y + 1));
+                    *f = (f.0.min(x), f.1, f.2.max(x + 1), y + 1);
+                }
+            }
+        }
+        found
+    }
+}
+
+const INK: u8 = 110;
+
+/// The tier column, looked at for a normal, a darker and a brighter game: the fullest answer.
+fn read_tiers(tooltip: &Image) -> Vec<Tier> {
+    let mut best: Vec<Tier> = Vec::new();
+    for (black, white) in [(95, 170), (80, 145), (70, 120), (115, 195)] {
+        let read = tier_column(tooltip, black, white);
+        let known = |tiers: &[Tier]| tiers.iter().filter(|t| t.tier.is_some()).count();
+        if known(&read) > known(&best) {
+            best = read;
+        }
+    }
+    best
+}
+
+/// The width of the tier column.
+const SIDE: i32 = 62;
+
+/// One entry per group of rows with something bright.
+fn tier_column(tooltip: &Image, black: i32, white: i32) -> Vec<Tier> {
+    let (w, h) = (tooltip.width, tooltip.height);
+    let top = 84;
+    if w < SIDE || h < top + 30 {
+        return Vec::new();
+    }
+    let column = Grey::of(tooltip, (w - SIDE, top, w - 5, h - 6), black, white);
+    let mut tiers = Vec::new();
+    let mut from = -1;
+    for y in 0..=column.height {
+        let on = y < column.height && (0..column.width).any(|x| column.at(x, y) > INK);
+        if on && from < 0 {
+            from = y;
+        } else if !on && from >= 0 {
+            // Too small for a letter: noise. Too tall: the cursor.
+            if (7..=22).contains(&(y - from))
+                && let Some(ink) = column.ink((0, from, column.width, y), INK)
+            {
+                tiers.push(Tier { y: top + from + 6, tier: read_tier(&column, ink) });
+            }
+            from = -1;
+        }
+    }
+    tiers
+}
+
+/// "T" and one or two digits, or None.
+fn read_tier(column: &Grey, (l, t, r, b): Corner) -> Option<u32> {
+    let tall = b - t;
+    // The T's stem: the longest upright stroke of its first part.
+    let stem = |x: i32| {
+        let (mut run, mut best, mut end) = (0, 0, t);
+        for y in t..b {
+            if column.at(x, y) > INK {
+                run += 1;
+                if run > best {
+                    (best, end) = (run, y + 1);
+                }
+            } else {
+                run = 0;
+            }
+        }
+        (best, end)
+    };
+    let (mut at, mut longest, mut baseline) = (-1, 0, 0);
+    for x in l + 1..l + tall * 6 / 10 {
+        let (length, end) = stem(x);
+        if length > longest {
+            (at, longest, baseline) = (x, length, end);
+        }
+    }
+    let cap = (baseline - t) as f32;
+    // The T's bar reaches left of its stem (an implicit's "I" has none).
+    if at < 0 || longest * 10 < tall * 7 || !(9.0..=15.0).contains(&cap) || ((at - l) as f32) < cap * 0.12 {
+        return None;
+    }
+    // The T goes away: its bar up to its right end, and its stem.
+    let mut digits = Grey { width: column.width, height: column.height, levels: column.levels.clone() };
+    let mut bar = at;
+    while bar < r && ((bar - at) as f32) < cap * 0.45 && (0..2).any(|n| column.at(bar + 1, t + n) > 60) {
+        bar += 1;
+    }
+    for x in l - 1..=bar {
+        (t - 1..t + ((cap * 0.17).round() as i32).max(2)).for_each(|y| digits.erase(x, y));
+    }
+    for x in l - 1..=at + ((cap * 0.1).round() as i32).max(1) {
+        (t..b).for_each(|y| digits.erase(x, y));
+    }
+    let mut number = String::new();
+    let mut from = -1;
+    for x in at + 1..=r + 3 {
+        let on = x < r + 3 && (t..b + 2).any(|y| digits.at(x, y) > 70);
+        if on && from < 0 {
+            from = x;
+        } else if !on && from >= 0 {
+            let ink = digits.ink((from, t, x, b + 2), 70)?;
+            if (ink.3 - ink.1) as f32 > cap * 0.5 {
+                number.push(read_digit(&digits, ink, baseline, cap * 10.0 / 12.0)?);
+            }
+            from = -1;
+        }
+    }
+    if number.len() > 2 || number.starts_with('0') {
+        return None;
+    }
+    number.parse().ok()
+}
+
+/// The digit drawn in this box, when one is clearly the closest.
+fn read_digit(grey: &Grey, (l, t, r, b): Corner, baseline: i32, unit: f32) -> Option<char> {
+    let (cols, rows) = (8, 12);
+    let mut drawn = [0f32; 96];
+    let (step_x, step_y) = ((r - l) as f32 / cols as f32, (b - t) as f32 / rows as f32);
+    for j in 0..rows {
+        for i in 0..cols {
+            let (x0, x1) = (l as f32 + i as f32 * step_x, l as f32 + (i + 1) as f32 * step_x);
+            let (y0, y1) = (t as f32 + j as f32 * step_y, t as f32 + (j + 1) as f32 * step_y);
+            let mut sum = 0.0;
+            for y in y0.floor() as i32..y1.ceil() as i32 {
+                for x in x0.floor() as i32..x1.ceil() as i32 {
+                    let covered = (x1.min(x as f32 + 1.0) - x0.max(x as f32)).max(0.0) * (y1.min(y as f32 + 1.0) - y0.max(y as f32)).max(0.0);
+                    sum += grey.at(x, y) as f32 * covered;
+                }
+            }
+            drawn[j * cols + i] = sum / (step_x * step_y);
+        }
+    }
+    let (top, bottom, width) = ((t - baseline) as f32 / unit, (b - baseline) as f32 / unit, (r - l) as f32 / unit);
+    let mut scores: Vec<(f32, usize)> = DIGITS
+        .iter()
+        .enumerate()
+        .map(|(digit, g)| {
+            let place = 0.5 * (top - g.top).abs() + 0.5 * (bottom - g.bottom).abs() + 0.3 * (width - g.width).abs();
+            (alike(&drawn, &g.grey) - place, digit)
+        })
+        .collect();
+    scores.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let (best, second) = (scores[0], scores[1]);
+    (best.0 >= 0.45 && best.0 - second.0 >= 0.12).then(|| (b'0' + best.1 as u8) as char)
+}
+
+/// How alike two pictures are, whatever their brightness: 1 for the same one.
+fn alike(a: &[f32; 96], b: &[u8; 96]) -> f32 {
+    let (mean_a, mean_b) = (a.iter().sum::<f32>() / 96.0, b.iter().map(|&v| v as f32).sum::<f32>() / 96.0);
+    let (mut both, mut only_a, mut only_b) = (0.0, 0.0, 0.0);
+    for (x, y) in a.iter().zip(b) {
+        let (x, y) = (x - mean_a, *y as f32 - mean_b);
+        both += x * y;
+        only_a += x * x;
+        only_b += y * y;
+    }
+    both / (only_a * only_b).sqrt().max(1.0)
+}
+
+/// How far the cursor may be from the tooltip of the item it is on (the largest items are 2 × 4 cells).
+const REACH: f32 = 320.0;
+
+/// The advanced tooltip near the cursor, in the image's pixels, with its tier column. None without one,
+/// and with two (an equipped item to compare with): which one is the hovered item's isn't known.
+pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Option<(Rect, Image, Vec<Tier>)> {
+    let mut found = Vec::new();
+    // Frames that share a right side share their tier column.
+    let mut columns: Vec<(Corner, Vec<Tier>)> = Vec::new();
+    for frame in frames(image, s) {
+        let side = (frame.2 - (SIDE as f32 * s).round() as i32, frame.1, frame.2, frame.3);
+        let tiers = match columns.iter().find(|(c, _)| *c == side) {
+            Some((_, tiers)) => tiers.clone(),
+            None => {
+                let tiers = read_tiers(&crop(image, side, s));
+                columns.push((side, tiers.clone()));
+                tiers
+            }
+        };
+        if tiers.iter().any(|t| t.tier.is_some()) {
+            found.push((frame, tiers));
+        }
+    }
+    // Lines of the stash can pass for the side of a frame: of two that overlap, the fullest, then the largest.
+    let size = |(l, t, r, b): Corner| (r - l) * (b - t);
+    found.sort_by_key(|(frame, tiers)| std::cmp::Reverse((tiers.iter().filter(|t| t.tier.is_some()).count(), size(*frame))));
+    if found.is_empty() {
+        return None;
+    }
+    let (frame, tiers) = found.swap_remove(0);
+    let (l, t, r, b) = frame;
+    if found.iter().any(|((l2, t2, r2, b2), ..)| *l2 >= r || *r2 <= l || *t2 >= b || *b2 <= t) {
+        return None;
+    }
+    let away = (l - cursor.0).max(cursor.0 - r).max(0).max((t - cursor.1).max(cursor.1 - b));
+    (away as f32 <= REACH * s).then_some((Rect { left: l, top: t, width: r - l, height: b - t }, crop(image, frame, s), tiers))
+}
+
+/// The tooltip's text, read from the image as it is, and with the game behind it taken away, as is and enlarged.
+pub fn read(tooltip: &Image, tiers: Vec<Tier>) -> Result<Tooltip, String> {
+    let clean = Grey::of(tooltip, (0, 0, tooltip.width, tooltip.height), 100, 200).without_underlines().image();
+    let (first, others) = std::thread::scope(|scope| {
+        let others = [(tooltip, 1), (&clean, 2)].map(|(image, enlarged)| scope.spawn(move || ocr::read(image, "en", enlarged, (0, 0))));
+        (ocr::read(&clean, "en", 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
+    });
+    let mut reads = vec![first?];
+    reads.extend(others);
+    Ok(Tooltip { width: tooltip.width, reads, tiers })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Reads saved screenshots (private, never in the repository): `TOOLTIP_IMAGES=folder TOOLTIP_OUT=file.json
+    /// cargo test tooltip -- --ignored --nocapture`. A name ending in "@1080" is a 1080 px high game's.
+    #[test]
+    #[ignore]
+    fn reads_saved_tooltips() {
+        let folder = std::env::var("TOOLTIP_IMAGES").expect("TOOLTIP_IMAGES");
+        let mut out = serde_json::Map::new();
+        let mut files: Vec<_> = std::fs::read_dir(folder).unwrap().map(|f| f.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "png")).collect();
+        files.sort();
+        for path in files {
+            let name = path.file_stem().unwrap().to_string_lossy().to_string();
+            let height: f32 = name.rsplit_once('@').and_then(|(_, h)| h.parse().ok()).unwrap_or(1440.0);
+            let image = ocr::load(&std::fs::read(&path).unwrap()).unwrap();
+            let found = frames(&image, height / 1440.0).len();
+            // The cursor's place isn't known in a file: anywhere near.
+            let start = std::time::Instant::now();
+            let s = height / 1440.0;
+            let read = find(&image, (image.width / 2, image.height / 2), s).map(|(place, tooltip, tiers)| {
+                let search = start.elapsed().as_millis();
+                let read = read(&tooltip, tiers).unwrap();
+                serde_json::json!({ "x": place.left, "y": place.top, "width": place.width, "height": place.height, "scale": s, "search": search as u64, "ms": start.elapsed().as_millis() as u64, "tooltip": read })
+            });
+            println!("{name}: {found} frame(s), {}", read.as_ref().map_or("nothing read".into(), |r| format!("{} ms", r["ms"])));
+            out.insert(name, read.unwrap_or_default());
+        }
+        if let Ok(file) = std::env::var("TOOLTIP_OUT") {
+            std::fs::write(file, serde_json::to_string(&out).unwrap()).unwrap();
+        }
+    }
+}

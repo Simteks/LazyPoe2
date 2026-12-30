@@ -80,6 +80,12 @@ const features = computed<Feature[]>(() => {
       key: keys?.screenRead,
       text: "On the Runeshape tome, each rune's price. In your Currency tab, what each stack is worth. At the Well of Souls, the tier of each option, and the whole list of modifiers of Heart of the Well. Experimental: it reads the screen (Windows OCR) and may miss or misread a line.",
     },
+    {
+      icon: "eye",
+      name: "Colours on the game's tooltip (trial)",
+      noKey: true,
+      text: "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. Turn it on in Options → Experimental.",
+    },
     !!s?.chatCommands && {
       icon: "house",
       name: "Go to hideout",

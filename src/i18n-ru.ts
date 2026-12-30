@@ -1253,6 +1253,17 @@ export const RU: Record<string, string> = {
     "Показывать проверку карты для путевых камней и плиток",
   "With the mod check shortcut, a waystone or tablet opens on its map check: bricks (can't run it) in red, dangerous modifiers in orange, wanted ones in green. Tabs switch to crafting or price. Click a modifier in the overlay, or here, to mark it.":
     "По клавише проверки свойств путевой камень или плитка открывается на проверке карты: непроходимые свойства красным, опасные оранжевым, нужные зелёным. Вкладки переключают на крафт или цену. Щёлкните свойство в оверлее или здесь, чтобы отметить его.",
+  "Colour the game's own tooltip while Alt is held (trial)": "Окрашивать описание предмета в игре, пока зажат Alt (проба)",
+  "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For a game in English; tried on pictures of rare items only. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.": "Зажмите Alt, наведя курсор на предмет: каждое свойство, отмеченное в «Настройки → Проверка предмета», получает цвет своей отметки прямо в описании игры. Для игры на английском; проверено только на снимках редких предметов. Строка, которая не распознана наверняка, сохраняет цвет игры. Каждое нажатие Alt читает экран один раз: для другого предмета отпустите Alt и нажмите снова. LazyPoe2 не отправляет никаких клавиш и ничего не делает, когда игра не на переднем плане.",
+  "Highlight the tier labels (T1, T2…)": "Выделять метки тиров (T1, T2…)",
+  "Colour of the tier labels": "Цвет меток тиров",
+  "At the right of the game's tooltip, whether the modifier is marked or not. Tiers to highlight:": "Справа в описании игры, отмечено свойство или нет. Какие тиры выделять:",
+  "Colours of your marks on the game's tooltip": "Цвета ваших отметок в описании игры",
+  "★ good tiers": "★ хорошие тиры",
+  "⚠ fair tiers": "⚠ средние тиры",
+  "⛔ low tiers": "⛔ низкие тиры",
+  "Colours on the game's tooltip (trial)": "Цвета в описании предмета игры (проба)",
+  "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. Turn it on in Options → Experimental.": "Зажмите Alt, наведя курсор на предмет: описание в игре получает цвета ваших отметок тиров, а лучшие тиры выделяются. Включается в «Настройки → Экспериментально».",
   "Read the screen ({key})": "Прочитать экран ({key})",
   "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune beside its line, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
     "Для того, что нельзя скопировать. У Колодца душ: тир каждого варианта для предмета, показанного на экране. В томе рунотворческих узоров: цена каждой руны рядом с её строкой, пока вы не нажмёте клавишу, не щёлкнете или не прокрутите (не дольше 10 секунд). LazyPoe2 читает экран распознаванием текста Windows, только когда вы нажимаете клавишу, и ничего не отправляет в игру. Если функция выключена, клавиша возвращается игре.",

@@ -217,6 +217,8 @@ export interface Settings {
   /** The most expensive line's price label stands out, in this colour ("#rrggbb"). */
   screenReadBest: boolean;
   screenReadBestColor: string;
+  /** Trial: tier marks coloured on the game's own tooltip while Alt is held. */
+  tooltipMarks: { enabled: boolean } & import("./item/tooltip-marks").TooltipColors;
   /** Text colours of the item view ("#rrggbb"). */
   textColors: { currentMods: string; possibleMods: string; canRoll: string; destructive: string; priceBars: string };
   /** Currencies ticked in the overlay's currency bar when an item is shown (if usable on it). */

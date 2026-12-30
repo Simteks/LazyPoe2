@@ -1164,6 +1164,17 @@ export const KO: Record<string, string> = {
   "Show the map check for waystones and tablets": "경로석과 서판에 지도 확인 표시",
   "With the mod check shortcut, a waystone or tablet opens on its map check: bricks (can't run it) in red, dangerous modifiers in orange, wanted ones in green. Tabs switch to crafting or price. Click a modifier in the overlay, or here, to mark it.":
     "속성 확인 단축키를 쓰면 경로석이나 서판은 지도 확인으로 열립니다. 불가(진행할 수 없음)는 빨강, 위험한 속성은 주황, 원하는 속성은 초록입니다. 탭으로 제작이나 가격으로 바꿀 수 있습니다. 오버레이나 여기서 속성을 클릭해 표시하세요.",
+  "Colour the game's own tooltip while Alt is held (trial)": "Alt를 누르고 있는 동안 게임의 아이템 설명에 색칠 (시험)",
+  "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For a game in English; tried on pictures of rare items only. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.": "아이템 위에서 Alt를 누르고 있으면 옵션 → 아이템 확인에서 표시한 각 속성이 게임의 아이템 설명에서 표시 색상으로 바뀝니다. 영어 게임용이며 희귀 아이템 이미지로만 시험했습니다. 확실히 인식되지 않은 줄은 게임의 색상을 유지합니다. Alt를 누를 때마다 화면을 한 번 읽습니다. 다른 아이템은 Alt를 놓았다가 다시 누르세요. LazyPoe2는 어떤 키도 보내지 않으며 게임이 맨 앞에 없으면 아무 일도 하지 않습니다.",
+  "Highlight the tier labels (T1, T2…)": "등급 표시 강조 (T1, T2…)",
+  "Colour of the tier labels": "등급 표시 색상",
+  "At the right of the game's tooltip, whether the modifier is marked or not. Tiers to highlight:": "게임 아이템 설명의 오른쪽에 있으며 속성을 표시했는지와 상관없습니다. 강조할 등급:",
+  "Colours of your marks on the game's tooltip": "게임 아이템 설명에서 내 표시의 색상",
+  "★ good tiers": "★ 좋은 등급",
+  "⚠ fair tiers": "⚠ 보통 등급",
+  "⛔ low tiers": "⛔ 낮은 등급",
+  "Colours on the game's tooltip (trial)": "게임 아이템 설명의 색상 (시험)",
+  "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. Turn it on in Options → Experimental.": "아이템 위에서 Alt를 누르고 있으면 게임의 아이템 설명이 내 등급 표시 색상으로 바뀌고 가장 좋은 등급이 강조됩니다. 옵션 → 실험적에서 켜세요.",
   "Read the screen ({key})": "화면 읽기 ({key})",
   "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune beside its line, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
     "복사할 수 없는 것을 위한 기능입니다. 영혼의 우물에서는 화면에 표시된 아이템 기준으로 각 선택지의 등급을 보여 줍니다. Runeshape 고서에서는 키를 누르거나 클릭하거나 스크롤할 때까지(최대 10초) 줄 옆에 각 룬의 가격을 보여 줍니다. LazyPoe2는 키를 누를 때만 Windows의 문자 인식으로 화면을 읽으며 게임에는 아무것도 보내지 않습니다. 끄면 키는 다시 게임으로 돌아갑니다.",

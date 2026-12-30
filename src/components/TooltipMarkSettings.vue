@@ -1,0 +1,69 @@
+<script setup lang="ts">
+// Trial: the tier marks coloured on the game's own tooltip while Alt is held (tooltip-marks.ts).
+import { saveSettings, type Settings } from "../settings";
+import { t } from "../i18n";
+
+type Marks = Settings["tooltipMarks"];
+const props = defineProps<{ marks: Marks }>();
+const emit = defineEmits<{ saved: [settings: Settings] }>();
+
+const DEFAULT_COLOURS = { tierColor: "#ffc53d", good: "#8fd6a8", fair: "#f0a65a", low: "#ff7a6b" };
+/** The most tiers a modifier has. */
+const TIERS = Array.from({ length: 13 }, (_, i) => i + 1);
+const GRADES = [
+  { key: "good", name: "★ good tiers" },
+  { key: "fair", name: "⚠ fair tiers" },
+  { key: "low", name: "⛔ low tiers" },
+] as const;
+
+const save = async (tooltipMarks: Partial<Marks>) => emit("saved", await saveSettings({ tooltipMarks }));
+const picked = (e: Event) => (e.target as HTMLInputElement).value;
+const toggleTier = (tier: number) => {
+  const { tiers } = props.marks;
+  return save({ tiers: tiers.includes(tier) ? tiers.filter((n) => n !== tier) : [...tiers, tier].sort((a, b) => a - b) });
+};
+</script>
+
+<template>
+  <label class="check first">
+    <input type="checkbox" :checked="marks.enabled" @change="save({ enabled: !marks.enabled })" />
+    <span>
+      <span class="name">{{ t("Colour the game's own tooltip while Alt is held (trial)") }}</span>
+      <span class="help">{{
+        t(
+          "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For a game in English; tried on pictures of rare items only. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.",
+        )
+      }}</span>
+    </span>
+  </label>
+  <div class="more" :class="{ off: !marks.enabled }">
+    <label class="check">
+      <input type="checkbox" :checked="marks.tierLabels" :disabled="!marks.enabled" @change="save({ tierLabels: !marks.tierLabels })" />
+      <span>
+        <span class="name"
+          >{{ t("Highlight the tier labels (T1, T2…)") }}
+          <input type="color" :value="marks.tierColor" :disabled="!marks.enabled || !marks.tierLabels" :title="t('Colour of the tier labels')" @click.stop @change="save({ tierColor: picked($event) })"
+        /></span>
+        <span class="help">{{ t("At the right of the game's tooltip, whether the modifier is marked or not. Tiers to highlight:") }}</span>
+      </span>
+    </label>
+    <div class="tiers">
+      <label v-for="n in TIERS" :key="n"><input type="checkbox" :checked="marks.tiers.includes(n)" :disabled="!marks.enabled || !marks.tierLabels" @change="toggleTier(n)" /> T{{ n }}</label>
+    </div>
+    <p class="name">{{ t("Colours of your marks on the game's tooltip") }}</p>
+    <div class="colors">
+      <label v-for="g in GRADES" :key="g.key"><input type="color" :value="marks[g.key]" :disabled="!marks.enabled" @change="save({ [g.key]: picked($event) })" /> {{ t(g.name) }}</label>
+      <button type="button" :disabled="!marks.enabled" @click="save({ ...DEFAULT_COLOURS })">{{ t("Default colours") }}</button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.first { margin-top: 0.7em; }
+.more { margin: 0.5em 0 0 1.7em; }
+.more.off { opacity: 0.55; }
+.more input[type="color"] { vertical-align: middle; }
+.tiers { display: flex; flex-wrap: wrap; gap: 0.3em 0.9em; margin: 0.4em 0 0.7em 1.7em; }
+.tiers label { white-space: nowrap; }
+.colors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.2em; margin-top: 0.4em; }
+</style>

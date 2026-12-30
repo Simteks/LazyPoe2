@@ -1,3 +1,4 @@
+mod alt_marks;
 mod backup;
 mod chat_command;
 mod crash;
@@ -23,6 +24,7 @@ mod trade;
 mod trade_cache;
 mod trade_login;
 mod trade_session;
+mod tooltip;
 mod tray;
 mod win;
 mod wealth;
@@ -256,7 +258,7 @@ fn screen_read(app: &AppHandle) {
         let start = std::time::Instant::now();
         // Our overlays hidden for the capture: their own text isn't read.
         let hidden = overlay::hide_for_capture(&app);
-        if !hidden.is_empty() || labels::just_cleared() {
+        if alt_marks::cancel() || !hidden.is_empty() || labels::just_cleared() {
             std::thread::sleep(std::time::Duration::from_millis(60));
         }
         if !settings::current(&app).screen_read || !win::is_game_focused() {
@@ -338,6 +340,7 @@ pub fn run() {
             overlay::overlay_ready,
             overlay::keep_screen_list,
             overlay::update_screen_list,
+            alt_marks::show_tooltip_marks,
             labels::show_labels,
             labels::hide_labels,
             labels::read_region,

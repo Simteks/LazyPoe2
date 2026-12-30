@@ -43,6 +43,7 @@ import { applyStrikeRemoved, applyTextColors, getSettings, saveSettings, type Se
 import { priceLabel, prices, refreshPrices } from "../prices";
 import { followLeague, LEAGUE_UNKNOWN } from "../league";
 import { modData } from "../mod-data";
+import { tooltipMarks, type ReadTooltip } from "../item/tooltip-marks";
 import { UNKNOWN_BASE, tradeSearch, tradeUrl } from "../item/trade";
 import { debugLog } from "../debug";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -574,6 +575,15 @@ onMounted(async () => {
       craftView.value = tradingView.value = false;
       error.value = null;
       show(false, payload.session);
+    }),
+  );
+  // Alt held on an item: the game's own tooltip, read once, gets the colours of the user's marks.
+  unlisteners.push(
+    await listen<{ session: number; window: string; tooltip: ReadTooltip }>("tooltip-read", ({ payload }) => {
+      const colors = settings.value?.tooltipMarks;
+      if (!forMe(payload.window) || !colors?.enabled) return;
+      const marks = tooltipMarks(payload.tooltip, modData, profileRules(settings.value), colors);
+      if (marks.lines.length || marks.labels.length) invoke("show_tooltip_marks", { session: payload.session, ...marks }).catch(() => {});
     }),
   );
   unlisteners.push(
