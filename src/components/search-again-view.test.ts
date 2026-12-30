@@ -16,12 +16,14 @@ const calls = vi.hoisted(() => {
 });
 vi.mock("@tauri-apps/api/core", () => ({ invoke: calls.invoke }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
-vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));
+const openUrl = vi.hoisted(() => vi.fn());
+vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl }));
 
 const { default: TradePanel } = await import("./TradePanel.vue");
 const { default: AdvancedTrading } = await import("./AdvancedTrading.vue");
 const { readItem } = await import("../mod-data");
 const { errorText, waitEnd } = await import("../item/listing");
+const { OPEN_OPTIONS } = await import("../options-place");
 
 beforeAll(() => { vi.stubGlobal("document", { activeElement: null }); });
 afterAll(() => { vi.unstubAllGlobals(); });
@@ -48,12 +50,13 @@ beforeEach(() => {
 });
 afterEach(() => { vi.useRealTimers(); });
 
-async function open(view: Component, more: object = {}) {
+async function open(view: Component, more: object = {}, openOptions?: (search: string) => void) {
   const root = new ViewNode("root");
   const app = createViewApp(view, { item: readItem(rareGloves), league: "Standard", back: "Close", ...more });
   const problems: string[] = [];
   app.config.warnHandler = (message) => problems.push(message);
   app.config.errorHandler = (error) => problems.push(String(error));
+  if (openOptions) app.provide(OPEN_OPTIONS, openOptions);
   app.mount(root);
   await flush();
   return { root, problems, close: () => app.unmount() };
@@ -166,6 +169,38 @@ it("reads the errors of the trade site", () => {
   expect(waitEnd(errorText("wait:7"))).toBe(Date.now() + 7000);
   expect(waitEnd(errorText("the trade site answered 500"))).toBeUndefined();
   expect(errorText("The trade site refused your login.")).toBe("Prices unavailable: The trade site refused your login.");
+});
+
+it.each([
+  ["heavy:visitor", "sent without an account", 1],
+  ["heavy:login", "Your saved login has most likely expired", 1],
+  ["heavy:account", "too heavy, even with your account", 0],
+])("a search refused as too heavy says why, with the way to the login and to the site: %s", async (code, text, toLogin) => {
+  // In doubt too: its quiet "still used" isn't said over the refusal.
+  status = { on: false, login: code !== "heavy:visitor", state: "unknown", doubt: true };
+  search = () => { throw code; };
+  const opened: string[] = [];
+  for (const view of [TradePanel, AdvancedTrading] as Component[]) {
+    const { root, problems, close } = await open(view, {}, (search) => opened.push(search));
+    if (view === AdvancedTrading) await click(root.all("button", "primary")[0]!);
+    await flush();
+    expect(root.text).toContain(text);
+    expect(root.text).not.toMatch(/heavy:|Prices unavailable|still used/);
+    const before = calls.invoke.mock.calls.length;
+    const login = root.all("button", "to-login");
+    expect(login).toHaveLength(toLogin);
+    if (login[0]) await click(login[0]);
+    openUrl.mockClear();
+    await click(root.all("button", "to-site")[0]!);
+    await flush();
+    expect(openUrl).toHaveBeenCalledTimes(1);
+    expect(String(openUrl.mock.calls[0]![0])).toMatch(/^https:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Standard\?q=/);
+    // Neither button sends a search by itself.
+    expect(calls.invoke.mock.calls.slice(before).filter(([c]) => c === "trade_search")).toEqual([]);
+    expect(problems).toEqual([]);
+    close();
+  }
+  expect(opened).toEqual(Array(2 * toLogin).fill("Trade-site login"));
 });
 
 it("the backend never keeps listings asked for with the login, nor writes what it keeps", () => {

@@ -1,8 +1,9 @@
 //! Windows: the game's, LazyPoe2's own, and which is in front.
 
-use lazypoe2_platform::{self as platform, windows as own};
+use lazypoe2_platform::{self as platform, picture, windows as own};
 
-use super::foundation::{HWND, POINT, RECT};
+use super::foundation::{COLORREF, HWND, POINT, RECT, SIZE};
+use super::gdi::{BLENDFUNCTION, HDC, pixels_of};
 use super::number;
 use crate::core::{BOOL, Error, PCWSTR, Result, done};
 
@@ -15,6 +16,7 @@ number!(
     WINDOW_DISPLAY_AFFINITY(u32),
     GET_ANCESTOR_FLAGS(u32),
     LAYERED_WINDOW_ATTRIBUTES_FLAGS(u32),
+    UPDATE_LAYERED_WINDOW_FLAGS(u32),
 );
 
 pub const GWL_EXSTYLE: WINDOW_LONG_PTR_INDEX = WINDOW_LONG_PTR_INDEX(-20);
@@ -125,6 +127,15 @@ pub unsafe fn SetWindowLongPtrW(window: HWND, index: WINDOW_LONG_PTR_INDEX, valu
 
 /// Hidden, or shown without the focus.
 pub unsafe fn ShowWindow(window: HWND, how: SHOW_WINDOW_CMD) -> BOOL {
+    if picture::is_picture(window.id()) {
+        let was = picture::is_visible(window.id());
+        if how == SW_HIDE {
+            picture::hide(window.id());
+        } else if let Err(e) = picture::show(window.id()) {
+            platform::log::line(format!("the picture over the game can't be shown: {e}"));
+        }
+        return was.into();
+    }
     let was = own::is_visible(window.id());
     match how {
         SW_HIDE => own::hide(window.id()),
@@ -159,28 +170,55 @@ pub unsafe fn SetWindowDisplayAffinity(window: HWND, affinity: WINDOW_DISPLAY_AF
     done(own::set_affinity(window.id(), affinity.0))
 }
 
-// Only named by a test of upstream's that needs real windows on Windows (`#[ignore]`).
-#[derive(Clone, Copy, Debug, Default)]
-pub struct COLORREF(pub u32);
+// ---- Pictures over the game ----------------------------------------------------
+
+pub const ULW_ALPHA: UPDATE_LAYERED_WINDOW_FLAGS = UPDATE_LAYERED_WINDOW_FLAGS(2);
+
+/// Only a picture the mouse goes through and that never takes the focus (`platform::picture`): the
+/// one window upstream makes without Tauri.
 pub unsafe fn CreateWindowExW(
-    _: WINDOW_EX_STYLE,
+    style: WINDOW_EX_STYLE,
     _class: PCWSTR,
     _title: PCWSTR,
     _: WINDOW_STYLE,
-    _x: i32,
-    _y: i32,
-    _width: i32,
-    _height: i32,
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
     _parent: Option<HWND>,
     _menu: Option<isize>,
     _instance: Option<isize>,
     _param: Option<*const std::ffi::c_void>,
 ) -> Result<HWND> {
-    Err(Error::new("no window of this kind on Linux"))
+    let needed = WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE;
+    if style.0 & needed.0 != needed.0 || width <= 0 || height <= 0 {
+        return Err(Error::new("no window of this kind on Linux"));
+    }
+    let id = picture::create(platform::Rect { left: x, top: y, width, height }).map_err(Error::new)?;
+    Ok(HWND(id as _))
 }
-pub unsafe fn DestroyWindow(_: HWND) -> Result<()> {
-    done(false)
+
+pub unsafe fn DestroyWindow(window: HWND) -> Result<()> {
+    done(picture::is_picture(window.id()) && picture::destroy(window.id()))
 }
+
+/// The whole picture at once, where the window was made: upstream never moves it.
+pub unsafe fn UpdateLayeredWindow(
+    window: HWND,
+    _screen: Option<HDC>,
+    _to: Option<*const POINT>,
+    _size: Option<*const SIZE>,
+    from: Option<HDC>,
+    _at: Option<*const POINT>,
+    _key: COLORREF,
+    _blend: Option<*const BLENDFUNCTION>,
+    _: UPDATE_LAYERED_WINDOW_FLAGS,
+) -> Result<()> {
+    let pixels = from.and_then(pixels_of).ok_or_else(|| Error::new("no picture to show"))?;
+    picture::draw(window.id(), pixels).map_err(Error::new)
+}
+
+// Only named by tests of upstream's that need real windows on Windows (`#[ignore]`).
 pub unsafe fn SetLayeredWindowAttributes(
     _: HWND,
     _: COLORREF,
@@ -188,4 +226,7 @@ pub unsafe fn SetLayeredWindowAttributes(
     _: LAYERED_WINDOW_ATTRIBUTES_FLAGS,
 ) -> Result<()> {
     done(false)
+}
+pub unsafe fn GetClassNameW(_: HWND, _name: &mut [u16]) -> i32 {
+    0
 }

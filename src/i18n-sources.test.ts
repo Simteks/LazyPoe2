@@ -92,8 +92,9 @@ it("every message Wealth and Send /played can show has a version in each languag
   for (const source of Object.values(rust))
     for (const m of source.split("#[cfg(test)]")[0]!.matchAll(/(?:Err\((?:format!\()?|ok_or\(|map_err\(\|_\| )"((?:\\.|[^"])+)"/g)) texts.push(unescape(m[1]!));
   expect(texts.length).toBeGreaterThan(30);
-  // Internal, replaced by "The saved Wealth data is damaged…" before being shown.
-  const shown = texts.filter((text) => text !== "not a format 1 archive");
+  // Internal: the first three are replaced by "The saved Wealth data is damaged…", the last by "No supported stash tab found…".
+  const internal = ["not a format 1 archive", "not a format 3 history", "unknown name", "Currency tab layout not found. Open the tab in the game, with nothing over it."];
+  const shown = texts.filter((text) => !internal.includes(text));
   // Whole, or sentence by sentence, as t() does; a value's name doesn't matter.
   const bare = (text: string) => text.replace(/\$?\{\w*\}/g, "{}");
   const known = new Set([...FR].filter((k) => k in ES && k in RU && k in KO && k in ZH_HANT).concat([...PENDING]).map(bare));

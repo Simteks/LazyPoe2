@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from "./AppIcon.vue";
-// Wealth: what the Currency tabs are worth, read from the screen on each click on Refresh.
+// Wealth: what the game's fixed stash tabs are worth, read from the screen on each click on Refresh.
 import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -11,13 +11,14 @@ import { shownColor, type Settings } from "../settings";
 import { DISCORD_URL } from "../links";
 import icons from "../wealth/icons.json";
 import { isNewSize, savedSize, type GameSize } from "../wealth/new-size";
-import { readCurrency } from "../wealth/reader";
+import { readStash } from "../wealth/stash-reader";
+import { CURRENCY, TAB_NAMES, type TabKind } from "../wealth/tab-kinds";
 import { refresh, wealthLeague } from "../wealth/refresh";
 import { clientLog, rateOf, sendPlayed } from "../wealth/played";
 import { ariaSort, nextSort, savedSort, sortRows, type Sort, type SortColumn } from "../wealth/sort";
 import { dateLabels, duration, num, signed, when } from "../wealth/format";
 import {
-  addTab, deleteAll, emptyArchive, firstNames, latest, loadArchive, OLD_KEY, pointsOf, removeTab, sameLeague, saveArchive, series, slotValue, STORAGE_KEY,
+  addTab, deleteAll, emptyArchive, firstNames, kindOf, latest, loadArchive, pointsOf, removeTab, sameLeague, savedText, saveArchive, series, slotValue,
   tabsOf, totalOf, uncounted, unitPrice, type Archive, type Point,
 } from "../wealth/history";
 
@@ -36,7 +37,7 @@ try {
   damaged.value = true;
 }
 
-/** Choices of this panel, kept on this PC: the line's colour, the tab last read in each league, the
+/** Choices of this panel, kept on this PC: the line's colour, the Currency tab last read in each league, the
  * tables' order, the game's size at the last reading. */
 const VIEW_KEY = "lazypoe2-wealth-view";
 const view = ref<{ color?: string; sort?: Sort; size?: GameSize; tabs: Record<string, string> }>({ tabs: {} });
@@ -56,15 +57,20 @@ function remember(change: Partial<typeof view.value>) {
 
 const league = computed(() => wealthLeague(props.settings?.prices.league, prices.leagues, prices.snapshot?.league));
 const tabs = computed(() => tabsOf(archive.value, league.value));
+/** There can be several Currency tabs, told apart by the user; the other tabs are recognised, one of each kind. */
+const currencyTabs = computed(() => tabs.value.filter((t) => kindOf(t) === CURRENCY));
+const otherTabs = computed(() => tabs.value.filter((t) => kindOf(t) !== CURRENCY));
 const selected = computed(() => {
   const last = view.value.tabs[league.value.toLowerCase()];
-  return tabs.value.some((t) => t.id === last) ? last! : (tabs.value[0]?.id ?? "");
+  return currencyTabs.value.some((t) => t.id === last) ? last! : (currencyTabs.value[0]?.id ?? "");
 });
 const select = (id: string) => remember({ tabs: { ...view.value.tabs, [league.value.toLowerCase()]: id } });
 /** Tabs of the old format may share a name: numbered, to tell them apart. */
 const tabName = (id: string) => {
-  const name = tabs.value.find((t) => t.id === id)?.name ?? "";
-  const same = tabs.value.filter((t) => sameLeague(t.name, name));
+  const tab = tabs.value.find((t) => t.id === id);
+  if (tab && kindOf(tab) !== CURRENCY) return t(TAB_NAMES[kindOf(tab)] ?? tab.name);
+  const name = tab?.name ?? "";
+  const same = currencyTabs.value.filter((t) => sameLeague(t.name, name));
   return same.length > 1 ? `${name} (${same.findIndex((t) => t.id === id) + 1})` : name;
 };
 
@@ -83,7 +89,7 @@ const rows = (point: Point, tabId: string) =>
   );
 /** One order for every tab's table. */
 const COLUMNS: { by: SortColumn; title: string }[] = [
-  { by: "name", title: "Currency" },
+  { by: "name", title: "Item" },
   { by: "quantity", title: "Quantity" },
   { by: "each", title: "Each (ex)" },
   { by: "total", title: "Total (div)" },
@@ -115,8 +121,7 @@ function showMissing() {
 
 function persist(next: Archive) {
   if (damaged.value) throw new Error("The saved Wealth data is damaged. Export it, then delete it to start again.");
-  saveArchive(localStorage, next);
-  archive.value = next;
+  archive.value = saveArchive(localStorage, next);
 }
 function run(action: () => void) {
   error.value = "";
@@ -170,6 +175,7 @@ async function sendNow() {
   sending.value = true;
   emit("playedSending");
   played.value = null;
+  justRead.value = "";
   try {
     // Only reached from its own button: one click, sent once. The screen isn't read.
     await sendPlayed();
@@ -182,9 +188,12 @@ async function sendNow() {
   }
 }
 
+/** The tab recognised by the last click on Refresh. */
+const justRead = ref("");
 async function refreshNow() {
   if (busy.value || sending.value) return;
   busy.value = true;
+  justRead.value = "";
   error.value = "";
   played.value = null;
   const at = league.value;
@@ -196,7 +205,7 @@ async function refreshNow() {
         remember({ size: image.game });
         return { ...image, data: new Uint8Array(image.data) };
       },
-      read: readCurrency,
+      read: readStash,
       prices: async () => {
         await refreshPrices(props.settings?.prices);
         return prices.snapshot;
@@ -205,7 +214,8 @@ async function refreshNow() {
       now: () => Date.now(),
     });
     persist(next);
-    select(latest(next.points)!.tabId!);
+    justRead.value = latest(next.points)!.tabId!;
+    if (currencyTabs.value.some((t) => t.id === justRead.value)) select(justRead.value);
   } catch (e) {
     say(e);
   } finally {
@@ -214,7 +224,7 @@ async function refreshNow() {
 }
 
 function exportArchive() {
-  const text = damaged.value ? (localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_KEY) ?? "") : JSON.stringify(archive.value, null, 2);
+  const text = damaged.value ? savedText(localStorage) : JSON.stringify(archive.value, null, 2);
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
@@ -235,6 +245,7 @@ onMounted(() => {
 onUnmounted(() => observer?.disconnect());
 
 const HEIGHT = 190, TOP = 14, BOTTOM = 158;
+const SUPPORTED = Object.keys(TAB_NAMES) as TabKind[];
 const chart = computed(() => {
   const list = series(archive.value, league.value);
   if (!list.length) return null;
@@ -286,35 +297,50 @@ const defaultColor = computed(() => shownColor("priceBars", props.settings?.text
       </div>
     </div>
 
-    <fieldset class="controls" :disabled="busy || sending || damaged || !league">
-      <legend class="dim">{{ tabs.length > 1 ? t("Currency tab open in the game") : t("Currency tab") }}</legend>
-      <span v-for="tab in tabs" :key="tab.id" class="tab" :class="{ on: tabs.length > 1 && tab.id === selected }">
-        <label v-if="tabs.length > 1"><input type="radio" name="wealth-tab" :checked="tab.id === selected" @change="select(tab.id)" />{{ tabName(tab.id) }}</label>
+    <fieldset v-if="currencyTabs.length" class="controls" :disabled="busy || sending || damaged || !league">
+      <legend class="dim">{{ currencyTabs.length > 1 ? t("Currency tab open in the game") : t("Currency tab") }}</legend>
+      <span v-for="tab in currencyTabs" :key="tab.id" class="tab" :class="{ on: currencyTabs.length > 1 && tab.id === selected }">
+        <label v-if="currencyTabs.length > 1"><input type="radio" name="wealth-tab" :checked="tab.id === selected" @change="select(tab.id)" />{{ tabName(tab.id) }}</label>
         <span v-else class="only">{{ tab.name }}</span>
         <button class="remove" :title="t('Remove {name}', { name: tabName(tab.id) })" :aria-label="t('Remove {name}', { name: tabName(tab.id) })" @click="ask(tab.id)">
           <AppIcon name="x" />
         </button>
       </span>
-      <form v-if="adding || !tabs.length" class="add" @submit.prevent="add">
+      <form v-if="adding" class="add" @submit.prevent="add">
         <input ref="nameBox" v-model="draft" maxlength="40" :placeholder="t('Tab name')" :aria-label="t('Tab name')" />
         <button :disabled="!draft.trim()">{{ t("Add tab") }}</button>
-        <button v-if="tabs.length" type="button" @click="adding = false">{{ t("Cancel") }}</button>
+        <button type="button" @click="adding = false">{{ t("Cancel") }}</button>
       </form>
-      <button v-else @click="startAdding">{{ t("Add tab") }}</button>
+      <button v-else @click="startAdding">{{ t("Add another Currency tab") }}</button>
     </fieldset>
-    <div v-if="tabs.length" class="steps">
+    <fieldset v-if="otherTabs.length" class="controls" :disabled="busy || sending || damaged || !league">
+      <legend class="dim">{{ t("Other tabs, recognised by themselves") }}</legend>
+      <span v-for="tab in otherTabs" :key="tab.id" class="tab">
+        <span class="only">{{ tabName(tab.id) }}</span>
+        <button class="remove" :title="t('Remove {name}', { name: tabName(tab.id) })" :aria-label="t('Remove {name}', { name: tabName(tab.id) })" @click="ask(tab.id)">
+          <AppIcon name="x" />
+        </button>
+      </span>
+    </fieldset>
+    <div v-if="!damaged" class="steps">
       <span class="step">
         <b>1</b>
         <button v-if="canSend" :disabled="busy || sending || damaged" @click="sendNow">{{ sending ? t("Sending…") : t("Send /played") }}</button>
         <span v-else>{{ t("Type /played in the game") }} <span class="dim">{{ t("(or") }} <button class="link" @click="emit('chatOptions')">{{ t("turn on a button") }}</button> {{ t("in Options, Chat commands)") }}</span></span>
       </span>
       <span class="step"><b>2</b><button class="refresh" :disabled="busy || sending || damaged || !league" @click="refreshNow">{{ busy ? t("Reading…") : t("Refresh") }}</button></span>
-      <span v-if="played" role="status" :class="played.failed ? 'error' : 'received'">{{ t(played.text) }}</span>
+      <span v-if="justRead" role="status" class="received">{{ t("Read: {name}", { name: tabName(justRead) }) }}</span>
+      <span v-else-if="played" role="status" :class="played.failed ? 'error' : 'received'">{{ t(played.text) }}</span>
       <span v-else class="dim">{{ t("Step 1 is only for the rate per hour.") }}<template v-if="canSend && !pinned">{{ " " + t("Pin this window to keep it in view.") }}</template></span>
     </div>
     <UnreadGameNote class="dim" />
-    <p v-if="!tabs.length && !damaged" class="dim">{{ t("Name your Currency tab once. Then open it in the game and click Refresh.") }}</p>
-    <p v-else-if="!last && !damaged" class="dim">{{ t("Open the tab in the game, then click Refresh.") }}</p>
+    <p v-if="!last && !damaged" class="dim">{{ t("Open one of these stash tabs in the game, then click Refresh.") }}</p>
+    <details class="supported" :open="!last">
+      <summary>{{ t("Stash tabs that can be read") }}</summary>
+      <p>{{ SUPPORTED.map((kind) => t(TAB_NAMES[kind])).join(", ") }}.</p>
+      <p class="dim">{{ t("Open the tab, or the page of it, then click Refresh once for each. One tab of each kind is kept, except for Currency.") }}</p>
+      <p class="dim">{{ t("Not yet: the Wombgifts page of Breach, the Tablets and Trials pages of Fragments.") }}</p>
+    </details>
 
     <div v-if="asking" class="confirm" role="alertdialog" :aria-label="t('Confirm')">
       <span v-if="asking === 'all'">{{ t("Delete all Wealth data, in every league?") }}</span>
@@ -326,11 +352,11 @@ const defaultColor = computed(() => shownColor("priceBars", props.settings?.text
 
     <!-- Until a real capture of the 1.0.1 tab at 1080 has been compared, by eye, with what the reader says. -->
     <aside v-if="view.size?.height === 1080" class="note-warn testing">
-      <p>{{ t("Patch 1.0.1 changed the look of the game's Currency tab. LazyPoe2's reading was checked on it in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.") }}</p>
+      <p>{{ t("Patch 1.0.1 changed the look of the game's stash tabs. LazyPoe2's reading was checked on them in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.") }}</p>
     </aside>
     <aside v-if="view.size && isNewSize(view.size)" class="note-warn testing">
       <p>{{ t(`Reading at this size ({size}) is new and still being tested: compare the counts with the game. Unreadable counters are left out of the total, so it can be too low. “Unreadable” (“Unknown” in the list) is not a wrong count.`, { size: `${view.size.width} × ${view.size.height}` }) }}</p>
-      <p>{{ t(`Is a count wrong? Report it on Discord with two screenshots: the full game screen with the Currency tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.`) }}</p>
+      <p>{{ t(`Is a count wrong? Report it on Discord with two screenshots: the full game screen with that stash tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.`) }}</p>
       <p class="dim">{{ t("You take the screenshots: LazyPoe2 sends and saves none.") }}</p>
       <button class="small" @click="openUrl(DISCORD_URL)">{{ t("Discord server") }} <AppIcon name="external-link" /></button>
     </aside>
@@ -442,6 +468,9 @@ svg[role="img"] { display: block; background: var(--field); border-radius: 9px; 
 .line { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
 circle { fill: currentColor; }
 details { margin-top: 0.5em; }
+.supported { margin: 0.3em 0 0.6em; }
+.supported p { margin-bottom: 0.3em; }
+.supported summary { font-weight: 600; }
 summary { padding: 0.3em 0; color: var(--text); font-weight: 700; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: separate; border-spacing: 0 0.2em; }

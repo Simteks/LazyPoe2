@@ -36,8 +36,7 @@ export const ZH_HANT: Record<string, string> = {
   "Choose title, format and screen style under New text, then choose Save text. Background opacity is always available; new notes start at 0 (transparent background, visible text). Cancel discards unsaved changes. Edit text updates an entry; Delete asks for confirmation, then removes it. Saved entries persist locally on this device.":
     "在「新增文字」中選擇標題、格式與畫面樣式，再按「儲存文字」。背景不透明度隨時可調；新筆記從 0 開始（背景透明，文字可見）。「取消」會捨棄未儲存的變更。「編輯文字」可更新內容；「刪除」會先確認再移除。已儲存的內容會保留在這台裝置上。",
   "Delete this note?": "要刪除這則筆記嗎？",
-  "Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.":
-    "「傳送 /played」會帶著結果回到「財富」，遊戲仍保持在前景。「重新整理」需另外點擊。",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all. Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.": "「重新整理」會讀取遊戲中開啟的專用倉庫頁並自動辨識：通貨、探險、裂痕、深淵、碎片、精髓、譫妄、祭祀、符文與其他可插入插槽的物品。每次點擊讀取一個倉庫頁或其中一個分頁：其他的保留上次讀取的結果，總計會把它們全部相加。「傳送 /played」會帶著結果回到「財富」，遊戲仍保持在前景。「重新整理」需另外點擊。",
   "Send /played sends the existing command once and waits up to 5 seconds for Client.txt. Wealth returns with success or an error while the game remains in front; Refresh stays a separate click.":
     "「傳送 /played」只會送出一次該指令，並等待 Client.txt 最多 5 秒。「財富」會顯示成功或錯誤，遊戲仍保持在前景；「重新整理」需另外點擊。",
   "Closing, minimizing or leaving Wealth cancels the automatic return. Switching to another application prevents focus being taken: reopen Wealth manually to see the result. A late answer never reopens it or sends another command.":
@@ -119,6 +118,10 @@ export const ZH_HANT: Record<string, string> = {
   "Could not save the text. Your changes are still here.": "無法儲存文字。您的變更仍保留在這裡。",
   "Open this item on poe.ninja": "在 poe.ninja 開啟這件物品",
   "Gear score": "裝備評分",
+  "Potential {n} ({free} free)": "潛力 {n}（{free} 個空位）",
+  "The score this item would have if its free slots were filled with modifiers as good, on average, as the ones it has. The verdict follows it. It is an estimate, not a promise of what crafting will give.": "若空位填入的詞綴平均與現有詞綴一樣好，這件物品會得到的分數。評價依此潛力而定。這只是估計，不保證製作結果。",
+  "Gear score potential: an unfinished item also shows the score it would have if its free slots were filled with modifiers as good, on average, as the ones it has. Its verdict and colour then follow the potential. It is an estimate, not a promise of what crafting will give. It needs at least 3 modifiers with points, and an item that can still be modified. The comparison, your saved gear and the price check's listings keep the score alone.": "裝備評分的潛力：未完成的物品也會顯示，若空位填入的詞綴平均與現有詞綴一樣好，會得到的分數。此時評價與顏色依潛力而定。這只是估計，不保證製作結果。需要至少 3 個有分數的詞綴，且物品仍可修改。比較、您儲存的裝備與查價的刊登只使用分數本身。",
+  "Each modifier's tier is worth points, added up with a verdict. An unfinished item also shows its potential: the score it would have with its free slots filled as well as the others. Points and verdicts are yours to change in Options → Item check.": "每個詞綴的階層都有分數，加總後給出評價。未完成的物品也會顯示潛力：空位填得與其他詞綴一樣好時會得到的分數。分數與評價可在「選項 → 物品檢查」中變更。",
   "This item": "這件物品",
   "Gear score of this listing, by your item check points": "此刊登物品的裝備評分，依您的物品檢查分數計算",
   "Off": "關閉",
@@ -172,6 +175,17 @@ export const ZH_HANT: Record<string, string> = {
   "In stock": "庫存",
   "Search again": "重新搜尋",
   "A unique's lines ticked at first": "傳奇物品預先勾選的詞綴",
+  "Same as the item: a corrupted unique is priced among corrupted copies, any other among uncorrupted ones, unidentified uniques included. You can change it in each price check. “Rows ticked at first” and “Base only” don't change it.": "與物品相同：已汙染的傳奇物品只在已汙染的刊登中查價，其他的只在未汙染的刊登中查價，未鑑定的傳奇物品也一樣。每次查價時都可以變更。「預先勾選的項目」與「僅基底」不會影響此設定。",
+  "A waystone is searched by its tier, exactly, and by what it shows: item rarity, pack size, monster rarity, monster effectiveness, waystone drop chance and revives (unless it has none). Its modifiers are in the list, unticked. To start with the tier only, or with the modifiers as on other items: Options → Price check. An unidentified waystone shows none of this: it is searched by its base, which gives its tier.": "換界石以完全相符的階級及其顯示的數值搜尋：物品稀有度、怪群大小、怪物稀有度、怪物效能、換界石掉落機率與復活數（沒有時除外）。其詞綴列於清單中，但不勾選。若要只從階級開始，或像其他物品一樣從詞綴開始：選項 → 查價。未鑑定的換界石不顯示這些數值，會以其基底搜尋，基底即包含階級。",
+  "Not ticked at first: a minimum of 0 leaves nothing out. For waystones without revives only, type 0 in the second box.": "預設不勾選：最小值 0 不會排除任何物品。若只要沒有復活次數的換界石，請在第二格輸入 0。",
+  "Waystones: ticked at first": "換界石：預先勾選的項目",
+  "Tier and all its stats (default)": "階級與所有數值（預設）",
+  "Tier only": "僅階級",
+  "Its modifiers, as other items": "其詞綴，與其他物品相同",
+  "The stats are what the waystone shows: item rarity, pack size, monster rarity, monster effectiveness, waystone drop chance, revives. The tier is searched exactly, each stat from its value. What isn't ticked stays in the list. “Base only” unticks everything, the tier included.": "數值是指換界石上顯示的內容：物品稀有度、怪群大小、怪物稀有度、怪物效能、換界石掉落機率、復活數。階級須完全相符，各數值則以其數字為下限搜尋。未勾選的項目仍會留在清單中。「僅基底」會取消所有勾選，包括階級。",
+  "Any: corrupted or not": "不限：不論是否已汙染",
+  "Same as the item (default)": "與物品相同（預設）",
+  "Corrupted, for uniques, at first": "傳奇物品的「已汙染」初始設定",
   "Granted skills": "賦予的技能",
   "Stack of {n}": "一疊 {n} 個",
   "The stack ({n})": "整疊（{n}）",
@@ -260,8 +274,7 @@ export const ZH_HANT: Record<string, string> = {
   "Losses": "損失",
   "Changes": "變更",
   "(was {value})": "（原為 {value}）",
-  "Changes show This item − Mine, not whether an effect is better. No character DPS or recovery is inferred.":
-    "變更顯示「這件物品 − 我的」，不代表效果較好或較差。不會推算角色的每秒傷害或恢復。",
+  "Changes show This item − Mine. Green is better, red is worse, and any other colour means LazyPoe2 can't tell. This is about one line at a time, not the whole item. No character DPS or recovery is inferred.": "變更顯示「這件物品 − 我的」。綠色表示較好，紅色表示較差，其他顏色表示 LazyPoe2 無法判斷。每次只判斷一行，而非整件物品。不會推算角色的每秒傷害或恢復。",
   "Fire is an elemental damage type.": "火焰是一種元素傷害類型。",
   "Cold is an elemental damage type.": "冰冷是一種元素傷害類型。",
   "Lightning is an elemental damage type.": "閃電是一種元素傷害類型。",
@@ -271,13 +284,14 @@ export const ZH_HANT: Record<string, string> = {
   "Ring 2": "戒指 2",
   "Ring 3": "戒指 3",
   "Open a listing's item with the eye, then “Compare with my item”: what you gain, lose or change by taking it instead of the item you copied. Nothing more is sent to the trade site.": "用眼睛按鈕開啟販售物品，再按「與我的物品比較」：選擇它而非你複製的物品時，會得到、失去或改變什麼。不會再向交易網站送出任何內容。",
+  "In a comparison, with a listing or with your saved gear, a changed line is green when its value is better and red when it is worse. This follows the game's own tiers: less of a penalty is green too. It keeps its usual colour when LazyPoe2 can't be sure, as with the modifiers of waystones and those of tablets that make the map more dangerous.": "與販售物品或你儲存的裝備比較時，變更的詞綴數值較好為綠色，較差為紅色。這依據遊戲本身的階級：減益變少也是綠色。LazyPoe2 無法確定時會保留原本的顏色，例如換界石的詞綴，以及使地圖更危險的碑牌詞綴。",
   "Compare with my item": "與我的物品比較",
   "Compare this listing with the item you copied: what you gain and lose by taking it.": "將此販售物品與你複製的物品比較：選擇它會得到與失去什麼。",
   "This listing": "此販售物品",
   "Your item: {name}": "你的物品：{name}",
   "No difference between these two items.": "這兩件物品沒有差異。",
   "Not compared: lines of your item LazyPoe2 doesn't recognise. A gain above can be one of them.": "未比較：LazyPoe2 無法辨識你物品上的這些詞綴。上方的提升可能就是其中之一。",
-  "The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Nothing here says which one is better for your character.": "差異為此販售物品 − 你的物品。只要物品仍可改良，防禦與 DPS 皆以 20% 品質計算。此處不會說明哪一件更適合你的角色。",
+  "The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Under Changes, green is better, red is worse, and any other colour means LazyPoe2 can't tell. This is about one line at a time: nothing here says which item is better for your character.": "差異為此販售物品 − 你的物品。只要物品仍可改良，防禦與 DPS 皆以 20% 品質計算。在變更中，綠色表示較好，紅色表示較差，其他顏色表示 LazyPoe2 無法判斷。每次只判斷一行：此處不會說明哪一件更適合你的角色。",
   "Critical Hit Chance": "暴擊率",
   "Block Chance": "格擋率",
   "Compare with my gear ({slot})": "與我的裝備比較（{slot}）",
@@ -406,6 +420,28 @@ export const ZH_HANT: Record<string, string> = {
     "點擊以標記此詞綴的哪些階層對您的流派是想要的、尚可的或過低的。",
   "Red: tiers too low for this build": "紅色：對此流派過低的階層",
   "Orange: fair tiers": "橙色：尚可的階層",
+  "{n} too low": "{n} 個過低",
+  "implicit": "固定",
+  "Implicits": "固定詞綴",
+  "Prefixes and suffixes": "前綴與後綴",
+  "any value": "任何數值",
+  "pts": "分",
+  "higher is better": "越高越好",
+  "lower is better": "越低越好",
+  "Can roll {from} to {to} here": "此處可能為 {from} 至 {to}",
+  "Red: values too low for this build": "紅色：對此流派不足的數值",
+  "Orange: fair values": "橙色：尚可的數值",
+  "Green: the values you want": "綠色：您想要的數值",
+  "From this value (empty: no lower limit)": "從此數值起（留空：無下限）",
+  "To this value (empty: no upper limit)": "到此數值為止（留空：無上限）",
+  "Gear score: points of these values. Empty: those of any value.": "裝備評分：這些數值的分數。留空：使用任何數值的分數。",
+  "Gear score: points of this implicit, whatever its value. None when empty.": "裝備評分：此固定詞綴的分數，不論數值為何。留空則沒有分數。",
+  "Gear score points of this implicit": "此固定詞綴的裝備評分分數",
+  "Click to mark which values of this implicit are wanted, fair or too low for your build, and to give it gear score points.": "點擊以標記此固定詞綴的哪些數值對您的流派是想要的、尚可的或過低的，並給予裝備評分分數。",
+  "Marked by their value: from, to (an empty box has no limit), and the points of these values. \"any value\" gives the same points whatever the value. An implicit has no points until you type some.": "依數值標記：從、到（留空則無限制），以及這些數值的分數。「任何數值」不論數值為何都給予相同分數。固定詞綴在您輸入分數之前沒有分數。",
+  "Implicits: click one on an item in the overlay to mark it, its rule is then listed here.": "固定詞綴：在覆蓋層中點擊物品上的固定詞綴即可標記，其規則隨後會列在這裡。",
+  "Remove this rule": "刪除此規則",
+  "Implicits too: click one to mark it. It has no tier, so its marks go by its value (13 and up ★ good, for example), or are one colour whatever the value. It has no gear score points until you type some; they are added to the score and to the potential, but an implicit never fills a slot nor counts in the average.": "固定詞綴也可以：點擊即可標記。它沒有階層，因此依數值標記（例如 13 以上 ★ 好），或不論數值為何都用同一種顏色。在您輸入之前它沒有裝備評分分數；分數會加到評分與潛力中，但固定詞綴從不佔用空位，也不計入平均。",
   "Green: the tiers you want": "綠色：您想要的階層",
   "From tier": "從階層",
   "This isn't a LazyPoe2 settings file.": "這不是 LazyPoe2 的設定檔。",
@@ -592,10 +628,14 @@ export const ZH_HANT: Record<string, string> = {
   "Enchantments": "附魔",
   "State of the items searched": "搜尋物品的狀態",
   "With or without": "不限",
-  "The search starts with every item, whatever its state. Corrupted, Mirrored, Sanctified and Fractured items may sell at other prices: choose Yes or No to filter them.":
-    "搜尋一開始包含所有物品，不論狀態。已汙染、已複製、聖化與破裂的物品售價可能不同：選擇「是」或「否」來篩選。",
-  "Corrupted, Mirrored, Sanctified, Fractured: the search leaves none out at first, whatever the state of your item. To keep only these items, or leave them out, choose Yes or No in the lists.":
-    "已汙染、已複製、聖化、破裂：無論您的物品狀態如何，搜尋一開始都不排除任何物品。若只要這些物品或要排除它們，請在清單中選擇「是」或「否」。",
+  "Corrupted, Mirrored, Sanctified and Fractured items may sell at other prices: choose Yes or No to filter them. Each starts on “With or without”, except Corrupted for a unique (Options → Price check).":
+    "已汙染、已複製、聖化與破裂的物品售價可能不同：選擇「是」或「否」來篩選。一開始都是「不限」，只有傳奇物品的「已汙染」例外（選項 → 查價）。",
+  "“Corrupted” is on “Yes”: uncorrupted items were left out. Choose “With or without” above, then press Search prices.": "「已汙染」設為「是」：已排除未汙染的物品。請在上方選擇「不限」，然後按「搜尋價格」。",
+  "“Corrupted” is on “No”: corrupted items were left out. Choose “With or without” above, then press Search prices.": "「已汙染」設為「否」：已排除已汙染的物品。請在上方選擇「不限」，然後按「搜尋價格」。",
+  "Set by default: only corrupted copies are searched, like your item. Choose “With or without” to see all. To change this default: Options → Price check.": "預設：只搜尋已汙染的刊登，與您的物品相同。選擇「不限」即可查看全部。變更此預設：選項 → 查價。",
+  "Set by default: only uncorrupted copies are searched, like your item. Choose “With or without” to see all. To change this default: Options → Price check.": "預設：只搜尋未汙染的刊登，與您的物品相同。選擇「不限」即可查看全部。變更此預設：選項 → 查價。",
+  "Corrupted, Mirrored, Sanctified, Fractured: choose Yes or No in the lists to keep only these items, or leave them out. They start on “With or without”, except Corrupted for a unique, unidentified or not: a corrupted one is searched among corrupted copies, any other among uncorrupted ones, and a note says so. Your choice stays until you price another item. To start uniques on “With or without” too: Options → Price check.":
+    "已汙染、已複製、聖化、破裂：若只要這些物品或要排除它們，請在清單中選擇「是」或「否」。一開始都是「不限」，只有傳奇物品的「已汙染」例外（不論是否鑑定）：已汙染的只搜尋已汙染的刊登，其他的只搜尋未汙染的刊登，並會有說明。您的選擇會保留到您查詢另一件物品為止。若要讓傳奇物品也從「不限」開始：選項 → 查價。",
   "Enchantments and instilled passive skills have their own rows, unticked at first: tick one to search for it.":
     "附魔與滴注的天賦有各自的項目，一開始未勾選：勾選即可搜尋。",
   "Two opposite omens can't be active together: the last one clicked stays. An omen that would do nothing on the item is greyed out, says why and isn't counted in the cost.":
@@ -884,6 +924,8 @@ export const ZH_HANT: Record<string, string> = {
   "Stop the recording": "停止記錄",
   "Copy the report": "複製報告",
   "Open the report": "開啟報告",
+  "Open the pictures ({n})": "開啟圖片（{n}）",
+  "With the Alt colours on, a recording also keeps up to 5 pictures of the game when something in a tooltip wasn't recognised. A picture shows the whole game window, chat included. They stay on this computer and aren't in the report: nothing is sent. They are deleted an hour after the recording stops, or when a new one starts.": "開啟 Alt 上色時，若物品說明中有內容未能辨識，記錄期間也會保留最多 5 張遊戲圖片。圖片會顯示整個遊戲視窗，包括聊天內容。圖片只留在這部電腦上，不在報告中：不會傳送任何資料。停止記錄一小時後，或開始新的記錄時，圖片就會刪除。",
   "Stops by itself in {minutes} min.": "{minutes} 分鐘後自動停止。",
   "Recording. Now do what causes the problem, then come back here and click Stop.":
     "記錄中。現在請重現問題，再回到這裡按「停止」。",
@@ -1114,6 +1156,22 @@ export const ZH_HANT: Record<string, string> = {
   "Show the map check for waystones and tablets": "對換界石與碑牌顯示地圖檢查",
   "With the mod check shortcut, a waystone or tablet opens on its map check: bricks (can't run it) in red, dangerous modifiers in orange, wanted ones in green. Tabs switch to crafting or price. Click a modifier in the overlay, or here, to mark it.":
     "使用詞綴檢查快捷鍵時，換界石或碑牌會開啟地圖檢查：無法進行的為紅色、危險的詞綴為橘色、想要的為綠色。分頁可切換到製作或價格。點擊疊加視窗中或這裡的詞綴即可標記。",
+  "Colour the game's own tooltip while Alt is held": "按住 Alt 時為遊戲的物品說明上色",
+  "Delay before reading the tooltip": "讀取物品說明前的延遲",
+  "ms (50 by default). Shorter, the colours come sooner. If nothing is coloured, or if the colours are out of place, make it longer: a slower computer needs more time to show the game's detailed tooltip. Applies from the next press.": "毫秒（預設 50）。越短，顏色越早出現。如果沒有上色，或顏色位置偏移，請增加延遲：較慢的電腦需要更多時間才能顯示遊戲的詳細說明。下次按下時生效。",
+  "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.": "將游標移到物品上並按住 Alt：在「選項 → 物品檢查」中標記過的每個詞綴，會在遊戲的物品說明上顯示其標記的顏色。適用於英文版遊戲中的稀有與魔法物品。無法確定辨識的行會保留遊戲的顏色。每按一次 Alt 只讀取畫面一次：要看另一件物品，請放開 Alt 再按一次。LazyPoe2 不會送出任何按鍵，也絕不會動用剪貼簿。",
+  "Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.": "不適用於傳奇與普通物品，也不適用於換界石。珠寶、藥劑、護符、聖物與碑牌從未在真實畫面上試過。如果沒有上色，請先點一下遊戲：遊戲必須是作用中的視窗。",
+  "Nothing is kept on your computer, except while you record a problem (Options → About).": "除了在記錄問題期間（選項 → 關於），不會在你的電腦上保留任何資料。",
+  "Highlight the tier labels (T1, T2…)": "醒目顯示階層標籤（T1、T2…）",
+  "Colour of the tier labels": "階層標籤的顏色",
+  "At the right of the game's tooltip, whether the modifier is marked or not. Tiers to highlight:": "位於遊戲物品說明的右側，不論詞綴是否已標記。要醒目顯示的階層：",
+  "Colours of your marks on the game's tooltip": "你的標記在遊戲物品說明上的顏色",
+  "★ good tiers": "★ 好的階層",
+  "⚠ fair tiers": "⚠ 普通的階層",
+  "⛔ low tiers": "⛔ 低的階層",
+  "Colours on the game's tooltip": "遊戲物品說明上的顏色",
+  "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. On by default, for a game in English; turn it off in Options → Item check.": "將游標移到物品上並按住 Alt：遊戲的物品說明會顯示你的階層標記顏色，並突顯最好的階層。預設開啟，適用於英文版遊戲；可在「選項 → 物品檢查」中關閉。",
+  "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.": "預設開啟。要關閉，或變更顏色、階層與延遲，請到「選項 → 物品檢查」。",
   "Read the screen ({key})": "讀取畫面（{key}）",
   "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune beside its line, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
     "用於無法複製的內容。在靈魂之井：顯示畫面上物品每個選項的階層。在符文塑形典籍：在每行旁顯示每個符文的價格，直到您按下按鍵、點擊或捲動（最多 10 秒）。LazyPoe2 僅在您按下按鍵時以 Windows 的文字辨識讀取畫面，不會向遊戲傳送任何內容。關閉後，該按鍵會還給遊戲。",
@@ -1122,8 +1180,8 @@ export const ZH_HANT: Record<string, string> = {
     "用於無法複製的內容：靈魂之井選項的階層、符文塑形典籍的符文價格。不會向遊戲傳送任何內容。可在「選項 → 實驗性」中開啟或關閉。",
   "Price check bars": "查價列",
   "As the settings below say (tiers, totals, uniques)": "依照下方的設定（階層、總計、傳奇）",
-  "All or None overrides every price check setting below: tiers, totals, always-ticked totals and uniques are then ignored. Base only still searches the base alone.":
-    "「全部」或「無」會覆蓋下方所有查價設定：階層、總計、一律勾選的總計與傳奇都會被忽略。「僅基底」仍只搜尋基底。",
+  "All or None replaces the choices of rows below: tiers, totals, always-ticked totals, a unique's lines and waystones. The rarity and a unique's Corrupted state keep their own settings. Base only still searches the base alone.":
+    "「全部」或「無」會取代下方的項目勾選設定：階層、總計、一律勾選的總計、傳奇物品的詞綴與換界石。稀有度與傳奇物品的「已汙染」狀態仍依各自的設定。「僅基底」仍只搜尋基底。",
   "None of them": "全部不勾選",
   "Total maximum Life": "最大生命總計",
   "Attribute totals (Strength, Dexterity, Intelligence)": "能力值總計（力量、敏捷、智慧）",
@@ -1196,9 +1254,9 @@ export const ZH_HANT: Record<string, string> = {
   "Close to the tray": "關閉至系統匣",
   "LazyPoe2 {version} is available.": "LazyPoe2 {version} 已可使用。",
   "Install and restart": "安裝並重新啟動",
-  "Hover an item in game and press it: its modifiers' tiers, what each currency can still add (click one in the bar), your tier rules in colour.":
-    "在遊戲中將游標移到物品上並按下：顯示其詞綴的階層、每種通貨還能新增什麼（點擊通貨列中的一種），以及以顏色表示的階層規則。",
-  "The item's price on the trade site, with its search editable in the overlay. On a normal or magic item, the item level is ticked at first, and what makes the base exceptional: quality above 20% or an extra socket. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.": "物品在交易網站上的價格，搜尋條件可在疊加視窗中編輯。普通或魔法物品會預先勾選物品等級，以及使基底成為卓越的條件：品質高於 20% 或多出一個插槽。未鑑定的傳奇物品也會列出可能的傳奇物品，每件都有查詢價格的按鈕。點擊以眼睛按鈕開啟的刊登中的一行，即可依該數值由高到低或由低到高排序。",
+  "Hover an item in game and press it: its modifiers' tiers, what each currency can still add (click one in the bar), your rules in colour, on implicits too.":
+    "在遊戲中將游標移到物品上並按下：顯示其詞綴的階層、每種通貨還能新增什麼（點擊通貨列中的一種），以及以顏色表示的規則，固定詞綴也包括在內。",
+  "The item's price on the trade site, with its search editable in the overlay. On a normal or magic item, the item level is ticked at first, and what makes the base exceptional: quality above 20% or an extra socket. A waystone is searched by its tier and what it shows (item rarity, pack size…). A unique is searched among copies in the same Corrupted state as yours at first. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.": "物品在交易網站上的價格，搜尋條件可在疊加視窗中編輯。普通或魔法物品會預先勾選物品等級，以及使基底成為卓越的條件：品質高於 20% 或多出一個插槽。換界石依其階級與顯示的數值（物品稀有度、怪群大小等）搜尋。傳奇物品一開始只搜尋與您的物品「已汙染」狀態相同的刊登。未鑑定的傳奇物品也會列出可能的傳奇物品，每件都有查詢價格的按鈕。點擊以眼睛按鈕開啟的刊登中的一行，即可依該數值由高到低或由低到高排序。",
   "Opens the item's search on the trade site, in your browser.": "在您的瀏覽器中於交易網站開啟該物品的搜尋。",
   "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build.":
     "以詞綴檢查複製的換界石或碑牌：將其詞綴標記為對您的流派無法進行、危險或想要。",
@@ -1325,9 +1383,6 @@ export const ZH_HANT: Record<string, string> = {
   "Played time received. Now Refresh.": "已收到遊玩時間。現在請按「重新整理」。",
   "Step 1 is only for the rate per hour.": "步驟 1 僅用於計算每小時收益。",
   "Pin this window to keep it in view.": "釘選此視窗以保持可見。",
-  "Name your Currency tab once. Then open it in the game and click Refresh.":
-    "先為您的通貨倉庫頁命名一次。然後在遊戲中開啟它，並點擊「重新整理」。",
-  "Open the tab in the game, then click Refresh.": "在遊戲中開啟該倉庫頁，然後點擊「重新整理」。",
   "Confirm": "確認",
   "Delete all Wealth data, in every league?": "刪除所有聯盟的全部財富資料？",
   "Remove “{name}” and its history?": "移除「{name}」及其歷史記錄？",
@@ -1354,8 +1409,22 @@ export const ZH_HANT: Record<string, string> = {
   "No time played since the previous reading.": "自上次讀取後沒有遊玩時間。",
   "Too little time played to measure.": "遊玩時間太短，無法測量。",
   "No counter was readable in both readings.": "沒有任何計數在兩次讀取中都能辨識。",
-  "The history keeps the last 200 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
-    "歷史記錄僅在這台電腦上保留每個聯盟最近 200 次讀取。超過後會移除該聯盟最舊的讀取；其他聯盟保留各自的記錄。",
+  "The history keeps the last 600 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
+    "歷史記錄僅在這台電腦上保留每個聯盟最近 600 次讀取。超過後會移除該聯盟最舊的讀取；其他聯盟保留各自的記錄。",
+  "Breach: Catalysts": "裂痕：催化劑",
+  "Abyss": "深淵",
+  "Kalguuran Runes": "卡爾葛符文",
+  "Ancient Augments": "遠古強化物",
+  "Add another Currency tab": "新增另一個通貨倉庫頁",
+  "Other tabs, recognised by themselves": "其他倉庫頁，會自動辨識",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all.": "「重新整理」會讀取遊戲中開啟的專用倉庫頁並自動辨識：通貨、探險、裂痕、深淵、碎片、精髓、譫妄、祭祀、符文與其他可插入插槽的物品。每次點擊讀取一個倉庫頁或其中一個分頁：其他的保留上次讀取的結果，總計會把它們全部相加。",
+  "Read: {name}": "已讀取：{name}",
+  "Open one of these stash tabs in the game, then click Refresh.": "在遊戲中開啟以下任一倉庫頁，然後點擊「重新整理」。",
+  "Stash tabs that can be read": "可讀取的倉庫頁",
+  "Open the tab, or the page of it, then click Refresh once for each. One tab of each kind is kept, except for Currency.": "開啟倉庫頁或其中的分頁，然後各點擊一次「重新整理」。除通貨外，每種倉庫頁只保留一個。",
+  "Not yet: the Wombgifts page of Breach, the Tablets and Trials pages of Fragments.": "尚未支援：裂痕的 Wombgifts 分頁、碎片的 Tablets 與 Trials 分頁。",
+  "No supported stash tab found. Open one of those listed below in the game, with nothing over it.": "找不到支援的倉庫頁。請在遊戲中開啟下方列出的其中一個，且上方不要有任何遮擋。",
+  "The game is minimized. Show it with the stash tab open.": "遊戲已最小化。請顯示遊戲並開啟倉庫頁。",
   "Choose the tab open in the game.": "請選擇遊戲中已開啟的倉庫頁。",
   "No prices for {league} yet. Nothing was saved.": "尚無 {league} 的價格。未儲存任何內容。",
   "Give the tab a name.": "請為倉庫頁命名。",
@@ -1365,23 +1434,20 @@ export const ZH_HANT: Record<string, string> = {
     "已儲存的財富資料已損毀。請先匯出，再刪除以重新開始。",
   "Unsupported game dimensions: the window must be 1080 to 2880 px high and wide enough (16:9, 16:10 or ultrawide), at the default UI scale.":
     "不支援的遊戲尺寸：視窗高度須為 1080 到 2880 像素且寬度足夠（16:9、16:10 或超寬），並使用預設介面縮放。",
-  "Currency tab layout not found. Open the tab in the game, with nothing over it.":
-    "找不到通貨倉庫頁的版面。請在遊戲中開啟該頁，且上方不要有任何遮擋。",
   "Windows can't leave LazyPoe2 out of the screen read (Windows 10 2004 or later needed).":
     "Windows 無法將 LazyPoe2 排除在畫面讀取之外（需要 Windows 10 2004 或更新版本）。",
   "A Refresh is already running.": "已有一次重新整理正在進行。",
   "Path of Exile 2 isn't running.": "Path of Exile 2 未執行。",
-  "The game is minimized. Show it with the Currency tab open.": "遊戲已最小化。請顯示遊戲並開啟通貨倉庫頁。",
   "The game is {height} px high: only heights from 1080 to 2880 are supported.":
     "遊戲高度為 {height} 像素：僅支援 1080 到 2880 的高度。",
   "The game window can be 1080 to 2880 px high, 4K and ultrawide included. An amount that can't be read for certain, often over bright item art, is shown as unreadable and left out of the total. An empty slot counts as 0; one that isn't recognised for certain is shown as unreadable too.":
     "遊戲視窗高度可為 1080 到 2880 像素，包含 4K 與超寬螢幕。無法確定讀取的數量（常見於明亮的物品圖示上）會顯示為無法讀取，且不計入總計。空欄位計為 0；無法確定辨識的空欄位也會顯示為無法讀取。",
   "Reading at this size ({size}) is new and still being tested: compare the counts with the game. Unreadable counters are left out of the total, so it can be too low. “Unreadable” (“Unknown” in the list) is not a wrong count.":
     "此尺寸（{size}）的讀取是新功能，仍在測試中：請與遊戲核對數量。無法讀取的計數不計入總計，因此總計可能偏低。「無法讀取」（清單中的「不明」）並不是錯誤的數量。",
-  "Patch 1.0.1 changed the look of the game's Currency tab. LazyPoe2's reading was checked on it in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
-    "更新檔 1.0.1 變更了遊戲通貨倉庫頁的外觀。LazyPoe2 的讀取已在 1440 像素高的視窗中驗證，尚未在 1080 驗證：請與遊戲核對數量。部分空欄位會顯示為無法讀取。",
-  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with the Currency tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
-    "數量有誤嗎？請在 Discord 上附兩張螢幕截圖回報：開啟通貨倉庫頁的完整遊戲畫面（PNG，不縮放也不裁切），以及顯示錯誤的 LazyPoe2 結果。也請提供您的螢幕解析度以及是否開啟 HDR。請遮住名稱，不要遮住數字。",
+  "Patch 1.0.1 changed the look of the game's stash tabs. LazyPoe2's reading was checked on them in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
+    "更新檔 1.0.1 變更了遊戲倉庫頁的外觀。LazyPoe2 的讀取已在 1440 像素高的視窗中驗證，尚未在 1080 驗證：請與遊戲核對數量。部分空欄位會顯示為無法讀取。",
+  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with that stash tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
+    "數量有誤嗎？請在 Discord 上附兩張螢幕截圖回報：開啟該倉庫頁的完整遊戲畫面（PNG，不縮放也不裁切），以及顯示錯誤的 LazyPoe2 結果。也請提供您的螢幕解析度以及是否開啟 HDR。請遮住名稱，不要遮住數字。",
   "You take the screenshots: LazyPoe2 sends and saves none.": "螢幕截圖由您自行拍攝：LazyPoe2 不會傳送也不會儲存任何截圖。",
   "Nothing to capture.": "沒有可擷取的內容。",
   "Screen capture failed.": "螢幕擷取失敗。",
@@ -2428,8 +2494,12 @@ export const ZH_HANT: Record<string, string> = {
   "The item's value: click to search at least this": "物品的數值：點擊即可搜尋至少該數值",
   "the search changed: press Search again": "搜尋已變更：請再次按「搜尋」",
   "The site's second version of the weighted sum.": "網站的第二版加權總和。",
-  "The trade site finds this search too heavy to answer without a login. Use fewer modifiers here, or press Trade site: it opens the same search there, where your login raises the limit.":
-    "交易網站認為此搜尋太繁重，未登入時無法回應。請在此減少詞綴，或按「交易網站」：在那裡開啟相同的搜尋，您的登入會提高限制。",
+  "The trade site refused this search because it was sent without an account. Since 30 December 2026, it only accepts very light searches from visitors: about two modifiers, and no DPS. Save your trade-site login in LazyPoe2 and search again, or press Trade site: the same search opens in your browser, where you can log in.": "交易網站拒絕了此搜尋，因為它是在沒有帳號的情況下送出的。自 2026 年 12 月 30 日起，它只接受訪客非常輕量的搜尋：大約兩個詞綴，且不含 DPS。請在 LazyPoe2 儲存您的交易網站登入後再次搜尋，或按「交易網站」：相同的搜尋會在瀏覽器中開啟，您可以在那裡登入。",
+  "Your saved login has most likely expired: the trade site no longer recognises it, and refused this search as if you had no account. Log in on pathofexile.com, save your new POESESSID in LazyPoe2, then search again.": "您儲存的登入很可能已過期：交易網站不再識別它，並把此搜尋當作沒有帳號而拒絕。請登入 pathofexile.com，在 LazyPoe2 儲存新的 POESESSID，然後再次搜尋。",
+  "The trade site finds this search too heavy, even with your account. Untick some modifiers or filters, then search again.": "即使使用您的帳號，交易網站仍認為此搜尋太繁重。請取消勾選一些詞綴或篩選條件，然後再次搜尋。",
+  "Open the login setting": "開啟登入設定",
+  "Already asked by its modifier, ticked below: sent only once.": "下方已勾選的詞綴已包含此條件：只送出一次。",
+  "Since 30 December 2026, the trade site refuses most searches sent without an account: it only accepts very light ones, about two modifiers and no DPS. A login is recommended. The price check tells you when a search is refused for that, or when your saved login has expired.": "自 2026 年 12 月 30 日起，交易網站會拒絕大多數沒有帳號的搜尋：它只接受非常輕量的搜尋，大約兩個詞綴且不含 DPS。建議儲存登入。當搜尋因此被拒絕，或您儲存的登入已過期時，查價會告訴您。",
   "The trade site gives the first {n} listings of a search: narrow it to see others.":
     "交易網站提供搜尋的前 {n} 筆刊登：縮小範圍以查看其他刊登。",
   "The trade site only answers weighted sums when you are logged in: press Trade site to run this search there, or untick the weighted group.":
@@ -2773,7 +2843,7 @@ export const ZH_HANT: Record<string, string> = {
   "Lineage Support Gems: their poe.ninja price shows at the top, with its league, whatever the trade site finds. They are traded at the game's Currency Exchange, which the trade site doesn't list. A gem without any price says so.": "血脈輔助寶石：無論交易網站找到什麼，其 poe.ninja 價格都會顯示在頂端並附上聯盟。它們在遊戲內的通貨交易所（Currency Exchange）交易，交易網站不會列出。沒有任何價格的寶石會註明。",
   "The trade site doesn't recognise your saved login at the moment: searches go without your account. LazyPoe2 keeps it, and tries it again later.": "交易網站目前無法識別您儲存的登入：搜尋不會使用您的帳號。LazyPoe2 會保留它，稍後再試。",
   "The trade site refused this request, sent with your login. Nothing was changed: you can try again.": "交易網站拒絕了這個使用您登入傳送的請求。沒有任何變更：您可以再試一次。",
-  "The trade site's last answers didn't show your account. Your login is still used: nothing to do for now.": "交易網站最近的回應沒有顯示您的帳號。您的登入仍在使用：目前不需要做任何事。",
+  "The trade site's last answers didn't show your account. Your login is still used. If a search is refused, save a new POESESSID in Options → Price check.": "交易網站最近的回應沒有顯示您的帳號。您的登入仍在使用。如果搜尋被拒絕，請在「選項 → 查價」儲存新的 POESESSID。",
   "If you logged out of pathofexile.com, or the site ended that session, only a new POESESSID will work: save it in Options → Price check.": "如果您已登出 pathofexile.com，或網站已結束該工作階段，則只有新的 POESESSID 才有效：請在「選項 → 查價」儲存。",
   "GGG says that logging out of its website and back in changes your POESESSID and makes the previous one invalid. It doesn't say how long one lasts.": "GGG 表示，登出其網站後再次登入會變更您的 POESESSID，並使先前的失效，但沒有說明它能維持多久。",
   "One player's account from 2021, not a rule of GGG: a login made with Steam ended with the browser, one made by email with “Remember me” lasted about a month.": "這是一位玩家在 2021 年的經驗，並非 GGG 的規則：以 Steam 登入會隨瀏覽器關閉而結束，以電子郵件登入並勾選「Remember me」則約可維持一個月。",

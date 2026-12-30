@@ -39,6 +39,15 @@ pub struct POINT {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SIZE {
+    pub cx: i32,
+    pub cy: i32,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct COLORREF(pub u32);
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct RECT {
     pub left: i32,
     pub top: i32,

@@ -35,8 +35,7 @@ export const RU: Record<string, string> = {
   "Choose title, format and screen style under New text, then choose Save text. Background opacity is always available; new notes start at 0 (transparent background, visible text). Cancel discards unsaved changes. Edit text updates an entry; Delete asks for confirmation, then removes it. Saved entries persist locally on this device.":
     "Выберите заголовок, формат и стиль на экране в разделе «Новый текст», затем «Сохранить текст». Непрозрачность фона доступна всегда; у новых заметок она равна 0 (прозрачный фон, видимый текст). «Отмена» отбрасывает несохранённые изменения. «Изменить текст» обновляет запись; «Удалить» просит подтверждения и удаляет её. Сохранённые записи остаются на этом компьютере.",
   "Delete this note?": "Удалить эту заметку?",
-  "Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.":
-    "«Отправить /played» возвращает в «Богатство» с результатом, а игра остаётся на переднем плане. «Обновить» — отдельный щелчок.",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all. Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.": "«Обновить» читает открытую в игре особую вкладку тайника и сама её распознаёт: валюта, Экспедиция, Разлом, Бездна, Фрагменты, Сущности, Делириум, Ритуал, руны и другие предметы для гнёзд. Каждый щелчок читает одну вкладку или одну её страницу: остальные сохраняют последнее чтение, а итог складывает их все. «Отправить /played» возвращает в «Богатство» с результатом, а игра остаётся на переднем плане. «Обновить» — отдельный щелчок.",
   "Send /played sends the existing command once and waits up to 5 seconds for Client.txt. Wealth returns with success or an error while the game remains in front; Refresh stays a separate click.":
     "«Отправить /played» один раз отправляет эту команду и ждёт Client.txt до 5 секунд. «Богатство» возвращается с результатом или ошибкой, а игра остаётся на переднем плане; «Обновить» — отдельный щелчок.",
   "Closing, minimizing or leaving Wealth cancels the automatic return. Switching to another application prevents focus being taken: reopen Wealth manually to see the result. A late answer never reopens it or sends another command.":
@@ -123,6 +122,10 @@ export const RU: Record<string, string> = {
     "Не удалось сохранить текст. Ваши изменения остались здесь.",
   "Open this item on poe.ninja": "Открыть этот предмет на poe.ninja",
   "Gear score": "Оценка экипировки",
+  "Potential {n} ({free} free)": "Потенциал {n} (свободно: {free})",
+  "The score this item would have if its free slots were filled with modifiers as good, on average, as the ones it has. The verdict follows it. It is an estimate, not a promise of what crafting will give.": "Оценка, которую получил бы предмет, если заполнить его свободные места свойствами в среднем такими же хорошими, как уже имеющиеся. Вердикт следует за потенциалом. Это прикидка, а не обещание результата крафта.",
+  "Gear score potential: an unfinished item also shows the score it would have if its free slots were filled with modifiers as good, on average, as the ones it has. Its verdict and colour then follow the potential. It is an estimate, not a promise of what crafting will give. It needs at least 3 modifiers with points, and an item that can still be modified. The comparison, your saved gear and the price check's listings keep the score alone.": "Потенциал оценки экипировки: у незаконченного предмета показана и оценка, которую он получил бы, если заполнить его свободные места свойствами в среднем такими же хорошими, как уже имеющиеся. Вердикт и цвет тогда следуют за потенциалом. Это прикидка, а не обещание результата крафта. Нужны хотя бы 3 свойства с очками и предмет, который ещё можно изменить. Сравнение, ваша сохранённая экипировка и предложения проверки цены используют только оценку.",
+  "Each modifier's tier is worth points, added up with a verdict. An unfinished item also shows its potential: the score it would have with its free slots filled as well as the others. Points and verdicts are yours to change in Options → Item check.": "Тир каждого свойства даёт очки, их сумма получает вердикт. У незаконченного предмета показан и потенциал: оценка, которую он получил бы, если заполнить свободные места так же хорошо, как остальные. Очки и вердикты меняются в Настройки → Проверка предмета.",
   "This item": "Этот предмет",
   "Gear score of this listing, by your item check points":
     "Оценка экипировки этого предложения по вашим очкам из проверки предметов",
@@ -180,6 +183,17 @@ export const RU: Record<string, string> = {
   "In stock": "В наличии",
   "Search again": "Искать снова",
   "A unique's lines ticked at first": "Какие строки уникального предмета отмечены сначала",
+  "Same as the item: a corrupted unique is priced among corrupted copies, any other among uncorrupted ones, unidentified uniques included. You can change it in each price check. “Rows ticked at first” and “Base only” don't change it.": "Как у предмета: цена осквернённого уникального предмета ищется среди осквернённых экземпляров, остальных — среди неосквернённых, включая неопознанные. Это можно изменить при каждой проверке цены. «Какие строки отмечены сначала» и «Только основа» на это не влияют.",
+  "A waystone is searched by its tier, exactly, and by what it shows: item rarity, pack size, monster rarity, monster effectiveness, waystone drop chance and revives (unless it has none). Its modifiers are in the list, unticked. To start with the tier only, or with the modifiers as on other items: Options → Price check. An unidentified waystone shows none of this: it is searched by its base, which gives its tier.": "Путевой камень ищется по точному уровню и по тому, что он показывает: редкость предметов, размер групп, редкость монстров, эффективность монстров, шанс выпадения путевого камня и возрождения (если они есть). Его свойства есть в списке, но не отмечены. Чтобы начинать только с уровня или со свойств, как у других предметов: «Настройки → Проверка цены». Неопознанный камень ничего этого не показывает: он ищется по основе, в которой указан уровень.",
+  "Not ticked at first: a minimum of 0 leaves nothing out. For waystones without revives only, type 0 in the second box.": "Сначала не отмечено: минимум 0 ничего не исключает. Чтобы найти только камни без возрождений, введите 0 во второе поле.",
+  "Waystones: ticked at first": "Путевые камни: что отмечено сначала",
+  "Tier and all its stats (default)": "Уровень и все показатели (по умолчанию)",
+  "Tier only": "Только уровень",
+  "Its modifiers, as other items": "Его свойства, как у других предметов",
+  "The stats are what the waystone shows: item rarity, pack size, monster rarity, monster effectiveness, waystone drop chance, revives. The tier is searched exactly, each stat from its value. What isn't ticked stays in the list. “Base only” unticks everything, the tier included.": "Показатели — это то, что показывает путевой камень: редкость предметов, размер групп, редкость монстров, эффективность монстров, шанс выпадения путевого камня, возрождения. Уровень ищется точно, каждый показатель — от его значения. Неотмеченное остаётся в списке. «Только основа» снимает все отметки, включая уровень.",
+  "Any: corrupted or not": "Любые: осквернённые и нет",
+  "Same as the item (default)": "Как у предмета (по умолчанию)",
+  "Corrupted, for uniques, at first": "«Осквернено» у уникальных предметов сначала",
   "Granted skills": "Даруемые умения",
   "Stack of {n}": "Стопка: {n}",
   "The stack ({n})": "Вся стопка ({n})",
@@ -273,8 +287,7 @@ export const RU: Record<string, string> = {
   "Losses": "Потери",
   "Changes": "Изменения",
   "(was {value})": "(было {value})",
-  "Changes show This item − Mine, not whether an effect is better. No character DPS or recovery is inferred.":
-    "«Изменения» показывают разницу «этот предмет − мой», а не то, лучше ли эффект. УВС и восстановление персонажа не вычисляются.",
+  "Changes show This item − Mine. Green is better, red is worse, and any other colour means LazyPoe2 can't tell. This is about one line at a time, not the whole item. No character DPS or recovery is inferred.": "«Изменения» показывают разницу «этот предмет − мой». Зелёный — лучше, красный — хуже, а любой другой цвет значит, что LazyPoe2 не может это определить. Оценивается каждая строка отдельно, а не весь предмет. УВС и восстановление персонажа не вычисляются.",
   "Fire is an elemental damage type.": "Огонь — вид урона от стихий.",
   "Cold is an elemental damage type.": "Холод — вид урона от стихий.",
   "Lightning is an elemental damage type.": "Молния — вид урона от стихий.",
@@ -284,13 +297,14 @@ export const RU: Record<string, string> = {
   "Ring 2": "Кольцо 2",
   "Ring 3": "Кольцо 3",
   "Open a listing's item with the eye, then “Compare with my item”: what you gain, lose or change by taking it instead of the item you copied. Nothing more is sent to the trade site.": "Откройте предмет лота кнопкой с глазом, затем «Сравнить с моим предметом»: что вы получите, потеряете или измените, взяв его вместо скопированного. Сайту торговли больше ничего не отправляется.",
+  "In a comparison, with a listing or with your saved gear, a changed line is green when its value is better and red when it is worse. This follows the game's own tiers: less of a penalty is green too. It keeps its usual colour when LazyPoe2 can't be sure, as with the modifiers of waystones and those of tablets that make the map more dangerous.": "При сравнении с лотом или с сохранённой экипировкой изменённая строка зелёная, если её значение лучше, и красная, если хуже. Это следует уровням модификаторов самой игры: меньший штраф тоже зелёный. Строка сохраняет обычный цвет, когда LazyPoe2 не может быть уверен, например для модификаторов путевых камней и тех модификаторов плиток, которые делают карту опаснее.",
   "Compare with my item": "Сравнить с моим предметом",
   "Compare this listing with the item you copied: what you gain and lose by taking it.": "Сравнить этот лот со скопированным предметом: что вы получите и потеряете, взяв его.",
   "This listing": "Этот лот",
   "Your item: {name}": "Ваш предмет: {name}",
   "No difference between these two items.": "Между этими двумя предметами нет разницы.",
   "Not compared: lines of your item LazyPoe2 doesn't recognise. A gain above can be one of them.": "Не сравнивалось: строки вашего предмета, которые LazyPoe2 не распознаёт. Прибавка выше может быть одной из них.",
-  "The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Nothing here says which one is better for your character.": "Разница — это этот лот − ваш предмет. Защита и DPS указаны при качестве 20%, пока предмет ещё можно улучшить. Здесь не говорится, что лучше для вашего персонажа.",
+  "The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Under Changes, green is better, red is worse, and any other colour means LazyPoe2 can't tell. This is about one line at a time: nothing here says which item is better for your character.": "Разница — это этот лот − ваш предмет. Защита и DPS указаны при качестве 20%, пока предмет ещё можно улучшить. В изменениях зелёный — лучше, красный — хуже, а любой другой цвет значит, что LazyPoe2 не может это определить. Оценивается каждая строка отдельно: здесь не говорится, какой предмет лучше для вашего персонажа.",
   "Critical Hit Chance": "Шанс критического удара",
   "Block Chance": "Шанс блока",
   "Compare with my gear ({slot})": "Сравнить с моей экипировкой ({slot})",
@@ -425,6 +439,28 @@ export const RU: Record<string, string> = {
     "Нажмите, чтобы отметить, какие тиры этого свойства нужны вашему билду, какие средние, а какие слишком низкие.",
   "Red: tiers too low for this build": "Красный: тиры слишком низкие для этого билда",
   "Orange: fair tiers": "Оранжевый: средние тиры",
+  "{n} too low": "слишком низких: {n}",
+  "implicit": "собственное",
+  "Implicits": "Собственные свойства",
+  "Prefixes and suffixes": "Префиксы и суффиксы",
+  "any value": "любое значение",
+  "pts": "очк.",
+  "higher is better": "чем больше, тем лучше",
+  "lower is better": "чем меньше, тем лучше",
+  "Can roll {from} to {to} here": "Здесь может быть от {from} до {to}",
+  "Red: values too low for this build": "Красный: значения, слишком слабые для этого билда",
+  "Orange: fair values": "Оранжевый: средние значения",
+  "Green: the values you want": "Зелёный: нужные вам значения",
+  "From this value (empty: no lower limit)": "От этого значения (пусто: без нижней границы)",
+  "To this value (empty: no upper limit)": "До этого значения (пусто: без верхней границы)",
+  "Gear score: points of these values. Empty: those of any value.": "Оценка экипировки: очки за эти значения. Пусто: очки за любое значение.",
+  "Gear score: points of this implicit, whatever its value. None when empty.": "Оценка экипировки: очки за это собственное свойство при любом значении. Пусто: без очков.",
+  "Gear score points of this implicit": "Очки оценки экипировки за это собственное свойство",
+  "Click to mark which values of this implicit are wanted, fair or too low for your build, and to give it gear score points.": "Нажмите, чтобы отметить, какие значения этого собственного свойства нужны вашему билду, какие средние, а какие слишком низкие, и дать ему очки оценки.",
+  "Marked by their value: from, to (an empty box has no limit), and the points of these values. \"any value\" gives the same points whatever the value. An implicit has no points until you type some.": "Отмечаются по значению: от, до (пустое поле — без границы) и очки за эти значения. «любое значение» даёт одинаковые очки при любом значении. У собственного свойства нет очков, пока вы их не введёте.",
+  "Implicits: click one on an item in the overlay to mark it, its rule is then listed here.": "Собственные свойства: щёлкните такое свойство на предмете в оверлее, чтобы отметить его, и его правило появится здесь.",
+  "Remove this rule": "Удалить это правило",
+  "Implicits too: click one to mark it. It has no tier, so its marks go by its value (13 and up ★ good, for example), or are one colour whatever the value. It has no gear score points until you type some; they are added to the score and to the potential, but an implicit never fills a slot nor counts in the average.": "Собственные свойства тоже: щёлкните, чтобы отметить. У них нет тира, поэтому метки зависят от значения (например, 13 и выше ★ хорошо) или дают один цвет при любом значении. Очков оценки у них нет, пока вы их не введёте; они добавляются к оценке и к потенциалу, но собственное свойство никогда не занимает место и не входит в среднее.",
   "Green: the tiers you want": "Зелёный: нужные вам тиры",
   "From tier": "От тира",
   "This isn't a LazyPoe2 settings file.": "Это не файл настроек LazyPoe2.",
@@ -636,10 +672,14 @@ export const RU: Record<string, string> = {
   "Enchantments": "Зачарования",
   "State of the items searched": "Состояние искомых предметов",
   "With or without": "С ним или без",
-  "The search starts with every item, whatever its state. Corrupted, Mirrored, Sanctified and Fractured items may sell at other prices: choose Yes or No to filter them.":
-    "Поиск начинается со всех предметов в любом состоянии. Осквернённые, отражённые, освящённые и расколотые предметы могут продаваться по другим ценам: выберите «Да» или «Нет», чтобы отфильтровать их.",
-  "Corrupted, Mirrored, Sanctified, Fractured: the search leaves none out at first, whatever the state of your item. To keep only these items, or leave them out, choose Yes or No in the lists.":
-    "Осквернено, отражено, освящено, расколото: сначала поиск не исключает ничего, каким бы ни был ваш предмет. Чтобы оставить только такие предметы или убрать их, выберите «Да» или «Нет» в списках.",
+  "Corrupted, Mirrored, Sanctified and Fractured items may sell at other prices: choose Yes or No to filter them. Each starts on “With or without”, except Corrupted for a unique (Options → Price check).":
+    "Осквернённые, отражённые, освящённые и расколотые предметы могут продаваться по другим ценам: выберите «Да» или «Нет», чтобы отфильтровать их. Сначала везде стоит «С ним или без», кроме «Осквернено» у уникального предмета («Настройки → Проверка цены»).",
+  "“Corrupted” is on “Yes”: uncorrupted items were left out. Choose “With or without” above, then press Search prices.": "«Осквернено»: «Да», поэтому неосквернённые предметы исключены. Выберите выше «С ним или без», затем нажмите «Найти цены».",
+  "“Corrupted” is on “No”: corrupted items were left out. Choose “With or without” above, then press Search prices.": "«Осквернено»: «Нет», поэтому осквернённые предметы исключены. Выберите выше «С ним или без», затем нажмите «Найти цены».",
+  "Set by default: only corrupted copies are searched, like your item. Choose “With or without” to see all. To change this default: Options → Price check.": "Выбрано по умолчанию: ищутся только осквернённые экземпляры, как ваш предмет. Чтобы увидеть все, выберите «С ним или без». Изменить это: «Настройки → Проверка цены».",
+  "Set by default: only uncorrupted copies are searched, like your item. Choose “With or without” to see all. To change this default: Options → Price check.": "Выбрано по умолчанию: ищутся только неосквернённые экземпляры, как ваш предмет. Чтобы увидеть все, выберите «С ним или без». Изменить это: «Настройки → Проверка цены».",
+  "Corrupted, Mirrored, Sanctified, Fractured: choose Yes or No in the lists to keep only these items, or leave them out. They start on “With or without”, except Corrupted for a unique, unidentified or not: a corrupted one is searched among corrupted copies, any other among uncorrupted ones, and a note says so. Your choice stays until you price another item. To start uniques on “With or without” too: Options → Price check.":
+    "Осквернено, отражено, освящено, расколото: выберите «Да» или «Нет» в списках, чтобы оставить только такие предметы или убрать их. Сначала стоит «С ним или без», кроме «Осквернено» у уникального предмета, опознанного или нет: осквернённый ищется среди осквернённых экземпляров, остальные — среди неосквернённых, и об этом говорит примечание. Ваш выбор остаётся, пока вы не проверите цену другого предмета. Чтобы и уникальные начинали с «С ним или без»: «Настройки → Проверка цены».",
   "Enchantments and instilled passive skills have their own rows, unticked at first: tick one to search for it.":
     "У зачарований, в том числе пассивными умениями, свои строки, сначала не отмеченные: отметьте строку, чтобы искать по ней.",
   "Two opposite omens can't be active together: the last one clicked stays. An omen that would do nothing on the item is greyed out, says why and isn't counted in the cost.":
@@ -981,6 +1021,8 @@ export const RU: Record<string, string> = {
   "Stop the recording": "Остановить запись",
   "Copy the report": "Скопировать отчёт",
   "Open the report": "Открыть отчёт",
+  "Open the pictures ({n})": "Открыть снимки ({n})",
+  "With the Alt colours on, a recording also keeps up to 5 pictures of the game when something in a tooltip wasn't recognised. A picture shows the whole game window, chat included. They stay on this computer and aren't in the report: nothing is sent. They are deleted an hour after the recording stops, or when a new one starts.": "Если цвета по Alt включены, запись сохраняет также до 5 снимков игры, когда что-то в описании не распознано. На снимке видно всё окно игры, включая чат. Снимки остаются на этом компьютере и не входят в отчёт: ничего не отправляется. Они удаляются через час после остановки записи или при начале новой.",
   "Stops by itself in {minutes} min.": "Остановится сама через {minutes} мин.",
   "Recording. Now do what causes the problem, then come back here and click Stop.":
     "Идёт запись. Сделайте то, что вызывает проблему, затем вернитесь сюда и нажмите «Остановить запись».",
@@ -1235,6 +1277,22 @@ export const RU: Record<string, string> = {
     "Показывать проверку карты для путевых камней и плиток",
   "With the mod check shortcut, a waystone or tablet opens on its map check: bricks (can't run it) in red, dangerous modifiers in orange, wanted ones in green. Tabs switch to crafting or price. Click a modifier in the overlay, or here, to mark it.":
     "По клавише проверки свойств путевой камень или плитка открывается на проверке карты: непроходимые свойства красным, опасные оранжевым, нужные зелёным. Вкладки переключают на крафт или цену. Щёлкните свойство в оверлее или здесь, чтобы отметить его.",
+  "Colour the game's own tooltip while Alt is held": "Окрашивать описание предмета в игре, пока зажат Alt",
+  "Delay before reading the tooltip": "Задержка перед чтением описания",
+  "ms (50 by default). Shorter, the colours come sooner. If nothing is coloured, or if the colours are out of place, make it longer: a slower computer needs more time to show the game's detailed tooltip. Applies from the next press.": "мс (по умолчанию 50). Чем меньше, тем раньше появляются цвета. Если ничего не окрашивается или цвета смещены, увеличьте задержку: более медленному компьютеру нужно больше времени, чтобы показать подробное описание игры. Действует со следующего нажатия.",
+  "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.": "Зажмите Alt, наведя курсор на предмет: каждое свойство, отмеченное в «Настройки → Проверка предмета», получает цвет своей отметки прямо в описании игры. Для редких и волшебных предметов, в игре на английском. Строка, которая не распознана наверняка, сохраняет цвет игры. Каждое нажатие Alt читает экран один раз: для другого предмета отпустите Alt и нажмите снова. LazyPoe2 не отправляет никаких клавиш и никогда не трогает буфер обмена.",
+  "Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.": "Не для уникальных и обычных предметов и не для путевых камней. Самоцветы, флаконы, обереги, реликвии и плитки ни разу не проверялись на настоящем экране. Если ничего не окрашивается, сначала щёлкните в игре: её окно должно быть активным.",
+  "Nothing is kept on your computer, except while you record a problem (Options → About).": "На вашем компьютере ничего не сохраняется, кроме как во время записи проблемы («Настройки → О программе»).",
+  "Highlight the tier labels (T1, T2…)": "Выделять метки тиров (T1, T2…)",
+  "Colour of the tier labels": "Цвет меток тиров",
+  "At the right of the game's tooltip, whether the modifier is marked or not. Tiers to highlight:": "Справа в описании игры, отмечено свойство или нет. Какие тиры выделять:",
+  "Colours of your marks on the game's tooltip": "Цвета ваших отметок в описании игры",
+  "★ good tiers": "★ хорошие тиры",
+  "⚠ fair tiers": "⚠ средние тиры",
+  "⛔ low tiers": "⛔ низкие тиры",
+  "Colours on the game's tooltip": "Цвета в описании предмета игры",
+  "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. On by default, for a game in English; turn it off in Options → Item check.": "Зажмите Alt, наведя курсор на предмет: описание в игре получает цвета ваших отметок тиров, а лучшие тиры выделяются. Включено по умолчанию, для игры на английском; отключается в «Настройки → Проверка предмета».",
+  "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.": "Включено по умолчанию. Отключить или изменить цвета, тиры и задержку можно в «Настройки → Проверка предмета».",
   "Read the screen ({key})": "Прочитать экран ({key})",
   "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune beside its line, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
     "Для того, что нельзя скопировать. У Колодца душ: тир каждого варианта для предмета, показанного на экране. В томе рунотворческих узоров: цена каждой руны рядом с её строкой, пока вы не нажмёте клавишу, не щёлкнете или не прокрутите (не дольше 10 секунд). LazyPoe2 читает экран распознаванием текста Windows, только когда вы нажимаете клавишу, и ничего не отправляет в игру. Если функция выключена, клавиша возвращается игре.",
@@ -1244,8 +1302,8 @@ export const RU: Record<string, string> = {
   "Price check bars": "Строки проверки цены",
   "As the settings below say (tiers, totals, uniques)":
     "Как в настройках ниже (тиры, суммы, уникальные)",
-  "All or None overrides every price check setting below: tiers, totals, always-ticked totals and uniques are then ignored. Base only still searches the base alone.":
-    "«Все» или «Никакие» отменяют все настройки проверки цены ниже: тиры, суммы, всегда отмеченные суммы и уникальные тогда не учитываются. «Только основа» по-прежнему ищет одну основу.",
+  "All or None replaces the choices of rows below: tiers, totals, always-ticked totals, a unique's lines and waystones. The rarity and a unique's Corrupted state keep their own settings. Base only still searches the base alone.":
+    "«Все» или «Никакие» заменяют настройки строк ниже: тиры, суммы, всегда отмеченные суммы, строки уникального предмета и путевые камни. Для редкости и состояния «Осквернено» у уникального предмета действуют их собственные настройки. «Только основа» по-прежнему ищет одну основу.",
   "None of them": "Никакие",
   "Total maximum Life": "Всего к максимуму здоровья",
   "Attribute totals (Strength, Dexterity, Intelligence)":
@@ -1321,9 +1379,9 @@ export const RU: Record<string, string> = {
   "Close to the tray": "Закрыть в область уведомлений",
   "LazyPoe2 {version} is available.": "Доступен LazyPoe2 {version}.",
   "Install and restart": "Установить и перезапустить",
-  "Hover an item in game and press it: its modifiers' tiers, what each currency can still add (click one in the bar), your tier rules in colour.":
-    "Наведите курсор на предмет в игре и нажмите её: тиры его свойств, что ещё может добавить каждая валюта (щёлкните её на панели), ваши правила тиров в цвете.",
-  "The item's price on the trade site, with its search editable in the overlay. On a normal or magic item, the item level is ticked at first, and what makes the base exceptional: quality above 20% or an extra socket. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.": "Цена предмета на торговом сайте; поиск можно изменить прямо в оверлее. Для обычного или волшебного предмета сначала отмечен уровень предмета, а также то, что делает основу исключительной: качество выше 20% или лишнее гнездо. Для неопознанного уникального предмета показано и то, каким уникальным он может быть, с кнопкой цены у каждого. Щёлкните по строке лота, открытого кнопкой с глазом, чтобы отсортировать по ней предложения: сначала наибольшие или наименьшие значения.",
+  "Hover an item in game and press it: its modifiers' tiers, what each currency can still add (click one in the bar), your rules in colour, on implicits too.":
+    "Наведите курсор на предмет в игре и нажмите её: тиры его свойств, что ещё может добавить каждая валюта (щёлкните её на панели), ваши правила в цвете, в том числе для собственных свойств.",
+  "The item's price on the trade site, with its search editable in the overlay. On a normal or magic item, the item level is ticked at first, and what makes the base exceptional: quality above 20% or an extra socket. A waystone is searched by its tier and what it shows (item rarity, pack size…). A unique is searched among copies in the same Corrupted state as yours at first. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.": "Цена предмета на торговом сайте; поиск можно изменить прямо в оверлее. Для обычного или волшебного предмета сначала отмечен уровень предмета, а также то, что делает основу исключительной: качество выше 20% или лишнее гнездо. Путевой камень ищется по его уровню и тому, что он показывает (редкость предметов, размер групп…). Уникальный предмет сначала ищется среди экземпляров в том же состоянии «Осквернено», что и ваш. Для неопознанного уникального предмета показано и то, каким уникальным он может быть, с кнопкой цены у каждого. Щёлкните по строке лота, открытого кнопкой с глазом, чтобы отсортировать по ней предложения: сначала наибольшие или наименьшие значения.",
   "Opens the item's search on the trade site, in your browser.":
     "Открывает поиск предмета на торговом сайте в браузере.",
   "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build.":
@@ -1456,10 +1514,6 @@ export const RU: Record<string, string> = {
   "Played time received. Now Refresh.": "Время игры получено. Теперь нажмите «Обновить».",
   "Step 1 is only for the rate per hour.": "Шаг 1 нужен только для дохода в час.",
   "Pin this window to keep it in view.": "Закрепите это окно, чтобы оно оставалось на виду.",
-  "Name your Currency tab once. Then open it in the game and click Refresh.":
-    "Один раз назовите свою вкладку валюты. Затем откройте её в игре и нажмите «Обновить».",
-  "Open the tab in the game, then click Refresh.":
-    "Откройте вкладку в игре, затем нажмите «Обновить».",
   "Confirm": "Подтвердить",
   "Delete all Wealth data, in every league?": "Удалить все данные «Богатства» во всех лигах?",
   "Remove “{name}” and its history?": "Убрать «{name}» и всю историю этой вкладки?",
@@ -1489,8 +1543,22 @@ export const RU: Record<string, string> = {
   "Too little time played to measure.": "Слишком мало времени игры для измерения.",
   "No counter was readable in both readings.":
     "Ни один счётчик не удалось прочитать в обоих чтениях.",
-  "The history keeps the last 200 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
-    "В истории хранятся последние 200 чтений каждой лиги, только на этом ПК. Сверх этого самое старое чтение лиги удаляется; другие лиги сохраняют свои.",
+  "The history keeps the last 600 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
+    "В истории хранятся последние 600 чтений каждой лиги, только на этом ПК. Сверх этого самое старое чтение лиги удаляется; другие лиги сохраняют свои.",
+  "Breach: Catalysts": "Разлом: катализаторы",
+  "Abyss": "Бездна",
+  "Kalguuran Runes": "Калгууранские руны",
+  "Ancient Augments": "Древние усилители",
+  "Add another Currency tab": "Добавить ещё одну вкладку валюты",
+  "Other tabs, recognised by themselves": "Другие вкладки, распознаются автоматически",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all.": "«Обновить» читает открытую в игре особую вкладку тайника и сама её распознаёт: валюта, Экспедиция, Разлом, Бездна, Фрагменты, Сущности, Делириум, Ритуал, руны и другие предметы для гнёзд. Каждый щелчок читает одну вкладку или одну её страницу: остальные сохраняют последнее чтение, а итог складывает их все.",
+  "Read: {name}": "Прочитано: {name}",
+  "Open one of these stash tabs in the game, then click Refresh.": "Откройте одну из этих вкладок тайника в игре и нажмите «Обновить».",
+  "Stash tabs that can be read": "Вкладки тайника, которые можно прочитать",
+  "Open the tab, or the page of it, then click Refresh once for each. One tab of each kind is kept, except for Currency.": "Откройте вкладку или её страницу и нажмите «Обновить» один раз для каждой. Хранится одна вкладка каждого вида, кроме вкладок валюты.",
+  "Not yet: the Wombgifts page of Breach, the Tablets and Trials pages of Fragments.": "Пока нет: страница Wombgifts вкладки «Разлом», страницы Tablets и Trials вкладки «Фрагменты».",
+  "No supported stash tab found. Open one of those listed below in the game, with nothing over it.": "Поддерживаемая вкладка тайника не найдена. Откройте в игре одну из перечисленных ниже так, чтобы её ничего не закрывало.",
+  "The game is minimized. Show it with the stash tab open.": "Игра свёрнута. Разверните её с открытой вкладкой тайника.",
   "Choose the tab open in the game.": "Выберите вкладку, открытую в игре.",
   "No prices for {league} yet. Nothing was saved.":
     "Пока нет цен для лиги {league}. Ничего не сохранено.",
@@ -1501,24 +1569,20 @@ export const RU: Record<string, string> = {
     "Сохранённые данные «Богатства» повреждены. Экспортируйте их, затем удалите, чтобы начать заново.",
   "Unsupported game dimensions: the window must be 1080 to 2880 px high and wide enough (16:9, 16:10 or ultrawide), at the default UI scale.":
     "Неподдерживаемый размер игры: окно должно быть от 1080 до 2880 пикс. в высоту и достаточно широким (16:9, 16:10 или сверхширокое), с масштабом интерфейса по умолчанию.",
-  "Currency tab layout not found. Open the tab in the game, with nothing over it.":
-    "Вкладка валюты не найдена. Откройте её в игре так, чтобы её ничего не закрывало.",
   "Windows can't leave LazyPoe2 out of the screen read (Windows 10 2004 or later needed).":
     "Windows не может исключить LazyPoe2 из чтения экрана (нужна Windows 10 2004 или новее).",
   "A Refresh is already running.": "Обновление уже идёт.",
   "Path of Exile 2 isn't running.": "Path of Exile 2 не запущена.",
-  "The game is minimized. Show it with the Currency tab open.":
-    "Игра свёрнута. Разверните её с открытой вкладкой валюты.",
   "The game is {height} px high: only heights from 1080 to 2880 are supported.":
     "Высота игры {height} пикс.: поддерживается только высота от 1080 до 2880.",
   "The game window can be 1080 to 2880 px high, 4K and ultrawide included. An amount that can't be read for certain, often over bright item art, is shown as unreadable and left out of the total. An empty slot counts as 0; one that isn't recognised for certain is shown as unreadable too.":
     "Окно игры может быть высотой от 1080 до 2880 пикс., включая 4K и сверхширокие экраны. Количество, которое нельзя прочитать точно (часто поверх яркого рисунка предмета), отмечается как непрочитанное и не входит в сумму. Пустая ячейка считается за 0; если она не распознана наверняка, она тоже отмечается как непрочитанная.",
   "Reading at this size ({size}) is new and still being tested: compare the counts with the game. Unreadable counters are left out of the total, so it can be too low. “Unreadable” (“Unknown” in the list) is not a wrong count.":
     "Чтение при таком размере ({size}) новое и ещё проверяется: сравните количество с игрой. Непрочитанные счётчики не входят в сумму, поэтому она может быть занижена. «Не прочитано» («Неизвестно» в списке) не означает неверное количество.",
-  "Patch 1.0.1 changed the look of the game's Currency tab. LazyPoe2's reading was checked on it in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
-    "Обновление 1.0.1 изменило вид вкладки валюты в игре. Чтение LazyPoe2 проверено на ней в окне высотой 1440 пикс., но ещё не при 1080: сравните количество с игрой. Некоторые пустые ячейки отмечаются как непрочитанные.",
-  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with the Currency tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
-    "Количество неверно? Сообщите об этом в Discord с двумя снимками экрана: весь экран игры с открытой вкладкой валюты (PNG, без изменения размера и обрезки) и результат LazyPoe2 с ошибкой. Укажите также разрешение экрана и включён ли HDR. Скройте имена, но не числа.",
+  "Patch 1.0.1 changed the look of the game's stash tabs. LazyPoe2's reading was checked on them in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
+    "Обновление 1.0.1 изменило вид вкладок тайника. Чтение LazyPoe2 проверено на них в окне высотой 1440 пикс., но ещё не при 1080: сравните количество с игрой. Некоторые пустые ячейки отмечаются как непрочитанные.",
+  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with that stash tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
+    "Количество неверно? Сообщите об этом в Discord с двумя снимками экрана: весь экран игры с этой открытой вкладкой (PNG, без изменения размера и обрезки) и результат LazyPoe2 с ошибкой. Укажите также разрешение экрана и включён ли HDR. Скройте имена, но не числа.",
   "You take the screenshots: LazyPoe2 sends and saves none.":
     "Снимки делаете вы сами: LazyPoe2 ничего не отправляет и не сохраняет.",
   "Nothing to capture.": "Нечего снимать.",
@@ -2681,8 +2745,12 @@ export const RU: Record<string, string> = {
     "Значение предмета: щёлкните, чтобы искать не меньше этого",
   "the search changed: press Search again": "поиск изменился: снова нажмите «Искать»",
   "The site's second version of the weighted sum.": "Вторая версия взвешенной суммы сайта.",
-  "The trade site finds this search too heavy to answer without a login. Use fewer modifiers here, or press Trade site: it opens the same search there, where your login raises the limit.":
-    "Торговый сайт считает этот поиск слишком тяжёлым, чтобы ответить без входа. Возьмите здесь меньше свойств или нажмите «Торговый сайт»: тот же поиск откроется там, где ваш вход повышает предел.",
+  "The trade site refused this search because it was sent without an account. Since 30 December 2026, it only accepts very light searches from visitors: about two modifiers, and no DPS. Save your trade-site login in LazyPoe2 and search again, or press Trade site: the same search opens in your browser, where you can log in.": "Торговый сайт отклонил этот поиск, потому что он отправлен без аккаунта. С 30 декабря 2026 года он принимает от гостей только очень лёгкие поиски: около двух свойств и без DPS. Сохраните вход на торговый сайт в LazyPoe2 и повторите поиск или нажмите «Торговый сайт»: тот же поиск откроется в браузере, где можно войти в аккаунт.",
+  "Your saved login has most likely expired: the trade site no longer recognises it, and refused this search as if you had no account. Log in on pathofexile.com, save your new POESESSID in LazyPoe2, then search again.": "Скорее всего, срок действия сохранённого входа истёк: торговый сайт больше его не распознаёт и отклонил этот поиск, как если бы у вас не было аккаунта. Войдите на pathofexile.com, сохраните новый POESESSID в LazyPoe2 и повторите поиск.",
+  "The trade site finds this search too heavy, even with your account. Untick some modifiers or filters, then search again.": "Торговый сайт считает этот поиск слишком тяжёлым даже с вашим аккаунтом. Снимите отметку с части свойств или фильтров и повторите поиск.",
+  "Open the login setting": "Открыть настройку входа",
+  "Already asked by its modifier, ticked below: sent only once.": "Уже запрошено его свойством, отмеченным ниже: отправляется только один раз.",
+  "Since 30 December 2026, the trade site refuses most searches sent without an account: it only accepts very light ones, about two modifiers and no DPS. A login is recommended. The price check tells you when a search is refused for that, or when your saved login has expired.": "С 30 декабря 2026 года торговый сайт отклоняет большинство поисков без аккаунта: он принимает только самые лёгкие, около двух свойств и без DPS. Рекомендуется сохранить вход. Проверка цены сообщает, когда поиск отклонён по этой причине или когда срок действия сохранённого входа истёк.",
   "The trade site gives the first {n} listings of a search: narrow it to see others.":
     "Торговый сайт даёт первые предложения поиска, не больше {n}: сузьте его, чтобы увидеть другие.",
   "The trade site only answers weighted sums when you are logged in: press Trade site to run this search there, or untick the weighted group.":
@@ -3040,7 +3108,7 @@ export const RU: Record<string, string> = {
   "Lineage Support Gems: their poe.ninja price shows at the top, with its league, whatever the trade site finds. They are traded at the game's Currency Exchange, which the trade site doesn't list. A gem without any price says so.": "Династические камни поддержки: их цена на poe.ninja показана вверху вместе с лигой, что бы ни нашёл торговый сайт. Ими торгуют на игровой бирже (Currency Exchange), которой нет на торговом сайте. Если цены нет вовсе, об этом сказано.",
   "The trade site doesn't recognise your saved login at the moment: searches go without your account. LazyPoe2 keeps it, and tries it again later.": "Торговый сайт сейчас не распознаёт сохранённый вход: поиски идут без вашего аккаунта. LazyPoe2 хранит его и попробует снова позже.",
   "The trade site refused this request, sent with your login. Nothing was changed: you can try again.": "Торговый сайт отклонил этот запрос, отправленный с вашим входом. Ничего не изменено: можно попробовать снова.",
-  "The trade site's last answers didn't show your account. Your login is still used: nothing to do for now.": "В последних ответах торгового сайта вашего аккаунта не было видно. Вход по-прежнему используется: пока ничего делать не нужно.",
+  "The trade site's last answers didn't show your account. Your login is still used. If a search is refused, save a new POESESSID in Options → Price check.": "В последних ответах торгового сайта вашего аккаунта не было видно. Вход по-прежнему используется. Если поиск отклонён, сохраните новый POESESSID в «Настройки → Проверка цены».",
   "If you logged out of pathofexile.com, or the site ended that session, only a new POESESSID will work: save it in Options → Price check.": "Если вы вышли из аккаунта на pathofexile.com или сайт завершил этот сеанс, подойдёт только новый POESESSID: сохраните его в «Настройки → Проверка цены».",
   "GGG says that logging out of its website and back in changes your POESESSID and makes the previous one invalid. It doesn't say how long one lasts.": "GGG сообщает, что выход из аккаунта на её сайте и повторный вход меняют POESESSID, а прежний становится недействительным. Сколько он действует, не сказано.",
   "One player's account from 2021, not a rule of GGG: a login made with Steam ended with the browser, one made by email with “Remember me” lasted about a month.": "Рассказ одного игрока в 2021 году, а не правило GGG: вход через Steam заканчивался вместе с браузером, вход по почте с «Remember me» держался около месяца.",

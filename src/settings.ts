@@ -6,7 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { LIT_PANE, readable } from "./readable-color";
 import type { CurrencyId } from "./item/currency";
 import type { ItemRules } from "./item/item-rules";
-import type { AlwaysTick, RarityFilter, StartTicks, TotalsMode, UniqueTicks } from "./item/trade";
+import type { AlwaysTick, RarityFilter, StartTicks, TotalsMode, UniqueCorrupted, UniqueTicks, WaystoneTicks } from "./item/trade";
 
 export interface Binding {
   /**
@@ -217,6 +217,8 @@ export interface Settings {
   /** The most expensive line's price label stands out, in this colour ("#rrggbb"). */
   screenReadBest: boolean;
   screenReadBestColor: string;
+  /** Tier marks coloured on the game's own tooltip while Alt is held; on by default. */
+  tooltipMarks: { enabled: boolean; delayMs: number } & import("./item/tooltip-marks").TooltipColors;
   /** Text colours of the item view ("#rrggbb"). */
   textColors: { currentMods: string; possibleMods: string; canRoll: string; destructive: string; priceBars: string };
   /** Currencies ticked in the overlay's currency bar when an item is shown (if usable on it). */
@@ -230,7 +232,7 @@ export interface Settings {
   travelAccepted: number;
   /** The trade-site login saved for the searches, travel on or off. Changed by travel_sign_in, travel_sign_out and travel_turn_off only. */
   tradeLogin: number;
-  trade: { sameBase: boolean; minPercent: number; saleType: SaleType; tickTierMin: number; tickTier: number; bestTiers: number; listings: number; totals: TotalsMode; uniqueTicks: UniqueTicks; alwaysTick: AlwaysTick[]; startTicks: StartTicks; account: string; rarityFilter: RarityFilter };
+  trade: { sameBase: boolean; minPercent: number; saleType: SaleType; tickTierMin: number; tickTier: number; bestTiers: number; listings: number; totals: TotalsMode; uniqueTicks: UniqueTicks; uniqueCorrupted: UniqueCorrupted; waystoneTicks: WaystoneTicks; alwaysTick: AlwaysTick[]; startTicks: StartTicks; account: string; rarityFilter: RarityFilter };
   /** Chat commands (F5 = /hideout): one press sends one command, once. Off until the user turns them on. */
   chatCommands: boolean;
   /** Wealth's "Send /played" button: a chat command too, with its own switch. */

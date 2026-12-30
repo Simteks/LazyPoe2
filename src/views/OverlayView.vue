@@ -9,7 +9,8 @@ import { WindowDrag } from "../window-drag";
 import { cursorPoint } from "../cursor-point";
 import { pageScale, ScaleWatch, usableZoom, zoomToFit, type Room } from "../page-scale";
 import { rememberItem } from "../item/item-work";
-import { computed, nextTick, onMounted, onUnmounted, onUpdated, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, onUpdated, provide, ref, watch } from "vue";
+import { OPEN_OPTIONS } from "../options-place";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow, PhysicalPosition, PhysicalSize } from "@tauri-apps/api/window";
 import { listen as tauriListen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -43,6 +44,7 @@ import { applyStrikeRemoved, applyTextColors, getSettings, saveSettings, type Se
 import { priceLabel, prices, refreshPrices } from "../prices";
 import { followLeague, LEAGUE_UNKNOWN } from "../league";
 import { modData } from "../mod-data";
+import { getReady, tooltipMarks, type ReadTooltip } from "../item/tooltip-marks";
 import { UNKNOWN_BASE, tradeSearch, tradeUrl } from "../item/trade";
 import { debugLog } from "../debug";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -390,6 +392,7 @@ async function openOptions(search?: string) {
   await hide();
   await invoke("open_options", { search: search ?? null });
 }
+provide(OPEN_OPTIONS, openOptions);
 
 async function toggleCurrencyBar() {
   const textSize = zoom.value;
@@ -574,6 +577,35 @@ onMounted(async () => {
       craftView.value = tradingView.value = false;
       error.value = null;
       show(false, payload.session);
+    }),
+  );
+  // The first press as fast as the next ones: the modifiers are made ready in small steps, once the start is over.
+  let readyTimer = 0;
+  const stopReady = watch(
+    () => !!settings.value?.tooltipMarks?.enabled,
+    (on) => {
+      clearTimeout(readyTimer);
+      if (!on) return;
+      const steps = getReady(modData, profileRules(settings.value), settings.value!.tooltipMarks);
+      const go = () => {
+        const start = performance.now();
+        while (performance.now() - start < 8) if (steps.next().done) return;
+        readyTimer = window.setTimeout(go, 30);
+      };
+      readyTimer = window.setTimeout(go, 4000);
+    },
+    { immediate: true },
+  );
+  unlisteners.push(stopReady, () => clearTimeout(readyTimer));
+  // Alt held on an item: the game's own tooltip, read once, gets the colours of the user's marks.
+  unlisteners.push(
+    await listen<{ session: number; window: string; tooltip: ReadTooltip }>("tooltip-read", ({ payload }) => {
+      const colors = settings.value?.tooltipMarks;
+      if (!forMe(payload.window) || !colors?.enabled) return;
+      const start = performance.now();
+      const marks = tooltipMarks(payload.tooltip, modData, profileRules(settings.value), colors);
+      // Told even with nothing to colour: a problem recording says why nothing shows.
+      invoke("show_tooltip_marks", { session: payload.session, took: Math.round(performance.now() - start), ...marks }).catch((e) => debugLog(`Alt colours: ${e}`));
     }),
   );
   unlisteners.push(

@@ -5,9 +5,9 @@
 use serde::Serialize;
 use windows::core::{Interface, HSTRING};
 use windows::Globalization::Language;
-use windows::Graphics::Imaging::{BitmapAlphaMode, BitmapDecoder, BitmapPixelFormat, SoftwareBitmap};
+use windows::Graphics::Imaging::{BitmapAlphaMode, BitmapDecoder, BitmapEncoder, BitmapPixelFormat, SoftwareBitmap};
 use windows::Media::Ocr::OcrEngine;
-use windows::Storage::Streams::{DataWriter, InMemoryRandomAccessStream};
+use windows::Storage::Streams::{DataReader, DataWriter, InMemoryRandomAccessStream};
 use windows::Win32::Graphics::Gdi::{
     BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits, ReleaseDC, SelectObject,
     BITMAPINFO, BITMAPINFOHEADER, BI_RGB, CAPTUREBLT, DIB_RGB_COLORS, SRCCOPY,
@@ -93,6 +93,23 @@ fn engine(language: &str) -> Result<OcrEngine, String> {
         .ok()
         .filter(|engine| engine.RecognizerLanguage().and_then(|l| l.Script()).is_ok_and(|script| script == "Latn"))
         .ok_or_else(|| "Windows has no text recognition for your language: add English in Windows' language settings.".to_string())
+}
+
+/// Windows can read a game in English on this computer. Looked at again until it can: a language may be
+/// added while LazyPoe2 runs.
+pub fn usable() -> bool {
+    static SEEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    use std::sync::atomic::Ordering::Relaxed;
+    SEEN.load(Relaxed) || engine("en").is_ok_and(|_| {
+        SEEN.store(true, Relaxed);
+        true
+    })
+}
+
+/// Keeps Windows' text recognition loaded from now on.
+pub fn keep_loaded() {
+    static KEPT: std::sync::OnceLock<Option<OcrEngine>> = std::sync::OnceLock::new();
+    KEPT.get_or_init(|| engine("en").ok());
 }
 
 /// Reads the text in the image. `scale`: the image is enlarged this many times first (small
@@ -190,6 +207,19 @@ fn to_bitmap(image: &Image) -> windows::core::Result<SoftwareBitmap> {
     SoftwareBitmap::CreateCopyFromBuffer(&buffer, BitmapPixelFormat::Bgra8, image.width, image.height)
 }
 
+/// The image as a PNG file.
+pub fn to_png(image: &Image) -> windows::core::Result<Vec<u8>> {
+    let stream = InMemoryRandomAccessStream::new()?;
+    let encoder = BitmapEncoder::CreateAsync(BitmapEncoder::PngEncoderId()?, &stream)?.join()?;
+    encoder.SetPixelData(BitmapPixelFormat::Bgra8, BitmapAlphaMode::Ignore, image.width as u32, image.height as u32, 96.0, 96.0, &image.pixels)?;
+    encoder.FlushAsync()?.join()?;
+    let mut png = vec![0u8; stream.Size()? as usize];
+    let reader = DataReader::CreateDataReader(&stream.GetInputStreamAt(0)?)?;
+    reader.LoadAsync(png.len() as u32)?.cast::<IAsyncOperation<u32>>()?.join()?;
+    reader.ReadBytes(&mut png)?;
+    Ok(png)
+}
+
 /// An image file (PNG, JPEG, WebP…) as BGRA pixels: for tests on saved screenshots.
 #[allow(dead_code)]
 pub fn load(bytes: &[u8]) -> windows::core::Result<Image> {
@@ -205,7 +235,7 @@ pub fn load(bytes: &[u8]) -> windows::core::Result<Image> {
     let mut pixels = vec![0u8; (width * height * 4) as usize];
     let buffer = windows::Storage::Streams::Buffer::Create(pixels.len() as u32)?;
     bitmap.CopyToBuffer(&buffer)?;
-    let reader = windows::Storage::Streams::DataReader::FromBuffer(&buffer)?;
+    let reader = DataReader::FromBuffer(&buffer)?;
     reader.ReadBytes(&mut pixels)?;
     Ok(Image { width, height, pixels })
 }

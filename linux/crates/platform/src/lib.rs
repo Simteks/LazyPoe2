@@ -21,6 +21,7 @@ pub mod keys;
 mod layer;
 pub mod log;
 pub mod ocr;
+pub mod picture;
 mod screenshot;
 pub mod secret;
 pub mod system;

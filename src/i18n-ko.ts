@@ -36,8 +36,7 @@ export const KO: Record<string, string> = {
   "Choose title, format and screen style under New text, then choose Save text. Background opacity is always available; new notes start at 0 (transparent background, visible text). Cancel discards unsaved changes. Edit text updates an entry; Delete asks for confirmation, then removes it. Saved entries persist locally on this device.":
     "새 텍스트에서 제목, 형식, 화면 스타일을 고른 다음 텍스트 저장을 누르세요. 배경 불투명도는 언제든 바꿀 수 있으며, 새 메모는 0(투명한 배경, 글자는 보임)에서 시작합니다. 취소하면 저장하지 않은 변경 사항이 사라집니다. 텍스트 편집은 항목을 고치고, 삭제는 확인 후 항목을 지웁니다. 저장한 항목은 이 기기에 계속 남습니다.",
   "Delete this note?": "이 메모를 삭제할까요?",
-  "Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.":
-    "/played 보내기는 게임을 앞에 둔 채 결과와 함께 재산으로 돌아옵니다. 새로 고침은 따로 눌러야 합니다.",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all. Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click.": "새로 고침은 게임에서 열린 전용 보관함 탭을 읽고 자동으로 인식합니다: 화폐, 탐험, 균열, 심연, 조각, 에센스, 환영, 의식, 룬 및 기타 홈에 장착하는 아이템. 클릭할 때마다 탭 하나 또는 그 안의 페이지 하나를 읽습니다. 나머지는 마지막으로 읽은 값을 유지하고 합계는 모두 더합니다. /played 보내기는 게임을 앞에 둔 채 결과와 함께 재산으로 돌아옵니다. 새로 고침은 따로 눌러야 합니다.",
   "Send /played sends the existing command once and waits up to 5 seconds for Client.txt. Wealth returns with success or an error while the game remains in front; Refresh stays a separate click.":
     "/played 보내기는 기존 명령을 한 번 보내고 Client.txt를 최대 5초 동안 기다립니다. 게임을 앞에 둔 채 재산이 성공 또는 오류와 함께 돌아옵니다. 새로 고침은 따로 눌러야 합니다.",
   "Closing, minimizing or leaving Wealth cancels the automatic return. Switching to another application prevents focus being taken: reopen Wealth manually to see the result. A late answer never reopens it or sends another command.":
@@ -120,6 +119,10 @@ export const KO: Record<string, string> = {
   "Could not save the text. Your changes are still here.": "텍스트를 저장하지 못했습니다. 변경 사항은 그대로 남아 있습니다.",
   "Open this item on poe.ninja": "poe.ninja에서 이 아이템 열기",
   "Gear score": "장비 점수",
+  "Potential {n} ({free} free)": "잠재력 {n} (빈칸 {free}개)",
+  "The score this item would have if its free slots were filled with modifiers as good, on average, as the ones it has. The verdict follows it. It is an estimate, not a promise of what crafting will give.": "빈칸이 지금 있는 속성과 평균적으로 같은 수준의 속성으로 채워질 때 이 아이템이 받을 점수입니다. 평가는 이 잠재력을 따릅니다. 추정치일 뿐, 제작 결과를 보장하지 않습니다.",
+  "Gear score potential: an unfinished item also shows the score it would have if its free slots were filled with modifiers as good, on average, as the ones it has. Its verdict and colour then follow the potential. It is an estimate, not a promise of what crafting will give. It needs at least 3 modifiers with points, and an item that can still be modified. The comparison, your saved gear and the price check's listings keep the score alone.": "장비 점수의 잠재력: 완성되지 않은 아이템에는 빈칸이 지금 있는 속성과 평균적으로 같은 수준의 속성으로 채워질 때 받을 점수도 표시됩니다. 이때 평가와 색상은 잠재력을 따릅니다. 추정치일 뿐, 제작 결과를 보장하지 않습니다. 점수가 있는 속성이 3개 이상이고 아직 수정할 수 있는 아이템이어야 합니다. 비교, 저장한 내 장비, 가격 확인의 매물은 점수만 사용합니다.",
+  "Each modifier's tier is worth points, added up with a verdict. An unfinished item also shows its potential: the score it would have with its free slots filled as well as the others. Points and verdicts are yours to change in Options → Item check.": "각 속성의 등급에는 점수가 있고, 그 합계에 평가가 붙습니다. 완성되지 않은 아이템에는 잠재력도 표시됩니다. 빈칸이 나머지만큼 잘 채워질 때 받을 점수입니다. 점수와 평가는 옵션 → 아이템 확인에서 바꿀 수 있습니다.",
   "This item": "이 아이템",
   "Gear score of this listing, by your item check points": "내 아이템 확인 점수로 계산한 이 매물의 장비 점수",
   "Off": "끄기",
@@ -173,6 +176,17 @@ export const KO: Record<string, string> = {
   "In stock": "재고",
   "Search again": "다시 검색",
   "A unique's lines ticked at first": "처음에 선택되는 고유 아이템의 줄",
+  "Same as the item: a corrupted unique is priced among corrupted copies, any other among uncorrupted ones, unidentified uniques included. You can change it in each price check. “Rows ticked at first” and “Base only” don't change it.": "아이템과 같게: 타락한 고유 아이템은 타락한 매물 중에서, 그 외에는 타락하지 않은 매물 중에서 가격을 찾습니다. 미확인 고유 아이템도 포함됩니다. 가격을 확인할 때마다 바꿀 수 있습니다. “처음에 선택되는 줄”과 “베이스만”은 이 설정을 바꾸지 않습니다.",
+  "A waystone is searched by its tier, exactly, and by what it shows: item rarity, pack size, monster rarity, monster effectiveness, waystone drop chance and revives (unless it has none). Its modifiers are in the list, unticked. To start with the tier only, or with the modifiers as on other items: Options → Price check. An unidentified waystone shows none of this: it is searched by its base, which gives its tier.": "경로석은 정확한 등급과 표시된 수치로 검색합니다: 아이템 희귀도, 무리 규모, 몬스터 희귀도, 몬스터 효율, 경로석 출현 확률, 부활 횟수(있을 때). 속성은 선택되지 않은 채 목록에 있습니다. 등급만으로, 또는 다른 아이템처럼 속성으로 시작하려면: 옵션 → 가격 확인. 미확인 경로석에는 이런 수치가 표시되지 않으므로, 등급이 들어 있는 베이스로 검색합니다.",
+  "Not ticked at first: a minimum of 0 leaves nothing out. For waystones without revives only, type 0 in the second box.": "처음에는 선택되지 않습니다. 최소 0은 아무것도 제외하지 않기 때문입니다. 부활이 없는 경로석만 찾으려면 두 번째 칸에 0을 입력하세요.",
+  "Waystones: ticked at first": "경로석: 처음에 선택되는 줄",
+  "Tier and all its stats (default)": "등급과 모든 수치 (기본값)",
+  "Tier only": "등급만",
+  "Its modifiers, as other items": "다른 아이템처럼 속성으로",
+  "The stats are what the waystone shows: item rarity, pack size, monster rarity, monster effectiveness, waystone drop chance, revives. The tier is searched exactly, each stat from its value. What isn't ticked stays in the list. “Base only” unticks everything, the tier included.": "수치는 경로석에 표시된 값입니다: 아이템 희귀도, 무리 규모, 몬스터 희귀도, 몬스터 효율, 경로석 출현 확률, 부활 횟수. 등급은 정확히 일치하게, 각 수치는 그 값 이상으로 검색합니다. 선택되지 않은 줄도 목록에 남습니다. “베이스만”은 등급을 포함해 모두 선택 해제합니다.",
+  "Any: corrupted or not": "모두: 타락 여부와 무관",
+  "Same as the item (default)": "아이템과 같게 (기본값)",
+  "Corrupted, for uniques, at first": "고유 아이템의 타락 상태, 처음 설정",
   "Granted skills": "부여된 스킬",
   "Stack of {n}": "{n}개 중첩",
   "The stack ({n})": "중첩 전체 ({n})",
@@ -262,8 +276,7 @@ export const KO: Record<string, string> = {
   "Losses": "손실",
   "Changes": "변화",
   "(was {value})": "(이전 {value})",
-  "Changes show This item − Mine, not whether an effect is better. No character DPS or recovery is inferred.":
-    "변화는 이 아이템 − 내 것이며, 효과가 더 좋은지는 뜻하지 않습니다. 캐릭터의 DPS나 회복량은 추정하지 않습니다.",
+  "Changes show This item − Mine. Green is better, red is worse, and any other colour means LazyPoe2 can't tell. This is about one line at a time, not the whole item. No character DPS or recovery is inferred.": "변화는 이 아이템 − 내 것입니다. 초록색은 더 좋음, 빨간색은 더 나쁨이며, 다른 색은 LazyPoe2가 알 수 없다는 뜻입니다. 아이템 전체가 아니라 한 줄씩만 판단합니다. 캐릭터의 DPS나 회복량은 추정하지 않습니다.",
   "Fire is an elemental damage type.": "화염은 원소 피해 유형입니다.",
   "Cold is an elemental damage type.": "냉기는 원소 피해 유형입니다.",
   "Lightning is an elemental damage type.": "번개는 원소 피해 유형입니다.",
@@ -273,13 +286,14 @@ export const KO: Record<string, string> = {
   "Ring 2": "반지 2",
   "Ring 3": "반지 3",
   "Open a listing's item with the eye, then “Compare with my item”: what you gain, lose or change by taking it instead of the item you copied. Nothing more is sent to the trade site.": "눈 버튼으로 매물의 아이템을 연 뒤 ‘내 아이템과 비교’를 누르세요. 복사한 아이템 대신 선택하면 무엇을 얻고 잃고 바뀌는지 보여 줍니다. 거래 사이트에 추가로 보내는 것은 없습니다.",
+  "In a comparison, with a listing or with your saved gear, a changed line is green when its value is better and red when it is worse. This follows the game's own tiers: less of a penalty is green too. It keeps its usual colour when LazyPoe2 can't be sure, as with the modifiers of waystones and those of tablets that make the map more dangerous.": "매물이나 저장한 장비와 비교할 때, 바뀐 줄은 값이 더 좋으면 초록색, 더 나쁘면 빨간색입니다. 게임의 티어를 기준으로 하므로 불이익이 줄어도 초록색입니다. 경로석의 속성이나 지도를 더 위험하게 만드는 서판의 속성처럼 LazyPoe2가 확신할 수 없으면 원래 색을 유지합니다.",
   "Compare with my item": "내 아이템과 비교",
   "Compare this listing with the item you copied: what you gain and lose by taking it.": "이 매물을 복사한 아이템과 비교합니다. 선택하면 무엇을 얻고 잃는지 보여 줍니다.",
   "This listing": "이 매물",
   "Your item: {name}": "내 아이템: {name}",
   "No difference between these two items.": "두 아이템 사이에 차이가 없습니다.",
   "Not compared: lines of your item LazyPoe2 doesn't recognise. A gain above can be one of them.": "비교하지 않음: LazyPoe2가 인식하지 못한 내 아이템의 줄입니다. 위의 이득이 그중 하나일 수 있습니다.",
-  "The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Nothing here says which one is better for your character.": "차이는 이 매물 − 내 아이템입니다. 방어 수치와 DPS는 아이템을 아직 개선할 수 있으면 퀄리티 20% 기준입니다. 어느 쪽이 내 캐릭터에 더 좋은지는 알려 주지 않습니다.",
+  "The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Under Changes, green is better, red is worse, and any other colour means LazyPoe2 can't tell. This is about one line at a time: nothing here says which item is better for your character.": "차이는 이 매물 − 내 아이템입니다. 방어 수치와 DPS는 아이템을 아직 개선할 수 있으면 퀄리티 20% 기준입니다. 변화에서 초록색은 더 좋음, 빨간색은 더 나쁨이며, 다른 색은 LazyPoe2가 알 수 없다는 뜻입니다. 한 줄씩만 판단하며, 어느 아이템이 내 캐릭터에 더 좋은지는 알려 주지 않습니다.",
   "Critical Hit Chance": "치명타 명중 확률",
   "Block Chance": "막기 확률",
   "Compare with my gear ({slot})": "내 장비와 비교 ({slot})",
@@ -409,6 +423,28 @@ export const KO: Record<string, string> = {
     "클릭해서 이 속성의 어느 등급이 내 빌드에 필요한지, 보통인지, 너무 낮은지 표시하세요.",
   "Red: tiers too low for this build": "빨강: 이 빌드에는 너무 낮은 등급",
   "Orange: fair tiers": "주황: 보통 등급",
+  "{n} too low": "너무 낮음 {n}개",
+  "implicit": "고정",
+  "Implicits": "고정 속성",
+  "Prefixes and suffixes": "접두어와 접미어",
+  "any value": "모든 값",
+  "pts": "점",
+  "higher is better": "높을수록 좋음",
+  "lower is better": "낮을수록 좋음",
+  "Can roll {from} to {to} here": "여기서 가능한 값: {from}~{to}",
+  "Red: values too low for this build": "빨강: 이 빌드에는 부족한 값",
+  "Orange: fair values": "주황: 보통 값",
+  "Green: the values you want": "초록: 원하는 값",
+  "From this value (empty: no lower limit)": "이 값부터 (비우면 하한 없음)",
+  "To this value (empty: no upper limit)": "이 값까지 (비우면 상한 없음)",
+  "Gear score: points of these values. Empty: those of any value.": "장비 점수: 이 값의 점수입니다. 비우면 모든 값의 점수를 씁니다.",
+  "Gear score: points of this implicit, whatever its value. None when empty.": "장비 점수: 값과 관계없이 이 고정 속성의 점수입니다. 비우면 점수가 없습니다.",
+  "Gear score points of this implicit": "이 고정 속성의 장비 점수",
+  "Click to mark which values of this implicit are wanted, fair or too low for your build, and to give it gear score points.": "클릭해서 이 고정 속성의 어느 값이 내 빌드에 필요한지, 보통인지, 부족한지 표시하고 장비 점수를 정하세요.",
+  "Marked by their value: from, to (an empty box has no limit), and the points of these values. \"any value\" gives the same points whatever the value. An implicit has no points until you type some.": "값에 따라 표시합니다: 시작, 끝(빈칸은 제한 없음), 그 값의 점수. \"모든 값\"은 값과 관계없이 같은 점수를 줍니다. 고정 속성은 직접 입력하기 전에는 점수가 없습니다.",
+  "Implicits: click one on an item in the overlay to mark it, its rule is then listed here.": "고정 속성: 오버레이에서 아이템의 고정 속성을 클릭해 표시하면 그 규칙이 여기에 나옵니다.",
+  "Remove this rule": "이 규칙 삭제",
+  "Implicits too: click one to mark it. It has no tier, so its marks go by its value (13 and up ★ good, for example), or are one colour whatever the value. It has no gear score points until you type some; they are added to the score and to the potential, but an implicit never fills a slot nor counts in the average.": "고정 속성도 클릭해서 표시할 수 있습니다. 등급이 없으므로 값에 따라 표시하거나(예: 13 이상 ★ 좋음) 값과 관계없이 한 가지 색으로 표시합니다. 직접 입력하기 전에는 장비 점수가 없습니다. 입력한 점수는 점수와 잠재력에 더해지지만, 고정 속성은 칸을 차지하지 않고 평균에도 들어가지 않습니다.",
   "Green: the tiers you want": "초록: 원하는 등급",
   "From tier": "시작 등급",
   "This isn't a LazyPoe2 settings file.": "LazyPoe2 설정 파일이 아닙니다.",
@@ -602,10 +638,14 @@ export const KO: Record<string, string> = {
   "Enchantments": "인챈트",
   "State of the items searched": "검색할 아이템의 상태",
   "With or without": "있거나 없거나",
-  "The search starts with every item, whatever its state. Corrupted, Mirrored, Sanctified and Fractured items may sell at other prices: choose Yes or No to filter them.":
-    "처음에는 상태와 관계없이 모든 아이템을 검색합니다. 타락, 복제, 축성, 분열된 아이템은 가격이 다를 수 있으니, 거르려면 예 또는 아니요를 고르세요.",
-  "Corrupted, Mirrored, Sanctified, Fractured: the search leaves none out at first, whatever the state of your item. To keep only these items, or leave them out, choose Yes or No in the lists.":
-    "타락, 복제, 축성, 분열: 내 아이템의 상태와 관계없이 처음에는 아무것도 제외하지 않습니다. 이런 아이템만 보거나 제외하려면 목록에서 예 또는 아니요를 고르세요.",
+  "Corrupted, Mirrored, Sanctified and Fractured items may sell at other prices: choose Yes or No to filter them. Each starts on “With or without”, except Corrupted for a unique (Options → Price check).":
+    "타락, 복제, 축성, 분열된 아이템은 가격이 다를 수 있으니, 거르려면 예 또는 아니요를 고르세요. 처음에는 모두 “있거나 없거나”이며, 고유 아이템의 타락만 예외입니다(옵션 → 가격 확인).",
+  "“Corrupted” is on “Yes”: uncorrupted items were left out. Choose “With or without” above, then press Search prices.": "“타락”이 “예”이므로 타락하지 않은 아이템은 제외되었습니다. 위에서 “있거나 없거나”를 고른 다음 가격 검색을 누르세요.",
+  "“Corrupted” is on “No”: corrupted items were left out. Choose “With or without” above, then press Search prices.": "“타락”이 “아니요”이므로 타락한 아이템은 제외되었습니다. 위에서 “있거나 없거나”를 고른 다음 가격 검색을 누르세요.",
+  "Set by default: only corrupted copies are searched, like your item. Choose “With or without” to see all. To change this default: Options → Price check.": "기본 설정: 내 아이템처럼 타락한 매물만 검색합니다. 모두 보려면 “있거나 없거나”를 고르세요. 기본값 변경: 옵션 → 가격 확인.",
+  "Set by default: only uncorrupted copies are searched, like your item. Choose “With or without” to see all. To change this default: Options → Price check.": "기본 설정: 내 아이템처럼 타락하지 않은 매물만 검색합니다. 모두 보려면 “있거나 없거나”를 고르세요. 기본값 변경: 옵션 → 가격 확인.",
+  "Corrupted, Mirrored, Sanctified, Fractured: choose Yes or No in the lists to keep only these items, or leave them out. They start on “With or without”, except Corrupted for a unique, unidentified or not: a corrupted one is searched among corrupted copies, any other among uncorrupted ones, and a note says so. Your choice stays until you price another item. To start uniques on “With or without” too: Options → Price check.":
+    "타락, 복제, 축성, 분열: 이런 아이템만 보거나 제외하려면 목록에서 예 또는 아니요를 고르세요. 처음에는 “있거나 없거나”이며, 고유 아이템의 타락만 예외입니다(미확인 포함). 타락한 고유 아이템은 타락한 매물 중에서, 그 외에는 타락하지 않은 매물 중에서 검색하고 안내문으로 알려 줍니다. 선택은 다른 아이템의 가격을 확인할 때까지 유지됩니다. 고유 아이템도 “있거나 없거나”로 시작하려면: 옵션 → 가격 확인.",
   "Enchantments and instilled passive skills have their own rows, unticked at first: tick one to search for it.":
     "인챈트와 주입된 패시브 스킬은 별도의 줄로 표시되며 처음에는 선택되어 있지 않습니다. 검색하려면 선택하세요.",
   "Two opposite omens can't be active together: the last one clicked stays. An omen that would do nothing on the item is greyed out, says why and isn't counted in the cost.":
@@ -908,6 +948,8 @@ export const KO: Record<string, string> = {
   "Stop the recording": "기록 중지",
   "Copy the report": "보고서 복사",
   "Open the report": "보고서 열기",
+  "Open the pictures ({n})": "이미지 열기 ({n})",
+  "With the Alt colours on, a recording also keeps up to 5 pictures of the game when something in a tooltip wasn't recognised. A picture shows the whole game window, chat included. They stay on this computer and aren't in the report: nothing is sent. They are deleted an hour after the recording stops, or when a new one starts.": "Alt 색상이 켜져 있으면, 기록 중에 아이템 설명에서 인식되지 않은 것이 있을 때 게임 화면을 최대 5장까지 보관합니다. 이미지에는 채팅을 포함한 게임 창 전체가 보입니다. 이미지는 이 컴퓨터에만 남고 보고서에는 들어가지 않으며, 아무것도 전송되지 않습니다. 기록을 멈춘 지 한 시간 뒤 또는 새 기록을 시작할 때 삭제됩니다.",
   "Stops by itself in {minutes} min.": "{minutes}분 뒤 자동으로 멈춥니다.",
   "Recording. Now do what causes the problem, then come back here and click Stop.":
     "기록 중입니다. 이제 문제가 생기는 동작을 한 다음 여기로 돌아와 중지를 클릭하세요.",
@@ -1146,6 +1188,22 @@ export const KO: Record<string, string> = {
   "Show the map check for waystones and tablets": "경로석과 서판에 지도 확인 표시",
   "With the mod check shortcut, a waystone or tablet opens on its map check: bricks (can't run it) in red, dangerous modifiers in orange, wanted ones in green. Tabs switch to crafting or price. Click a modifier in the overlay, or here, to mark it.":
     "속성 확인 단축키를 쓰면 경로석이나 서판은 지도 확인으로 열립니다. 불가(진행할 수 없음)는 빨강, 위험한 속성은 주황, 원하는 속성은 초록입니다. 탭으로 제작이나 가격으로 바꿀 수 있습니다. 오버레이나 여기서 속성을 클릭해 표시하세요.",
+  "Colour the game's own tooltip while Alt is held": "Alt를 누르고 있는 동안 게임의 아이템 설명에 색칠",
+  "Delay before reading the tooltip": "아이템 설명을 읽기 전 대기 시간",
+  "ms (50 by default). Shorter, the colours come sooner. If nothing is coloured, or if the colours are out of place, make it longer: a slower computer needs more time to show the game's detailed tooltip. Applies from the next press.": "ms (기본값 50). 짧을수록 색상이 빨리 나타납니다. 아무것도 색칠되지 않거나 색상 위치가 어긋나면 값을 늘리세요. 느린 컴퓨터는 게임의 상세 설명을 표시하는 데 시간이 더 걸립니다. 다음에 누를 때부터 적용됩니다.",
+  "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.": "아이템 위에서 Alt를 누르고 있으면 옵션 → 아이템 확인에서 표시한 각 속성이 게임의 아이템 설명에서 표시 색상으로 바뀝니다. 영어 게임의 희귀 및 마법 아이템용입니다. 확실히 인식되지 않은 줄은 게임의 색상을 유지합니다. Alt를 누를 때마다 화면을 한 번 읽습니다. 다른 아이템은 Alt를 놓았다가 다시 누르세요. LazyPoe2는 어떤 키도 보내지 않으며 클립보드를 절대 건드리지 않습니다.",
+  "Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.": "고유 및 일반 아이템과 경로석에는 작동하지 않습니다. 주얼, 플라스크, 호신부, 유물, 서판은 실제 화면에서 시험한 적이 없습니다. 아무것도 색칠되지 않으면 먼저 게임 안을 클릭하세요. 게임이 활성 창이어야 합니다.",
+  "Nothing is kept on your computer, except while you record a problem (Options → About).": "문제를 기록하는 동안(옵션 → 정보)을 제외하고는 컴퓨터에 아무것도 저장되지 않습니다.",
+  "Highlight the tier labels (T1, T2…)": "등급 표시 강조 (T1, T2…)",
+  "Colour of the tier labels": "등급 표시 색상",
+  "At the right of the game's tooltip, whether the modifier is marked or not. Tiers to highlight:": "게임 아이템 설명의 오른쪽에 있으며 속성을 표시했는지와 상관없습니다. 강조할 등급:",
+  "Colours of your marks on the game's tooltip": "게임 아이템 설명에서 내 표시의 색상",
+  "★ good tiers": "★ 좋은 등급",
+  "⚠ fair tiers": "⚠ 보통 등급",
+  "⛔ low tiers": "⛔ 낮은 등급",
+  "Colours on the game's tooltip": "게임 아이템 설명의 색상",
+  "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. On by default, for a game in English; turn it off in Options → Item check.": "아이템 위에서 Alt를 누르고 있으면 게임의 아이템 설명이 내 등급 표시 색상으로 바뀌고 가장 좋은 등급이 강조됩니다. 영어 게임용이며 기본으로 켜져 있습니다. 옵션 → 아이템 확인에서 끌 수 있습니다.",
+  "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.": "기본으로 켜져 있습니다. 끄거나 색상, 등급, 대기 시간을 바꾸려면 옵션 → 아이템 확인으로 가세요.",
   "Read the screen ({key})": "화면 읽기 ({key})",
   "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune beside its line, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
     "복사할 수 없는 것을 위한 기능입니다. 영혼의 우물에서는 화면에 표시된 아이템 기준으로 각 선택지의 등급을 보여 줍니다. Runeshape 고서에서는 키를 누르거나 클릭하거나 스크롤할 때까지(최대 10초) 줄 옆에 각 룬의 가격을 보여 줍니다. LazyPoe2는 키를 누를 때만 Windows의 문자 인식으로 화면을 읽으며 게임에는 아무것도 보내지 않습니다. 끄면 키는 다시 게임으로 돌아갑니다.",
@@ -1154,8 +1212,8 @@ export const KO: Record<string, string> = {
     "복사할 수 없는 것을 위한 기능: 영혼의 우물 선택지의 등급, Runeshape 고서 룬의 가격. 게임에는 아무것도 보내지 않습니다. 옵션 → 실험적에서 켜거나 끄세요.",
   "Price check bars": "가격 확인 막대",
   "As the settings below say (tiers, totals, uniques)": "아래 설정대로 (등급, 합계, 고유 아이템)",
-  "All or None overrides every price check setting below: tiers, totals, always-ticked totals and uniques are then ignored. Base only still searches the base alone.":
-    "모두 또는 없음은 아래의 모든 가격 확인 설정보다 우선합니다. 등급, 합계, 항상 선택할 합계, 고유 아이템 설정은 무시됩니다. 베이스만은 계속 베이스만 검색합니다.",
+  "All or None replaces the choices of rows below: tiers, totals, always-ticked totals, a unique's lines and waystones. The rarity and a unique's Corrupted state keep their own settings. Base only still searches the base alone.":
+    "모두 또는 없음은 아래의 줄 선택 설정(등급, 합계, 항상 선택할 합계, 고유 아이템의 줄, 경로석)을 대신합니다. 희귀도와 고유 아이템의 타락 상태는 각자의 설정을 따릅니다. 베이스만은 계속 베이스만 검색합니다.",
   "None of them": "아무것도 선택 안 함",
   "Total maximum Life": "총 생명력 최대치",
   "Attribute totals (Strength, Dexterity, Intelligence)": "능력치 합계 (힘, 민첩, 지능)",
@@ -1228,9 +1286,9 @@ export const KO: Record<string, string> = {
   "Close to the tray": "트레이로 닫기",
   "LazyPoe2 {version} is available.": "LazyPoe2 {version} 버전을 사용할 수 있습니다.",
   "Install and restart": "설치하고 다시 시작",
-  "Hover an item in game and press it: its modifiers' tiers, what each currency can still add (click one in the bar), your tier rules in colour.":
-    "게임에서 아이템에 마우스를 올리고 누르세요: 속성의 등급, 각 화폐가 더 추가할 수 있는 것(막대에서 클릭), 색으로 표시된 내 등급 규칙이 나옵니다.",
-  "The item's price on the trade site, with its search editable in the overlay. On a normal or magic item, the item level is ticked at first, and what makes the base exceptional: quality above 20% or an extra socket. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.": "거래소에서의 아이템 가격이며, 검색 조건은 오버레이에서 수정할 수 있습니다. 일반 또는 마법 아이템은 처음에 아이템 레벨이 선택되며, 베이스를 특출나게 하는 요소인 20%를 넘는 퀄리티나 추가 홈도 선택됩니다. 미확인 고유 아이템은 가능한 고유 아이템도 보여 주며, 각각 가격 버튼이 있습니다. 눈 버튼으로 연 매물의 줄을 클릭하면 그 값이 높은 순이나 낮은 순으로 매물을 정렬합니다.",
+  "Hover an item in game and press it: its modifiers' tiers, what each currency can still add (click one in the bar), your rules in colour, on implicits too.":
+    "게임에서 아이템에 마우스를 올리고 누르세요: 속성의 등급, 각 화폐가 더 추가할 수 있는 것(막대에서 클릭), 고정 속성을 포함해 색으로 표시된 내 규칙이 나옵니다.",
+  "The item's price on the trade site, with its search editable in the overlay. On a normal or magic item, the item level is ticked at first, and what makes the base exceptional: quality above 20% or an extra socket. A waystone is searched by its tier and what it shows (item rarity, pack size…). A unique is searched among copies in the same Corrupted state as yours at first. An unidentified unique also shows the uniques it can be, each with a button for its price. Click a line of a listing opened with the eye to sort the listings by it, highest or lowest first.": "거래소에서의 아이템 가격이며, 검색 조건은 오버레이에서 수정할 수 있습니다. 일반 또는 마법 아이템은 처음에 아이템 레벨이 선택되며, 베이스를 특출나게 하는 요소인 20%를 넘는 퀄리티나 추가 홈도 선택됩니다. 경로석은 등급과 표시된 수치(아이템 희귀도, 무리 규모 등)로 검색합니다. 고유 아이템은 처음에 내 아이템과 타락 상태가 같은 매물에서 검색합니다. 미확인 고유 아이템은 가능한 고유 아이템도 보여 주며, 각각 가격 버튼이 있습니다. 눈 버튼으로 연 매물의 줄을 클릭하면 그 값이 높은 순이나 낮은 순으로 매물을 정렬합니다.",
   "Opens the item's search on the trade site, in your browser.": "브라우저에서 거래소의 아이템 검색을 엽니다.",
   "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build.":
     "속성 확인으로 복사한 경로석이나 서판: 속성을 내 빌드 기준으로 불가, 위험, 원함으로 표시하세요.",
@@ -1361,9 +1419,6 @@ export const KO: Record<string, string> = {
   "Played time received. Now Refresh.": "플레이 시간을 받았습니다. 이제 새로 고침을 누르세요.",
   "Step 1 is only for the rate per hour.": "1단계는 시간당 수익을 계산할 때만 필요합니다.",
   "Pin this window to keep it in view.": "이 창을 고정하면 계속 볼 수 있습니다.",
-  "Name your Currency tab once. Then open it in the game and click Refresh.":
-    "화폐 탭의 이름을 한 번 정하세요. 그런 다음 게임에서 탭을 열고 새로 고침을 클릭하세요.",
-  "Open the tab in the game, then click Refresh.": "게임에서 탭을 연 다음 새로 고침을 클릭하세요.",
   "Confirm": "확인",
   "Delete all Wealth data, in every league?": "모든 리그의 재산 데이터를 전부 삭제할까요?",
   "Remove “{name}” and its history?": "“{name}” 항목과 그 기록을 제거할까요?",
@@ -1391,8 +1446,22 @@ export const KO: Record<string, string> = {
   "No time played since the previous reading.": "이전에 읽은 뒤로 플레이한 시간이 없습니다.",
   "Too little time played to measure.": "플레이 시간이 너무 짧아 측정할 수 없습니다.",
   "No counter was readable in both readings.": "두 번 모두 읽을 수 있었던 칸이 없습니다.",
-  "The history keeps the last 200 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
-    "기록은 리그마다 최근 200회를 이 PC에만 보관합니다. 이를 넘으면 해당 리그의 가장 오래된 기록이 제거되며 다른 리그의 기록은 유지됩니다.",
+  "The history keeps the last 600 readings of each league, on this PC only. Past that, the oldest reading of that league is removed; other leagues keep theirs.":
+    "기록은 리그마다 최근 600회를 이 PC에만 보관합니다. 이를 넘으면 해당 리그의 가장 오래된 기록이 제거되며 다른 리그의 기록은 유지됩니다.",
+  "Breach: Catalysts": "균열: 기폭제",
+  "Abyss": "심연",
+  "Kalguuran Runes": "칼구르 룬",
+  "Ancient Augments": "고대 강화물",
+  "Add another Currency tab": "다른 화폐 탭 추가",
+  "Other tabs, recognised by themselves": "자동으로 인식되는 다른 탭",
+  "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all.": "새로 고침은 게임에서 열린 전용 보관함 탭을 읽고 자동으로 인식합니다: 화폐, 탐험, 균열, 심연, 조각, 에센스, 환영, 의식, 룬 및 기타 홈에 장착하는 아이템. 클릭할 때마다 탭 하나 또는 그 안의 페이지 하나를 읽습니다. 나머지는 마지막으로 읽은 값을 유지하고 합계는 모두 더합니다.",
+  "Read: {name}": "읽음: {name}",
+  "Open one of these stash tabs in the game, then click Refresh.": "게임에서 이 보관함 탭 중 하나를 연 다음 새로 고침을 클릭하세요.",
+  "Stash tabs that can be read": "읽을 수 있는 보관함 탭",
+  "Open the tab, or the page of it, then click Refresh once for each. One tab of each kind is kept, except for Currency.": "탭 또는 그 안의 페이지를 열고 각각 새로 고침을 한 번씩 클릭하세요. 화폐를 제외하고 종류마다 탭 하나만 보관됩니다.",
+  "Not yet: the Wombgifts page of Breach, the Tablets and Trials pages of Fragments.": "아직 지원하지 않음: 균열의 Wombgifts 페이지, 조각의 Tablets 및 Trials 페이지.",
+  "No supported stash tab found. Open one of those listed below in the game, with nothing over it.": "지원되는 보관함 탭을 찾지 못했습니다. 아래에 나열된 탭 중 하나를 게임에서 열고 그 위에 아무것도 가리지 않게 하세요.",
+  "The game is minimized. Show it with the stash tab open.": "게임이 최소화되어 있습니다. 보관함 탭을 연 상태로 표시하세요.",
   "Choose the tab open in the game.": "게임에 열려 있는 탭을 고르세요.",
   "No prices for {league} yet. Nothing was saved.": "{league} 가격이 아직 없습니다. 아무것도 저장하지 않았습니다.",
   "Give the tab a name.": "탭에 이름을 붙이세요.",
@@ -1402,24 +1471,20 @@ export const KO: Record<string, string> = {
     "저장된 재산 데이터가 손상되었습니다. 내보낸 다음 삭제하고 다시 시작하세요.",
   "Unsupported game dimensions: the window must be 1080 to 2880 px high and wide enough (16:9, 16:10 or ultrawide), at the default UI scale.":
     "지원하지 않는 게임 크기입니다: 기본 UI 크기에서 창 높이가 1080~2880픽셀이고 충분히 넓어야 합니다(16:9, 16:10 또는 울트라와이드).",
-  "Currency tab layout not found. Open the tab in the game, with nothing over it.":
-    "화폐 탭의 배치를 찾지 못했습니다. 게임에서 탭을 열고 그 위에 아무것도 가리지 않게 하세요.",
   "Windows can't leave LazyPoe2 out of the screen read (Windows 10 2004 or later needed).":
     "Windows가 화면 읽기에서 LazyPoe2를 제외할 수 없습니다(Windows 10 2004 이상 필요).",
   "A Refresh is already running.": "이미 새로 고치는 중입니다.",
   "Path of Exile 2 isn't running.": "Path of Exile 2가 실행 중이 아닙니다.",
-  "The game is minimized. Show it with the Currency tab open.":
-    "게임이 최소화되어 있습니다. 화폐 탭을 연 상태로 표시하세요.",
   "The game is {height} px high: only heights from 1080 to 2880 are supported.":
     "게임 높이가 {height}픽셀입니다. 1080에서 2880까지만 지원합니다.",
   "The game window can be 1080 to 2880 px high, 4K and ultrawide included. An amount that can't be read for certain, often over bright item art, is shown as unreadable and left out of the total. An empty slot counts as 0; one that isn't recognised for certain is shown as unreadable too.":
     "게임 창 높이는 1080~2880픽셀이면 되며 4K와 울트라와이드도 포함됩니다. 확실히 읽을 수 없는 수량은(주로 밝은 아이템 그림 위) 읽을 수 없음으로 표시되고 합계에서 빠집니다. 빈 칸은 0으로 계산됩니다. 확실히 인식되지 않은 빈 칸도 읽을 수 없음으로 표시됩니다.",
   "Reading at this size ({size}) is new and still being tested: compare the counts with the game. Unreadable counters are left out of the total, so it can be too low. “Unreadable” (“Unknown” in the list) is not a wrong count.":
     "이 크기({size})에서 읽는 기능은 새로 추가되어 아직 시험 중입니다. 수량을 게임과 비교하세요. 읽을 수 없는 칸은 합계에서 빠지므로 합계가 실제보다 낮을 수 있습니다. “읽을 수 없음”(목록에서는 “알 수 없음”)은 잘못 센 것이 아닙니다.",
-  "Patch 1.0.1 changed the look of the game's Currency tab. LazyPoe2's reading was checked on it in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
-    "1.0.1 패치에서 게임의 화폐 탭 모양이 바뀌었습니다. LazyPoe2의 읽기는 높이 1440픽셀 창에서 확인했으며 1080에서는 아직 확인하지 못했습니다. 수량을 게임과 비교하세요. 일부 빈 칸은 읽을 수 없음으로 표시됩니다.",
-  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with the Currency tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
-    "수량이 틀렸나요? Discord에 스크린샷 두 장과 함께 알려 주세요: 화폐 탭을 연 게임 전체 화면(PNG, 크기를 바꾸거나 자르지 않은 것)과 오류가 보이는 LazyPoe2의 결과. 화면 해상도와 HDR 사용 여부도 적어 주세요. 이름은 가리고 숫자는 가리지 마세요.",
+  "Patch 1.0.1 changed the look of the game's stash tabs. LazyPoe2's reading was checked on them in a window 1440 px high, not yet at 1080: compare the counts with the game. Some empty slots are shown as unreadable.":
+    "1.0.1 패치에서 게임의 보관함 탭 모양이 바뀌었습니다. LazyPoe2의 읽기는 높이 1440픽셀 창에서 확인했으며 1080에서는 아직 확인하지 못했습니다. 수량을 게임과 비교하세요. 일부 빈 칸은 읽을 수 없음으로 표시됩니다.",
+  "Is a count wrong? Report it on Discord with two screenshots: the full game screen with that stash tab open (PNG, not resized or cropped), and LazyPoe2's result showing the error. Also give your screen resolution and whether HDR is on. Hide the names, not the numbers.":
+    "수량이 틀렸나요? Discord에 스크린샷 두 장과 함께 알려 주세요: 해당 탭을 연 게임 전체 화면(PNG, 크기를 바꾸거나 자르지 않은 것)과 오류가 보이는 LazyPoe2의 결과. 화면 해상도와 HDR 사용 여부도 적어 주세요. 이름은 가리고 숫자는 가리지 마세요.",
   "You take the screenshots: LazyPoe2 sends and saves none.":
     "스크린샷은 직접 찍어야 합니다. LazyPoe2는 보내거나 저장하지 않습니다.",
   "Nothing to capture.": "캡처할 것이 없습니다.",
@@ -2498,8 +2563,12 @@ export const KO: Record<string, string> = {
   "The item's value: click to search at least this": "아이템의 값: 클릭하면 이 값 이상으로 검색",
   "the search changed: press Search again": "검색 조건이 바뀌었습니다: 검색을 다시 누르세요",
   "The site's second version of the weighted sum.": "거래소 가중 합계의 두 번째 버전.",
-  "The trade site finds this search too heavy to answer without a login. Use fewer modifiers here, or press Trade site: it opens the same search there, where your login raises the limit.":
-    "거래소가 이 검색은 너무 무거워 로그인 없이는 응답할 수 없다고 합니다. 여기서 속성을 줄이거나 거래소를 누르세요. 로그인하면 한도가 높아지는 그곳에서 같은 검색이 열립니다.",
+  "The trade site refused this search because it was sent without an account. Since 30 December 2026, it only accepts very light searches from visitors: about two modifiers, and no DPS. Save your trade-site login in LazyPoe2 and search again, or press Trade site: the same search opens in your browser, where you can log in.": "계정 없이 보낸 검색이라 거래소가 거부했습니다. 2026년 12월 30일부터 거래소는 비로그인 사용자에게 속성 두 개 정도에 DPS가 없는 아주 가벼운 검색만 허용합니다. LazyPoe2에 거래소 로그인을 저장하고 다시 검색하거나, 거래소를 누르세요. 같은 검색이 브라우저에서 열리며 거기서 로그인할 수 있습니다.",
+  "Your saved login has most likely expired: the trade site no longer recognises it, and refused this search as if you had no account. Log in on pathofexile.com, save your new POESESSID in LazyPoe2, then search again.": "저장된 로그인이 만료되었을 가능성이 높습니다. 거래소가 더 이상 인식하지 못해 계정이 없는 것처럼 이 검색을 거부했습니다. pathofexile.com에 로그인하고 새 POESESSID를 LazyPoe2에 저장한 뒤 다시 검색하세요.",
+  "The trade site finds this search too heavy, even with your account. Untick some modifiers or filters, then search again.": "내 계정으로도 거래소가 이 검색을 너무 무겁다고 합니다. 속성이나 필터를 일부 선택 해제한 뒤 다시 검색하세요.",
+  "Open the login setting": "로그인 설정 열기",
+  "Already asked by its modifier, ticked below: sent only once.": "아래에 선택된 속성이 이미 요구하므로 한 번만 보냅니다.",
+  "Since 30 December 2026, the trade site refuses most searches sent without an account: it only accepts very light ones, about two modifiers and no DPS. A login is recommended. The price check tells you when a search is refused for that, or when your saved login has expired.": "2026년 12월 30일부터 거래소는 계정 없이 보낸 검색을 대부분 거부합니다. 속성 두 개 정도에 DPS가 없는 아주 가벼운 검색만 허용합니다. 로그인을 권장합니다. 이 때문에 검색이 거부되거나 저장된 로그인이 만료되면 가격 확인에서 알려 줍니다.",
   "The trade site gives the first {n} listings of a search: narrow it to see others.":
     "거래소는 검색의 처음 {n}개 매물만 줍니다. 다른 매물을 보려면 조건을 좁히세요.",
   "The trade site only answers weighted sums when you are logged in: press Trade site to run this search there, or untick the weighted group.":
@@ -2849,7 +2918,7 @@ export const KO: Record<string, string> = {
   "Lineage Support Gems: their poe.ninja price shows at the top, with its league, whatever the trade site finds. They are traded at the game's Currency Exchange, which the trade site doesn't list. A gem without any price says so.": "혈통 보조 젬: 거래소 검색 결과와 관계없이 poe.ninja 가격이 리그와 함께 맨 위에 표시됩니다. 이 젬은 게임 내 화폐 거래소(Currency Exchange)에서 거래되며, 거래소 사이트에는 나오지 않습니다. 가격이 전혀 없는 젬은 그렇다고 알려 줍니다.",
   "The trade site doesn't recognise your saved login at the moment: searches go without your account. LazyPoe2 keeps it, and tries it again later.": "거래소가 지금은 저장된 로그인을 인식하지 못합니다. 검색은 내 계정 없이 보내집니다. LazyPoe2는 로그인을 보관하고 나중에 다시 시도합니다.",
   "The trade site refused this request, sent with your login. Nothing was changed: you can try again.": "거래소가 로그인과 함께 보낸 이 요청을 거부했습니다. 바뀐 것은 없으니 다시 시도해도 됩니다.",
-  "The trade site's last answers didn't show your account. Your login is still used: nothing to do for now.": "거래소의 최근 응답에 내 계정이 나타나지 않았습니다. 로그인은 계속 사용 중이며, 지금은 할 일이 없습니다.",
+  "The trade site's last answers didn't show your account. Your login is still used. If a search is refused, save a new POESESSID in Options → Price check.": "거래소의 최근 응답에 내 계정이 나타나지 않았습니다. 로그인은 계속 사용 중입니다. 검색이 거부되면 옵션 → 가격 확인에서 새 POESESSID를 저장하세요.",
   "If you logged out of pathofexile.com, or the site ended that session, only a new POESESSID will work: save it in Options → Price check.": "pathofexile.com에서 로그아웃했거나 사이트가 그 세션을 끝냈다면 새 POESESSID만 작동합니다. 옵션 → 가격 확인에서 저장하세요.",
   "GGG says that logging out of its website and back in changes your POESESSID and makes the previous one invalid. It doesn't say how long one lasts.": "GGG에 따르면 웹사이트에서 로그아웃했다가 다시 로그인하면 POESESSID가 바뀌고 이전 것은 무효가 됩니다. 얼마나 오래 유지되는지는 밝히지 않았습니다.",
   "One player's account from 2021, not a rule of GGG: a login made with Steam ended with the browser, one made by email with “Remember me” lasted about a month.": "GGG의 규칙이 아니라 2021년 한 플레이어의 경험담입니다. Steam으로 한 로그인은 브라우저를 닫으면 끝났고, ‘Remember me’를 켠 이메일 로그인은 한 달 정도 유지되었습니다.",

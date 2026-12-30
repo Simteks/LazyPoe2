@@ -146,10 +146,12 @@ function first(g: Float32Array, set: TemplateSet, text: number, step = 1): Hit |
   return best(g, set, at(set.startX[0] - 1), at(set.startX[1] + 1), at(set.baseline[0] - 1) - slack, at(set.baseline[1] + 1) + slack, step);
 }
 
+export interface Hints { outlined?: number }
+
 /** One count: the glyphs seen, whether they are certain, and whether one more may be hidden after them. */
 export interface Reading { text: string; sure: boolean; more?: boolean }
 
-function readCount(g: Float32Array, set: TemplateSet, text: number): Reading {
+function readCount(g: Float32Array, set: TemplateSet, text: number, outlined?: number): Reading {
   const slack = Math.max(3, Math.round(set.height / 4)) * Q;
   let read = "", sure = true, level = Infinity, last: Hit | null = null;
   let hit = first(g, set, text);
@@ -174,7 +176,8 @@ function readCount(g: Float32Array, set: TemplateSet, text: number): Reading {
       if (t.glyph === "." || x + t.w * Q > STRIDE) continue;
       const at = start(set, b, x);
       const white = at >= 0 ? strokes(g, t, at, level) : 0;
-      if (white >= PLAIN_WHITE || (white >= MAX_HIDDEN && match(g, t, at) >= MIN_OUTLINED)) return { text: read, sure: false, more: true };
+      if (white < MAX_HIDDEN) continue;
+      if ((outlined === undefined && white >= PLAIN_WHITE) || match(g, t, at) >= (outlined ?? MIN_OUTLINED)) return { text: read, sure: false, more: true };
     }
   return { text: read, sure };
 }
@@ -183,8 +186,10 @@ function readCount(g: Float32Array, set: TemplateSet, text: number): Reading {
  * The counts of these cells (their top-left corners in the image), certain or not.
  * `height`: the game window's. The text size is one game setting: the one whose digits fit all
  * the cells best is used for all.
+ * `outlined`: lowest match of a digit that could be hidden after the count, its outline included;
+ * without it, plain white art could hide one too.
  */
-export function readTallCounts(image: ImageData, cells: Array<{ x: number; y: number }>, height: number): Reading[] {
+export function readTallCounts(image: ImageData, cells: Array<{ x: number; y: number }>, height: number, { outlined }: Hints = {}): Reading[] {
   const scale = height / 1080;
   let choice: { set: TemplateSet; text: number; grids: Float32Array[] } | null = null, most = 0;
   for (const text of TEXT_SCALES) {
@@ -195,7 +200,7 @@ export function readTallCounts(image: ImageData, cells: Array<{ x: number; y: nu
     }
   }
   const { set, text, grids } = choice ?? {};
-  return set && text && grids ? grids.map((g) => readCount(g, set, text)) : cells.map(() => ({ text: "", sure: false }));
+  return set && text && grids ? grids.map((g) => readCount(g, set, text, outlined)) : cells.map(() => ({ text: "", sure: false }));
 }
 
 /** How much a cell's count area looks like a digit, whatever the text size and however dim (0 to 1). */

@@ -325,15 +325,37 @@ fn with_login(request: reqwest::RequestBuilder, login: &str) -> Result<reqwest::
 /// the listings then carry their travel ticket. Sent once, whatever the answer.
 async fn send(app: &AppHandle, login: Option<&str>, kind: Kind, request: impl FnOnce(reqwest::Client) -> reqwest::RequestBuilder) -> Result<Value, String> {
     let Answer { status, body, account_limits } = ask(kind, login.is_some(), prepare(login, request)?).await?;
-    let Some(login) = login else { return read(status, &body) };
+    let heavy = is_too_heavy(status, &body);
+    let Some(login) = login else {
+        return if heavy { Err(too_heavy(trade_session::stopped().is_some(), None).into()) } else { read(status, &body) };
+    };
     if is_refusal(status, &body) {
         learned(app, login, Sign::Denied(status.as_u16()));
         return Err(refused().into());
     }
-    if let Some(known) = account_limits.filter(|_| matches!(kind, Kind::Search) && status.is_success()) {
+    if let Some(known) = account_limits.filter(|_| matches!(kind, Kind::Search) && (status.is_success() || heavy)) {
         learned(app, login, if known { Sign::AccountLimits } else { Sign::NoAccountLimits });
     }
-    read(status, &body)
+    if heavy { Err(too_heavy(true, account_limits).into()) } else { read(status, &body) }
+}
+
+/// "Query is too complex. Please reduce the amount of filters used. Logging in will increase this limit."
+/// Since 30 December 2026 the site says it to a visitor for most searches: the same one had 5059 results
+/// that morning.
+fn is_too_heavy(status: reqwest::StatusCode, body: &[u8]) -> bool {
+    status.as_u16() == 400
+        && serde_json::from_slice::<Value>(body).is_ok_and(|answer| answer["error"]["message"].as_str().is_some_and(|m| m.to_ascii_lowercase().contains("too complex")))
+}
+
+/// What the windows are told of it (HEAVY in src/item/listing.ts). `login`: one is saved, sent or stopped.
+/// Refused with the limits of a visitor, a login that was sent is no longer known to the site: said at the
+/// first refusal, though it takes more signs to stop it (trade_login.rs).
+fn too_heavy(login: bool, account_limits: Option<bool>) -> &'static str {
+    match (login, account_limits) {
+        (false, _) => "heavy:visitor",
+        (true, Some(true)) => "heavy:account",
+        (true, _) => "heavy:login",
+    }
 }
 
 /// What the user reads of a refusal.
@@ -856,6 +878,42 @@ mod tests {
         for nothing in [&[][..], &[("X-Rate-Limit-Rules", "Ip")], &[("X-Rate-Limit-Rules", "Ip"), ("X-Rate-Limit-Ip", "x")]] {
             assert_eq!(account_limits(&headers(nothing)), None);
         }
+    }
+
+    /// The site's answer on 30 December 2026, without a login and with one it no longer knew.
+    #[test]
+    fn a_search_too_heavy_says_whose_limit_it_was() {
+        let body = br#"{"error":{"code":2,"message":"Query is too complex. Please reduce the amount of filters used.\nLogging in will increase this limit."}}"#;
+        let bad = reqwest::StatusCode::BAD_REQUEST;
+        assert!(is_too_heavy(bad, body));
+        assert!(!is_too_heavy(reqwest::StatusCode::OK, body));
+        assert!(!is_too_heavy(bad, br#"{"error":{"code":2,"message":"Invalid query"}}"#) && !is_too_heavy(bad, b"<html>too complex</html>"));
+        assert_eq!(too_heavy(false, Some(false)), "heavy:visitor");
+        assert_eq!(too_heavy(true, Some(false)), "heavy:login");
+        // Stopped, so not sent.
+        assert_eq!(too_heavy(true, None), "heavy:login");
+        assert_eq!(too_heavy(true, Some(true)), "heavy:account");
+    }
+
+    /// By hand, on the real site and without any login: the saved one isn't read.
+    /// QUERIES: a JSON list of [name, search]; 36 s between two of them.
+    #[test]
+    #[ignore]
+    fn asks_the_real_site_as_a_visitor() {
+        let queries: Vec<(String, Value)> = serde_json::from_slice(&std::fs::read(std::env::var("QUERIES").unwrap()).unwrap()).unwrap();
+        tauri::async_runtime::block_on(async {
+            for (i, (name, query)) in queries.iter().enumerate() {
+                if i > 0 {
+                    std::thread::sleep(secs(36));
+                }
+                let request = prepare(None, |client| search_request(client, "Conquerors of Wraeclast", &query.to_string())).unwrap();
+                let response = request.send().await.unwrap();
+                let (status, headers) = (response.status(), response.headers().clone());
+                let body = response.bytes().await.unwrap();
+                let shown = if is_too_heavy(status, &body) { Err(too_heavy(false, account_limits(&headers)).to_string()) } else { read(status, &body).map(|a| a["total"].clone()) };
+                println!("{name}: {status} {shown:?}, account limits {:?}", account_limits(&headers));
+            }
+        });
     }
 
     #[test]

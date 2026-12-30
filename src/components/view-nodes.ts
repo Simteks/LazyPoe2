@@ -14,6 +14,7 @@ export class ViewNode {
   constructor(public tag: string, public own = "") {}
   addEventListener(name: string, listener: Listener) { this.listeners[name] = listener; }
   setAttribute() {}
+  contains() { return false; }
   focus() {}
   scrollIntoView() {}
   querySelector() { return null; }
@@ -49,6 +50,6 @@ export const { createApp: createViewApp } = createRenderer<ViewNode, ViewNode>({
   remove: detach,
   patchProp: (node, key, _before, value) => { node.props[key] = value; },
 });
-export const click = async (node: ViewNode) => { (node.props.onClick as Listener)({}); await nextTick(); };
+export const click = async (node: ViewNode) => { (node.props.onClick as Listener)({ stopPropagation() {} }); await nextTick(); };
 /** A value typed or chosen, then left (its change event). */
 export const enter = async (node: ViewNode, value: string) => { ((node.props.onChange ?? node.props.onInput) as Listener)({ target: { value } }); await nextTick(); };

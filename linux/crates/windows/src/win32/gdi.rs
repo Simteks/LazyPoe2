@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicIsize, Ordering};
 
 use lazypoe2_platform as platform;
 
-use super::foundation::{HWND, POINT, RECT};
+use super::foundation::{HANDLE, HWND, POINT, RECT};
 use super::number;
 use crate::core::{BOOL, Error, Result};
 
@@ -63,6 +63,17 @@ pub struct BITMAPINFOHEADER {
 pub struct BITMAPINFO {
     pub bmiHeader: BITMAPINFOHEADER,
     pub bmiColors: [u32; 1],
+}
+
+pub const AC_SRC_OVER: u32 = 0;
+pub const AC_SRC_ALPHA: u32 = 1;
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct BLENDFUNCTION {
+    pub BlendOp: u8,
+    pub BlendFlags: u8,
+    pub SourceConstantAlpha: u8,
+    pub AlphaFormat: u8,
 }
 
 pub unsafe fn ClientToScreen(window: HWND, point: *mut POINT) -> BOOL {
@@ -123,6 +134,38 @@ pub unsafe fn CreateCompatibleBitmap(_dc: HDC, _width: i32, _height: i32) -> HBI
     bitmap
 }
 
+/// A bitmap the caller writes itself, through `bits`: as long as it isn't deleted.
+pub unsafe fn CreateDIBSection(
+    _dc: Option<HDC>,
+    info: *const BITMAPINFO,
+    _: DIB_USAGE,
+    bits: *mut *mut c_void,
+    _section: Option<HANDLE>,
+    _offset: u32,
+) -> Result<HBITMAP> {
+    // SAFETY: the caller's pointers, valid or null.
+    let (Some(info), Some(bits)) = (unsafe { info.as_ref() }, unsafe { bits.as_mut() }) else {
+        return Err(Error::new("no bitmap asked for"));
+    };
+    let header = &info.bmiHeader;
+    // Upstream's only kind: 32 bits, top row first.
+    if header.biBitCount != 32 || header.biWidth <= 0 || header.biHeight >= 0 {
+        return Err(Error::new("no such bitmap on Linux"));
+    }
+    let mut pixels = vec![0u8; header.biWidth as usize * header.biHeight.unsigned_abs() as usize * 4];
+    // Where the pixels are doesn't change when the vector moves into the map.
+    *bits = pixels.as_mut_ptr().cast();
+    let bitmap = HBITMAP(NEXT.fetch_add(1, Ordering::SeqCst));
+    locked(&BITMAPS, |b| b.insert(bitmap.0, pixels));
+    Ok(bitmap)
+}
+
+/// The pixels of the bitmap this memory context draws on.
+pub(super) fn pixels_of(dc: HDC) -> Option<Vec<u8>> {
+    let bitmap = locked(&SELECTED, |s| s.get(&dc.0).copied())?;
+    locked(&BITMAPS, |b| b.get(&bitmap).cloned())
+}
+
 pub unsafe fn SelectObject(dc: HDC, object: HGDIOBJ) -> HGDIOBJ {
     HGDIOBJ(locked(&SELECTED, |s| s.insert(dc.0, object.0)).unwrap_or(0))
 }
@@ -169,4 +212,28 @@ pub unsafe fn GetDIBits(
         }
         _ => 0,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_written_in_a_bitmap_is_what_gets_shown() {
+        let header = BITMAPINFOHEADER { biWidth: 3, biHeight: -2, biBitCount: 32, ..Default::default() };
+        let info = BITMAPINFO { bmiHeader: header, ..Default::default() };
+        let picture: Vec<u8> = (0..24).collect();
+        let mut bits = std::ptr::null_mut();
+        // SAFETY: the bitmap is 3 × 2 × 4 bytes, written before it is deleted.
+        unsafe {
+            let dc = CreateCompatibleDC(None);
+            let bitmap = CreateDIBSection(None, &info, DIB_RGB_COLORS, &mut bits, None, 0).unwrap();
+            let old = SelectObject(dc, bitmap.into());
+            std::ptr::copy_nonoverlapping(picture.as_ptr(), bits.cast::<u8>(), picture.len());
+            assert_eq!(pixels_of(dc), Some(picture));
+            SelectObject(dc, old);
+            assert!(DeleteObject(bitmap.into()).as_bool());
+            assert_eq!(pixels_of(dc), None);
+        }
+    }
 }
