@@ -289,6 +289,66 @@ export function inList<T extends { x: number; y: number; width: number; height: 
   return column.length >= 3 ? lines.filter((l) => column.includes(l)) : lines;
 }
 
+/** The title of the game's reward window, in English: its French and Spanish ones aren't in the game data we have. */
+const RUNESHAPE_TITLE = "runeshapecombinations";
+/** Written in small letters, as the game's windows are. Item names on the ground are all in capitals. */
+function smallLetters(text: string): boolean {
+  const small = text.match(/\p{Ll}/gu)?.length ?? 0;
+  return small > 0 && small >= (text.match(/\p{Lu}/gu)?.length ?? 0);
+}
+/** A reward's start, its number often misread ("IX", "vx", "'x"), or a gem's. */
+const REWARD_START = /^\s*(?:\S{0,3}[x×]\s|(?:skill|support)\s*[:;])/i;
+
+/**
+ * The rewards of the Runeshape Combinations window among the names recognised, when loot lies on the ground too:
+ * the loot often has more names than the window. Undefined when nothing tells the window is open.
+ * Its title is in a font Windows seldom reads, so its rows are known by themselves: in small letters (the
+ * loot is in capitals) and ending at the very same place on the right (the loot is centred).
+ */
+export function runeshapeRows<T extends ScreenLine>(lines: ScreenLine[], names: T[]): T[] | undefined {
+  const title = lines.find((l) => smallLetters(l.text) && similarity(nameShape(l.text).replace(/ /g, ""), RUNESHAPE_TITLE) >= 0.7);
+  const right = (l: ScreenLine) => l.x + l.width;
+  let rows = names.filter((n) => smallLetters(n.text));
+  if (title) {
+    const middle = title.x + title.width / 2;
+    rows = rows.filter((r) => r.y > title.y && right(r) > middle && right(r) - middle < 20 * title.height);
+  } else if (rows.length === names.length) return undefined;
+
+  /** The lines ending where this one does, each close under the other: rewards without a price count too. */
+  const columnOf = (row: ScreenLine) => {
+    const aligned = lines.filter((l) => smallLetters(l.text) && Math.abs(right(l) - right(row)) <= row.height / 2).sort((a, b) => a.y - b.y);
+    const near = (a: ScreenLine, b: ScreenLine) => Math.abs(a.y - b.y) <= 8 * row.height;
+    let from = aligned.findIndex((l) => l.y === row.y && l.x === row.x);
+    if (from < 0) return [row];
+    let to = from;
+    while (from > 0 && near(aligned[from - 1]!, aligned[from]!)) from--;
+    while (to < aligned.length - 1 && near(aligned[to]!, aligned[to + 1]!)) to++;
+    return aligned.slice(from, to + 1);
+  };
+  let best: { column: ScreenLine[]; named: T[]; score: number } | undefined;
+  for (const row of rows) {
+    const column = columnOf(row);
+    const named = rows.filter((r) => column.some((l) => l.x === r.x && l.y === r.y));
+    const starts = named.some((r) => REWARD_START.test(r.text));
+    // A lone name in small letters may be anything (the chat…): it must start as a reward does.
+    if (!title && column.length < 2 && !starts) continue;
+    const score = named.length * 100 + (starts ? 50 : 0) + column.length;
+    if (!best || score > best.score) best = { column, named, score };
+  }
+  if (!best) return title ? [] : undefined;
+  // Names in small letters, most of them not lined up: another screen.
+  if (!title && best.named.length * 2 < rows.length) return undefined;
+  // A row whose last letters weren't read ends a little before the others.
+  const { column } = best;
+  const [first, last] = [column[0]!, column[column.length - 1]!];
+  return rows.filter((r) => r.y >= first.y - 4 * r.height && r.y <= last.y + 4 * r.height && Math.abs(right(r) - right(first)) <= 3 * r.height);
+}
+
+/** The names to put a price on: the Runeshape window's when it is open, else those of the biggest list. */
+export function rewardRows<T extends ScreenLine>(lines: ScreenLine[], names: T[]): T[] {
+  return runeshapeRows(lines, names) ?? inList(names);
+}
+
 export function matchNames(lines: ScreenLine[], names: string[]): NameMatch[] {
   const numbers = (s: string): string[] => s.match(/\d+/g) ?? [];
   const known = names.map((name) => ({ name, shape: nameShape(name), numbers: numbers(name) })).filter((n) => n.shape.length >= 4);

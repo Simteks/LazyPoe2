@@ -26,7 +26,7 @@ import { editMapCheck, mapProfile, profileRules, saveProfileRules } from "../pro
 import type { MapCheck } from "../settings";
 import { readCurrency } from "../wealth/reader";
 import { shortPrice, stashLabels, type Stash } from "../wealth/stash-labels";
-import { inList, noteAnchor, unpricedRewards, type ScreenLine } from "../item/screen-read";
+import { noteAnchor, rewardRows, unpricedRewards, type ScreenLine } from "../item/screen-read";
 import { inTooltip, wellNotes } from "../item/screen-base";
 import { hasModPool, readTiers, screenItem, type TierMatch } from "../item/screen-families";
 import { matchPriced } from "../item/screen-language";
@@ -713,8 +713,8 @@ async function showPriceLabels(lines: ScreenLine[], again = false, session?: num
   const matched = matchPriced(lines, Object.keys(values), modData);
   const rewards = unpricedRewards(lines, matched);
   if (!matched.length && !rewards.length) return false;
-  // The list's lines only: not a name read elsewhere on screen (the minimap…).
-  const kept = new Set<object>(inList<{ x: number; y: number; width: number; height: number }>([...matched, ...rewards]));
+  // The list's lines only: not the loot on the ground, nor a name read elsewhere on screen (the minimap…).
+  const kept = new Set<object>(rewardRows<ScreenLine>(lines, [...matched, ...rewards]));
   const found = matched.filter((m) => kept.has(m));
   const unpriced = rewards.filter((l) => kept.has(l));
   if (!found.length && !unpriced.length) return false;

@@ -10,6 +10,12 @@
 - Checked on full screenshots of three rare tier 15 waystones. Magic waystones, other tiers and tablets were tried with made-up items only. Not for unique tablets.
 - Print Screen no longer takes the colours away nor stops the read: keep Alt held to take a picture of the tooltip. Any other key still does.
 
+**Fixed: Alt + B priced the loot on the ground instead of the Runeshape Combinations window**
+
+- With the window open, only its rewards get a price, however many names lie on the ground, even when it has a single reward.
+- The window is known by its rows: they end at the same place on the right, and are in small letters when names on the ground are in capitals. Windows' text recognition seldom reads its title.
+- Checked with what Windows' text recognition reads on real screenshots, not in the game itself yet.
+
 ## 0.3.58
 
 **New, on by default: your tier marks on the game's own tooltip, while Alt is held**
