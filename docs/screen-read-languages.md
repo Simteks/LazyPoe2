@@ -57,7 +57,16 @@ Texts: `src/data/local/tooltip.json`, made by `scripts/build-tooltip-data.mjs` f
 - Of the Spanish ones without colour, about half come from a magic item's name drawn wider than its title.
 - Real: parts of two public French pictures (Sidekick 414, a plain tooltip; Exiled Exchange 2 750, half an advanced one). Their lines are those of the data. The "T1" label was not seen in French nor Spanish: if the game writes it otherwise, nothing is coloured.
 
+### Russian, Korean and Traditional Chinese, 2026-12-30
+
+- Texts of the data with the game's own words: Russian 943 of 945, Korean 943, Traditional Chinese 942. The others have numbers whose places can't be told, or no words of their own.
+- Windows needs its text recognition for that language (`ocr.rs`, `OWN_RECOGNITION`): `Language.OCR~~~ru-RU`, `ko-KR`, `zh-TW`. No other recognition is used in its place.
+- Never read from a picture, made-up or real: the computer LazyPoe2 is developed on has only the English and French recognitions. What is tested is the matching, on the game's texts: each modifier of each kind of base is itself or nothing, also with one letter misread or lost.
+- A Korean syllable is compared by its letters. The wide signs of the Asian recognitions ("（", "％") count as the plain ones, and Latin letters read in a Russian word as the Cyrillic ones they look like.
+- Not known: whether the game writes "T1" the same way in these languages. Otherwise, nothing is coloured.
+- The notice: `TooltipLanguageNote.vue`, in the options for any game language but English, and once per language in the overlay (`tell` in `alt_marks.rs`, `tooltipNotices` in the settings).
+
 ## Not supported
 
-- The game in Russian, Korean or Traditional Chinese: Windows only reads these letters with a language pack the player may not have, and nothing is installed for them. The app keeps its message. The Alt colours take no screenshot at all once an item was copied in one of them.
+- Alt + B with the game in Russian, Korean or Traditional Chinese: Windows only reads these letters with a language pack the player may not have, and nothing is installed for them. The app keeps its message.
 - Skill and Support rewards of the tome: no price, as in English.

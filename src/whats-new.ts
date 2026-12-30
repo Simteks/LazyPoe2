@@ -26,6 +26,65 @@ const sameEverywhere = (text: string): Text => ({ en: text, fr: text, es: text }
 
 export const RELEASE_NOTES: ReleaseNotes[] = [
 {
+  "version": "0.3.60",
+  "kind": "features",
+  "title": {
+    "en": "Alt colours: waystones, tablets, and every game language LazyPoe2 knows",
+    "fr": "Couleurs avec Alt : pierres de passage, tablettes et toutes les langues du jeu que LazyPoe2 connaît",
+    "es": "Colores con Alt: piedras guía, tablillas y todos los idiomas del juego que LazyPoe2 conoce",
+    "ru": "Цвета по Alt: путевые камни, плитки и все языки игры, которые знает LazyPoe2",
+    "ko": "Alt 색상: 경로석, 서판, 그리고 LazyPoe2가 아는 모든 게임 언어",
+    "zh-Hant": "Alt 上色：換界石、碑牌，以及 LazyPoe2 認得的所有遊戲語言"
+  },
+  "sections": [
+    {
+      "items": [
+        {
+          "en": "New: hold Alt over a waystone or a tablet. Each line you marked in the map check takes its mark's colour on the game's own tooltip: brick, dangerous or wanted.",
+          "fr": "Nouveau : maintenez Alt sur une pierre de passage ou une tablette. Chaque ligne que vous avez marquée dans la vérif. de carte prend la couleur de sa marque sur la fiche du jeu : brick, dangereux ou voulu.",
+          "es": "Nuevo: mantenga Alt sobre una piedra guía o una tablilla. Cada línea que marcó en la revisión de mapa toma el color de su marca en la ficha del juego: injugable, peligroso o deseado.",
+          "ru": "Новое: зажмите Alt, наведя курсор на путевой камень или плитку. Каждая строка, отмеченная в проверке карты, получает цвет своей отметки прямо в описании игры: непроходимое, опасное или желаемое.",
+          "ko": "새 기능: 경로석이나 서판 위에서 Alt를 누르고 있으세요. 지도 확인에서 표시한 각 줄이 게임의 아이템 설명에서 표시 색상으로 바뀝니다: 불가, 위험, 원함.",
+          "zh-Hant": "新功能：將游標移到換界石或碑牌上並按住 Alt。你在地圖檢查中標記過的每一行，會在遊戲的物品說明上顯示其標記的顏色：無法打、危險或想要。"
+        },
+        {
+          "en": "New: the colours with Alt also work with the game in French, Spanish, Russian, Korean or Traditional Chinese. These languages couldn't be tested in the game: colours may be missing or wrong. Tell us on Discord whether it works or not, with a screenshot of the item's tooltip if you can.",
+          "fr": "Nouveau : les couleurs avec Alt s'activent aussi avec le jeu en français, espagnol, russe, coréen ou chinois traditionnel. Ces langues n'ont pas pu être testées en jeu : des couleurs peuvent manquer ou être fausses. Dites-nous sur Discord si ça marche ou non, si possible avec une capture de la fiche de l'objet.",
+          "es": "Nuevo: los colores con Alt también se activan con el juego en francés, español, ruso, coreano o chino tradicional. Estos idiomas no se han podido probar en el juego: pueden faltar colores o ser incorrectos. Díganos en Discord si funciona o no, si es posible con una captura de la ficha del objeto.",
+          "ru": "Новое: цвета по Alt включены и для игры на французском, испанском, русском, корейском или традиционном китайском. Эти языки не удалось проверить в игре: цвета могут отсутствовать или быть неверными. Напишите нам в Discord, работает это или нет, по возможности со снимком описания предмета.",
+          "ko": "새 기능: 프랑스어, 스페인어, 러시아어, 한국어, 중국어 번체 게임에서도 Alt 색상을 사용할 수 있습니다. 이 언어들은 게임에서 시험하지 못했습니다. 색상이 빠지거나 틀릴 수 있습니다. 작동하는지 아닌지 Discord에서 알려 주세요. 가능하면 아이템 설명의 스크린샷도 함께 보내 주세요.",
+          "zh-Hant": "新功能：法文、西班牙文、俄文、韓文或繁體中文版遊戲現在也能使用 Alt 上色。這些語言未能在遊戲中測試：顏色可能缺少或有誤。請在 Discord 告訴我們是否正常運作，可以的話請附上物品說明的截圖。"
+        },
+        {
+          "en": "Russian, Korean and Traditional Chinese need Windows' text recognition for that language. Without it, nothing is coloured: Options → Item check says how to add it. After each start, copy an item first, so that LazyPoe2 knows the game's language.",
+          "fr": "Le russe, le coréen et le chinois traditionnel demandent la reconnaissance de texte de Windows pour cette langue. Sans elle, rien n'est coloré : Options → Vérif. des objets indique comment l'ajouter. Après chaque démarrage, copiez d'abord un objet, pour que LazyPoe2 connaisse la langue du jeu.",
+          "es": "El ruso, el coreano y el chino tradicional necesitan el reconocimiento de texto de Windows para ese idioma. Sin él, nada se colorea: Opciones → Revisión de objetos explica cómo añadirlo. Después de cada inicio, copie primero un objeto para que LazyPoe2 sepa el idioma del juego.",
+          "ru": "Для русского, корейского и традиционного китайского нужно распознавание текста Windows на этом языке. Без него ничего не окрашивается: в «Настройки → Проверка предмета» написано, как его добавить. После каждого запуска сначала скопируйте предмет, чтобы LazyPoe2 узнал язык игры.",
+          "ko": "러시아어, 한국어, 중국어 번체는 해당 언어의 Windows 텍스트 인식이 필요합니다. 없으면 아무것도 색칠되지 않습니다. 추가 방법은 옵션 → 아이템 확인에 나와 있습니다. 시작할 때마다 먼저 아이템을 하나 복사해야 LazyPoe2가 게임 언어를 알 수 있습니다.",
+          "zh-Hant": "俄文、韓文與繁體中文需要 Windows 具備該語言的文字辨識。沒有它就不會上色：「選項 → 物品檢查」中會說明如何新增。每次啟動後，請先複製一件物品，讓 LazyPoe2 得知遊戲語言。"
+        },
+        {
+          "en": "Fixed: with the Runeshape Combinations window open, Alt + B prices its rewards, and no longer the loot on the ground.",
+          "fr": "Corrigé : avec la fenêtre des combinaisons Runeshape ouverte, Alt + B donne le prix de ses récompenses, et plus celui des objets au sol.",
+          "es": "Corregido: con la ventana de combinaciones Runeshape abierta, Alt + B muestra el precio de sus recompensas, y ya no el de los objetos del suelo.",
+          "ru": "Исправлено: при открытом окне сочетаний Runeshape Alt + B показывает цены его наград, а не предметов на земле.",
+          "ko": "수정: Runeshape 조합 창이 열려 있으면 Alt + B가 바닥의 아이템이 아니라 창의 보상 가격을 표시합니다.",
+          "zh-Hant": "修正：開啟 Runeshape 組合視窗時，Alt + B 會顯示其中獎勵的價格，而不再是地上物品的價格。"
+        },
+        {
+          "en": "Good to know: in English, waystones were checked on full screenshots of three rare tier 15 ones. Tablets, magic waystones and other tiers were tried with made-up items only, and the Runeshape window with what was read on real screenshots.",
+          "fr": "À savoir : en anglais, les pierres de passage ont été vérifiées sur des captures de trois pierres rares de palier 15. Les tablettes, les pierres magiques et les autres paliers n'ont été essayés qu'avec des objets inventés, et la fenêtre Runeshape avec ce qui a été lu sur de vraies captures.",
+          "es": "Tenga en cuenta: en inglés, las piedras guía se comprobaron con capturas de tres piedras raras de grado 15. Las tablillas, las piedras mágicas y los demás grados solo se probaron con objetos inventados, y la ventana Runeshape con lo leído en capturas reales.",
+          "ru": "Важно: на английском путевые камни проверены на снимках трёх редких камней 15-го уровня. Плитки, волшебные камни и другие уровни проверялись только на выдуманных предметах, а окно Runeshape — на тексте, прочитанном с настоящих снимков.",
+          "ko": "알아 두세요: 영어에서 경로석은 희귀 15등급 3개의 스크린샷으로 확인했습니다. 서판, 마법 경로석, 다른 등급은 가상의 아이템으로만 시험했고, Runeshape 창은 실제 스크린샷에서 읽은 내용으로 시험했습니다.",
+          "zh-Hant": "請注意：英文版的換界石是以三件階級 15 稀有換界石的截圖確認。碑牌、魔法換界石與其他階級僅以虛構物品試過，Runeshape 視窗則以從真實截圖讀到的內容試過。"
+        }
+      ],
+      "discord": true
+    }
+  ]
+},
+{
   "version": "0.3.59",
   "kind": "fixes",
   "title": {

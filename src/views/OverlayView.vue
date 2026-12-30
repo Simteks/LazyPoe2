@@ -46,6 +46,7 @@ import { followLeague, LEAGUE_UNKNOWN } from "../league";
 import { modData } from "../mod-data";
 import { getReady, tooltipMarks, type ReadTooltip } from "../item/tooltip-marks";
 import type { TooltipLanguage } from "../item/tooltip-language";
+import TooltipLanguageNote from "../components/TooltipLanguageNote.vue";
 import { UNKNOWN_BASE, tradeSearch, tradeUrl } from "../item/trade";
 import { debugLog } from "../debug";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -131,7 +132,7 @@ const tradingView = ref(false);
 /** The price check's search, when Advanced Trading was opened from it. */
 const tradingStart = ref<ItemStart | null>(null);
 /** One of the two, over everything else: wider, when the screen has the room for it. */
-const advancedView = computed(() => craftView.value || tradingView.value);
+const advancedView = computed(() => (craftView.value || tradingView.value) && !notice.value?.alone);
 /** A waystone or tablet: the map check shown (its tab), rather than crafting or price. */
 const mapView = ref(false);
 const isMap = computed(() => !!item.value && isMapItem(item.value) && settings.value?.mapCheck?.enabled !== false);
@@ -143,6 +144,32 @@ let avoid: [number, number] | undefined;
 /** Pinned on a screen read: a later one is sent to this window, even once checks go to another. */
 const keepsScreenRead = computed(() => pinned.value && !!screenRead.value);
 watch(keepsScreenRead, (on) => invoke("keep_screen_list", { on }).catch(() => {}));
+/**
+ * Colours with Alt in a language of the game never tried: said once, the first time they are used there (alt_marks.rs).
+ * `alone`: opened for it, with nothing else; closed too soon to be read, it comes with the next item instead.
+ */
+const notice = ref<{ language: Exclude<TooltipLanguage, "en">; readable: boolean; alone: boolean } | null>(null);
+let noticeSince = 0;
+const NOTICE_READ = 3000;
+/** Its words fit the window again, or the overlay goes when there was nothing else in it. */
+async function closeNotice() {
+  const closed = notice.value;
+  if (!closed) return;
+  noticeSince = 0;
+  // Gone from the screen first: the last item isn't seen behind it for a moment.
+  if (closed.alone) await hide();
+  notice.value = null;
+  await noticeClosed(closed.language);
+  if (!closed.alone) await onLayout();
+}
+async function noticeClosed(language: TooltipLanguage) {
+  const told = (await getSettings()).tooltipNotices ?? [];
+  if (!told.includes(language)) settings.value = await saveSettings({ tooltipNotices: [...told, language] });
+}
+async function noticeOptions() {
+  await closeNotice();
+  await openOptions();
+}
 /** The league searched (the one chosen at the top of the options, or the current one); "" while unknown. */
 const leagues = followLeague(
   () => (settings.value ? (settings.value.prices?.league ?? "") : undefined),
@@ -173,7 +200,7 @@ const supporter = ref(true);
 const refreshSupporter = async () => (supporter.value = await invoke<boolean>("supporter_status"));
 
 /** Unscaled width of the content: columns, plus the currency bar when open. */
-const contentWidth = () => COLUMN_WIDTH * columns.value + (currencyBar.value && !tradeMode.value && !advancedView.value ? CURRENCY_BAR_WIDTH : 0);
+const contentWidth = () => COLUMN_WIDTH * columns.value + (currencyBar.value && !notice.value?.alone && !tradeMode.value && !advancedView.value ? CURRENCY_BAR_WIDTH : 0);
 
 const savedScale = () => usableZoom(settings.value?.overlay.scale);
 
@@ -250,6 +277,7 @@ async function show(keepColumns = false, ocrSession?: number, how: How = {}) {
   if (!lifetime.current(ticket)) return;
   shown.value = true;
   if (!how.refit) opening = true;
+  if (notice.value) noticeSince ||= performance.now();
   if (pinned.value) {
     opening = false;
     // Pinned: keep the user's position, size and layout (the backend ignores the size).
@@ -423,7 +451,7 @@ function naturalHeight(): number {
  * its height follows, as far as the game window allows; its place and width stay the user's.
  */
 async function onLayout() {
-  if (!shown.value || (!item.value && !advancedView.value && !screenRead.value)) return;
+  if (!shown.value || (!item.value && !advancedView.value && !screenRead.value && !notice.value)) return;
   if (!detached.value) return show(true, undefined, { refit: true, inPlace: true });
   markAutoResize();
   await invoke("fit_overlay_height", { contentHeight: naturalHeight(), pageScale: pageScale(), stays: advancedView.value });
@@ -532,6 +560,14 @@ onMounted(async () => {
       detached.value = false;
       dragging.value = false;
       screenRead.value = null;
+      if (notice.value && noticeSince) {
+        // On screen long enough to be read: it doesn't come back.
+        if (performance.now() - noticeSince >= NOTICE_READ) {
+          noticeClosed(notice.value.language).catch(() => {});
+          notice.value = null;
+        } else notice.value.alone = false;
+        noticeSince = 0;
+      }
     }),
   );
   // Labels taken off the screen, or another overlay closed: a pinned read stays.
@@ -573,6 +609,7 @@ onMounted(async () => {
         avoid = besideOptions(matches);
       } else if (await showTierLabels(payload.lines, payload.session)) return;
       if (revision !== ocrRevision) return;
+      if (notice.value) notice.value.alone = false;
       screenRead.value = { lines: payload.lines, error: payload.error };
       tradeMode.value = false;
       craftView.value = tradingView.value = false;
@@ -598,6 +635,17 @@ onMounted(async () => {
     { immediate: true },
   );
   unlisteners.push(stopReady, () => clearTimeout(readyTimer));
+  unlisteners.push(
+    await listen<{ window: string; language: Exclude<TooltipLanguage, "en">; readable: boolean }>("tooltip-notice", ({ payload }) => {
+      if (!forMe(payload.window) || notice.value) return;
+      const { language, readable } = payload;
+      notice.value = { language, readable, alone: !shown.value };
+      if (shown.value) {
+        noticeSince = performance.now();
+        onLayout();
+      } else show();
+    }),
+  );
   // Alt held on an item: the game's own tooltip, read once, gets the colours of the user's marks.
   unlisteners.push(
     await listen<{ session: number; window: string; tooltip: ReadTooltip; language: TooltipLanguage | null }>("tooltip-read", ({ payload }) => {
@@ -612,6 +660,7 @@ onMounted(async () => {
   unlisteners.push(
     await listen<ItemCopyEvent>("item-copy", async ({ payload }) => {
       if (!forMe(payload.window)) return;
+      if (notice.value) notice.value.alone = false;
       screenRead.value = null;
       if (payload.status === "copied") {
         item.value = readItem(payload.text);
@@ -906,7 +955,7 @@ async function searchTrade() {
     <span v-if="debugState.recording" class="recording" :title="t('Recording a problem')"></span>
     <div ref="actions" class="actions">
       <button
-        v-if="item && !tradeMode && !advancedView"
+        v-if="item && !notice?.alone && !tradeMode && !advancedView"
         class="icon currency-toggle"
         :class="{ active: currencyBar }"
         :title="t(currencyBar ? 'Hide currencies' : 'Currencies: see what each one can add')"
@@ -915,7 +964,7 @@ async function searchTrade() {
         <AppIcon name="coins" style="width:18px;height:18px" />
       </button>
       <button
-        v-if="item && (tradeable || market)"
+        v-if="item && !notice?.alone && (tradeable || market)"
         class="icon trade"
         :class="{ active: tradeMode && !advancedView }"
         :title="t(tradeMode && !advancedView ? 'Search on the trade site (opens your browser)' : 'Price check: tick what to search on the trade site')"
@@ -925,7 +974,7 @@ async function searchTrade() {
         <AppIcon name="search" style="width:18px;height:18px" />
       </button>
       <button
-        v-if="item && !screenRead"
+        v-if="item && !notice?.alone && !screenRead"
         class="icon craft-toggle"
         :class="{ active: craftView }"
         :title="t(craftView ? 'Close Advanced Crafting' : 'Advanced Crafting: every crafting method, simulated on this item')"
@@ -950,10 +999,12 @@ async function searchTrade() {
         <AppIcon :name="pinned ? 'pin-off' : 'pin'" style="width:18px;height:18px" />
       </button>
       <!-- In every view, pinned or not: closes this window only. -->
-      <button class="icon close" :title="t('Close')" :aria-label="t('Close')" @click="hide">
+      <button class="icon close" :title="t('Close')" :aria-label="t('Close')" @click="notice?.alone ? closeNotice() : hide()">
         <AppIcon name="x" style="width:18px;height:18px" />
       </button>
     </div>
+    <TooltipLanguageNote v-if="notice" class="notice" closable :game="notice.language" :readable="notice.readable" @close="closeNotice" @options="noticeOptions" />
+    <template v-if="!notice?.alone">
     <p v-if="error" class="error">{{ error }}</p>
     <nav v-if="isMap && !screenRead" class="tabs">
       <button :class="{ active: mapView && !advancedView }" @click="showTab('map')">{{ t("Map check") }}</button>
@@ -1046,6 +1097,7 @@ async function searchTrade() {
       @open-option="openOptions"
       @layout="onLayout"
     />
+    </template>
     <!-- Kept at the bottom while the overlay scrolls; hidden for donors. -->
     <footer v-if="!supporter" class="donate">
       <button :title="t('LazyPoe2 is free. If it helps you, a small donation of any amount keeps it going.')" @click="openUrl(DONATE_URL)">
@@ -1083,6 +1135,9 @@ html.overlay, html.overlay body { background: transparent; overflow: hidden; }
 .panel.with-donate { --above-donate: 2.2em; }
 .panel.detached { max-height: none; }
 .panel.dragging { cursor: move; }
+/* Its first lines leave the room of the buttons at the top right. */
+.notice { margin: 0 0 0.5em; }
+.notice::before { content: ""; float: right; width: var(--actions-room, 8.4rem); height: 2.4em; }
 .error { box-sizing: border-box; display: flex; align-items: center; min-height: 2.7em; margin: 0; padding: 0.4em var(--actions-room, 8.4rem) 0.4em 0.9em; background: var(--pane); border-radius: 12px 12px 5px 5px; color: var(--bad); }
 /* A narrow overlay: the tabs wrap before the buttons. */
 .tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0 var(--actions-room, 8.4rem) 0.5rem 0; }

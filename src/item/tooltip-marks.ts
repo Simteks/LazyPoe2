@@ -9,7 +9,7 @@
  * Waystones and tablets are recognised the same way, but take the marks of the map check: by line,
  * whatever the tier.
  *
- * In a French or Spanish game, the text is checked against the game's own words there (tooltip-language.ts); what
+ * In a game in another language, the text is checked against the game's own words there (tooltip-language.ts); what
  * is found, and its marks, stay in English.
  */
 import baseImplicits from "../data/base-implicits.json";
@@ -20,7 +20,7 @@ import { activeMark, type Mark } from "./map-check";
 import { canSpawn, type BaseDef, type ModData, type ModDef } from "./possible-mods";
 import type { MapProfile } from "../settings";
 import { charCounts, similarity, similarityBound, type ScreenLine } from "./screen-read";
-import { affixNames as localAffixes, baseNames, DATA, lettersOf, localTexts, NUMBER, TIER_WORD, TOOLTIP_LANGUAGES, UNSCALABLE, type TooltipLanguage } from "./tooltip-language";
+import { affixNames as localAffixes, baseNames, DATA, LATIN_LANGUAGES, lettersOf, localTexts, MAGIC_NAMES, NUMBER, plainSigns, TIER_WORD, UNSCALABLE, type TooltipLanguage } from "./tooltip-language";
 
 export interface ReadTooltip {
   width: number;
@@ -208,44 +208,54 @@ function namesOf(data: ModData, language: TooltipLanguage) {
 }
 
 const WAYSTONE = /^Waystone \(Tier (\d+)\)$/;
+/** Every base with its name's letters. */
+const baseLabels = new WeakMap<ModData, { stamp: string; byLanguage: Map<TooltipLanguage, { name: string; label: string }[]> }>();
+function labelsOf(data: ModData, language: TooltipLanguage): { name: string; label: string }[] {
+  let kept = baseLabels.get(data);
+  if (!kept || kept.stamp !== data.generatedAt) baseLabels.set(data, (kept = { stamp: data.generatedAt, byLanguage: new Map() }));
+  if (!kept.byLanguage.has(language)) kept.byLanguage.set(language, baseNames(data, language).map(([shown, name]) => ({ name, label: lettersOf(shown, language) })));
+  return kept.byLanguage.get(language)!;
+}
 /**
  * The bases an item can be: of the sixteen waystones, whose names only differ by their number, the one
  * whose number is read. Reads that don't agree on it: none of them.
  */
 function basesFor(read: ReadTooltip, data: ModData, language: TooltipLanguage): { name: string; label: string }[] {
   const titles = read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, read.title_lines === 1 ? 50 : 90));
-  const tiers = new Set(titles.flatMap((r) => TIER_WORD[language].exec(r.text)?.[1] ?? []));
+  const tiers = new Set(titles.flatMap((r) => TIER_WORD[language].exec(plainSigns(r.text, language))?.[1] ?? []));
   const tier = tiers.size === 1 ? [...tiers][0] : undefined;
-  return baseNames(data, language)
-    .filter(([, name]) => {
-      const own = WAYSTONE.exec(name)?.[1];
-      return !own || own === tier;
-    })
-    .map(([shown, name]) => ({ name, label: lettersOf(shown, language) }));
+  return labelsOf(data, language).filter(({ name }) => {
+    const own = WAYSTONE.exec(name)?.[1];
+    return !own || own === tier;
+  });
 }
 
 /**
  * The base inside a magic item's name: "Tempered Mortuary Sword of Celebration". The name has to be
- * a prefix the game has or none, a base, and a suffix the game has or none. In French and Spanish the base comes
- * first ("Bague de topaze Grésillante du Lion"). Two different bases that fit ("Runic" + "Shortsword" or
- * "Runic Shortsword"): none is taken.
+ * a prefix the game has or none, a base, and a suffix the game has or none, in the order of the game's language
+ * (MAGIC_NAMES). Two different bases that fit ("Runic" + "Shortsword" or "Runic Shortsword"): none is taken.
  */
 function magicBaseOf(titles: string[], bases: { name: string; label: string }[], data: ModData, language: TooltipLanguage): string | undefined {
   const { prefix, suffix } = namesOf(data, language);
   const alike = (a: string, b: string) => a === b || (b.length > 4 && similarity(a, b) >= 0.85);
+  /** What is left of a name once one of these, or none, is taken off its end or its start. */
+  const without = (names: string[], text: string, end: boolean) => [
+    text,
+    ...names.filter((n) => n && n.length < text.length && alike(end ? text.slice(-n.length) : text.slice(0, n.length), n)).map((n) => (end ? text.slice(0, -n.length) : text.slice(n.length))),
+  ];
+  // A Chinese base can be two characters long.
+  const shortest = language === "zh-Hant" ? 2 : 3;
   const fits: { name: string; score: number }[] = [];
   for (const title of new Set(titles)) {
-    const ends = ["", ...suffix.filter((n) => n.length < title.length && alike(title.slice(-n.length), n))];
-    const starts = language === "en" ? ["", ...prefix.filter((n) => n.length < title.length && alike(title.slice(0, n.length), n))] : [];
     const middles = new Set(
-      ends.flatMap((e) => {
-        const rest = title.slice(0, title.length - e.length);
-        if (language === "en") return starts.map((s) => rest.slice(s.length));
-        return ["", ...prefix.filter((n) => n.length < rest.length && alike(rest.slice(-n.length), n))].map((p) => rest.slice(0, rest.length - p.length));
+      MAGIC_NAMES[language].flatMap((order) => {
+        if (order === "PBS") return without(suffix, title, true).flatMap((rest) => without(prefix, rest, false));
+        if (order === "BPS") return without(suffix, title, true).flatMap((rest) => without(prefix, rest, true));
+        return without(prefix, title, false).flatMap((rest) => without(suffix, rest, false));
       }),
     );
     for (const middle of middles) {
-      if (middle.length < 3) continue;
+      if (middle.length < shortest) continue;
       const counts = charCounts(middle);
       for (const { name, label: wantedName } of bases) {
         if (Math.abs(wantedName.length - middle.length) > 2 || similarityBound(middle, counts, wantedName, charCounts(wantedName)) < 0.87) continue;
@@ -321,18 +331,28 @@ const scalable = (shape: string, language: TooltipLanguage) => {
  */
 const WAYSTONE_TIERS = 4;
 
+/**
+ * Korean and Chinese texts are short: one syllable or character lost can leave another modifier's words ("원소 약화",
+ * Elemental Weakness, without its first syllable is nearly "쇠약화", Enfeeble). How many letters that is.
+ */
+const ONE_SIGN: Partial<Record<TooltipLanguage, number>> = { ko: 3, "zh-Hant": 1 };
+
 /** The modifier a text is, with the tier shown beside it; undefined when none or several fit. */
 function identify(texts: string[], tier: number, pool: Wanted[], base: BaseDef, language: TooltipLanguage): { def: ModDef; text: string; shown: string } | undefined {
   const map = isMap(base);
   const isTier = (w: Wanted) => (base.domain === "area" ? tier <= WAYSTONE_TIERS : w.tier === tier);
   const found: { w: Wanted; numbers: Shown[]; score: number }[] = [];
+  const oneSign = ONE_SIGN[language];
+  /** How many letters each of them is away, those too far included. */
+  const away: { w: Wanted; letters: number }[] = [];
   for (const text of texts) {
-    const { numbers, rest } = shownNumbers(text);
+    const { numbers, rest } = shownNumbers(plainSigns(text, language));
     const shape = map ? scalable(lettersOf(rest, language), language) : lettersOf(rest, language);
     for (const w of pool) {
       if (Math.abs(w.letters.length - shape.length) > 4 || !sameNumbers(numbers, w.numbers)) continue;
       const score = similarity(shape, w.letters);
       if (score >= 0.9) found.push({ w, numbers, score: isTier(w) ? score : -score });
+      if (oneSign) away.push({ w, letters: Math.round((1 - score) * Math.max(shape.length, w.letters.length)) });
     }
   }
   const best = Math.max(0, ...found.map((f) => Math.abs(f.score)));
@@ -342,6 +362,10 @@ function identify(texts: string[], tier: number, pool: Wanted[], base: BaseDef, 
   // A tablet can have one line from two modifiers: the map check marks the line.
   if (new Set(close.map(({ w }) => (map ? ruleKey(w.text) : `${w.def.kind} ${ruleKey(w.def.text)}`))).size !== 1) return undefined;
   const { w, numbers } = close[0]!;
+  if (oneSign && best < 1) {
+    const nearest = Math.min(...away.filter((a) => ruleKey(a.w.text) === ruleKey(w.text)).map((a) => a.letters));
+    if (away.some((a) => a.letters <= nearest + oneSign && ruleKey(a.w.def.text) !== ruleKey(w.def.text))) return undefined;
+  }
   return { def: w.def, ...bothTexts(w, numbers) };
 }
 /** The text found, with the values on screen: in English, and as the game shows it. */
@@ -420,10 +444,13 @@ export function knownImplicits(read: ReadTooltip, data: ModData, rules: ItemRule
         const votes = rows.flatMap((seen) => {
           const lines = Array.from({ length: n }, (_, i) => seen.filter((row) => Math.abs(row.y - top - (i + 0.5) * PITCH) <= OFF).map((row) => row.text));
           if (lines.some((l) => l.length !== 1)) return [];
-          const { numbers, rest } = shownNumbers(lines.flat().join(" "));
+          const { numbers, rest } = shownNumbers(plainSigns(lines.flat().join(" "), language));
           const score = similarity(lettersOf(rest, language), target.letters);
           if (score < 0.9) return [];
-          if (tablet) return usesLeft(numbers, target.numbers) ? [{ text: text.replace(/\d+ uses/, `${numbers[0]!.value} ${numbers[0]!.value === 1 ? "use" : "uses"}`), shown: withValues(target.shown, numbers), score }] : [];
+          if (tablet) {
+            const left = usesLeft(numbers, target);
+            return left ? [{ text: text.replace(/\d+ uses/, `${left} ${left === 1 ? "use" : "uses"}`), shown: withValues(target.shown, numbers), score }] : [];
+          }
           return sameNumbers(numbers, target.numbers) ? [{ ...bothTexts(target, numbers), score }] : [];
         });
         if (votes.length < Math.min(2, rows.length) || new Set(votes.map((v) => v.text)).size !== 1) continue;
@@ -438,9 +465,15 @@ export function knownImplicits(read: ReadTooltip, data: ModData, rules: ItemRule
   return known.flatMap((k) => (tablet ? [k] : graded(k, item, data, rules))).sort((a, b) => a.top - b.top);
 }
 
-/** A tablet's "10 uses remaining" goes down as it is used, without a range. */
-const usesLeft = (shown: Shown[], [full]: Wanted["numbers"]) =>
-  shown.length === 1 && shown[0]!.range === undefined && !!full && "value" in full && Number.isInteger(shown[0]!.value) && shown[0]!.value >= 1 && shown[0]!.value <= full.value;
+/** A tablet's "10 uses remaining" goes down as it is used, without a range: how many are left. Undefined when the numbers
+ *  aren't these: Korean can have one of its own before it ("1 additional"). */
+function usesLeft(shown: Shown[], { numbers, order }: Wanted): number | undefined {
+  const at = order?.[0] ?? 0;
+  const [left, full] = [shown[at], numbers[at]];
+  if (!left || !full || !("value" in full) || left.range !== undefined || !Number.isInteger(left.value) || left.value < 1 || left.value > full.value) return undefined;
+  const others = <T>(list: T[]) => list.filter((_, i) => i !== at);
+  return sameNumbers(others(shown), others(numbers)) ? left.value : undefined;
+}
 
 /** Whether the first modifier is known and doesn't follow the line above it: a group ends between the two. */
 function apart(labels: ReadTooltip["tiers"], first: number, read: ReadTooltip, data: ModData, language: TooltipLanguage, baseName: string): boolean {
@@ -494,6 +527,8 @@ export interface TooltipColors {
   low: string;
 }
 export interface TooltipMarks {
+  /** The game's language: the one given, or the one that recognised a modifier; null when neither is known. */
+  language: TooltipLanguage | null;
   /** For the log: whether the item's base was recognised, and how many modifiers were. */
   base: boolean;
   known: number;
@@ -512,17 +547,17 @@ export interface TooltipMarks {
  * `language`: the game's, known from the last item copied; none copied yet: the first one that recognises something.
  */
 export function tooltipMarks(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors, maps?: MapProfile, language?: TooltipLanguage | null): TooltipMarks {
-  const marks = (as: TooltipLanguage) => marksIn(read, data, rules, colors, maps, as);
+  const marks = (as: TooltipLanguage): TooltipMarks => ({ language: as, ...marksIn(read, data, rules, colors, maps, as) });
   if (language) return marks(language);
   let first: TooltipMarks | undefined;
-  for (const as of TOOLTIP_LANGUAGES) {
+  for (const as of LATIN_LANGUAGES) {
     const found = marks(as);
     if (found.known) return found;
     first ??= found;
   }
-  return first!;
+  return { ...first!, language: null };
 }
-function marksIn(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors, maps: MapProfile | undefined, language: TooltipLanguage): TooltipMarks {
+function marksIn(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors, maps: MapProfile | undefined, language: TooltipLanguage): Omit<TooltipMarks, "language"> {
   const base = baseOf(read, data, language);
   const known = knownLines(read, data, rules, language, base);
   const implicits = knownImplicits(read, data, rules, language, base);

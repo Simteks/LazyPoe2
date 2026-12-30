@@ -725,6 +725,8 @@ impl Zones {
 
 /// A tooltip read lately: its letters, exactly, and what was read.
 struct Known {
+    /// The text recognition it was read with.
+    reader: &'static str,
     letters: Image,
     tooltip: Tooltip,
 }
@@ -732,28 +734,28 @@ static KNOWN: std::sync::Mutex<Vec<Known>> = std::sync::Mutex::new(Vec::new());
 const KNOWN_MOST: usize = 6;
 
 impl Known {
-    fn is(&self, letters: &Image, width: i32, tiers: &[Tier], title_lines: Option<u8>) -> bool {
+    fn is(&self, reader: &str, letters: &Image, width: i32, tiers: &[Tier], title_lines: Option<u8>) -> bool {
         let t = &self.tooltip;
-        (t.width, t.title_lines, t.tiers.as_slice()) == (width, title_lines, tiers) && self.letters.width == letters.width && self.letters.pixels == letters.pixels
+        self.reader == reader && (t.width, t.title_lines, t.tiers.as_slice()) == (width, title_lines, tiers) && self.letters.width == letters.width && self.letters.pixels == letters.pixels
     }
 }
 
-/// The tooltip's text. Read again only when a letter differs from the last ones read; true: it wasn't.
-pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>) -> Result<(Tooltip, bool), String> {
+/// The tooltip's text, with this text recognition (`ocr::reader`). Read again only when a letter differs from the last ones read; true: it wasn't.
+pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>, reader: &'static str) -> Result<(Tooltip, bool), String> {
     let zones = Zones::of(tooltip, &tiers, title_lines);
     let letters = zones.letters();
     let known = || KNOWN.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(same) = known().iter().find(|k| k.is(&letters, tooltip.width, &tiers, title_lines)) {
+    if let Some(same) = known().iter().find(|k| k.is(reader, &letters, tooltip.width, &tiers, title_lines)) {
         return Ok((same.tooltip.clone(), true));
     }
-    let read = read_zones(&zones, &letters, tooltip.width, tiers, title_lines)?;
+    let read = read_zones(&zones, &letters, tooltip.width, tiers, title_lines, reader)?;
     // Kept only when nothing failed.
     if read.reads.iter().all(|lines| !lines.is_empty()) {
         let mut known = known();
         if known.len() >= KNOWN_MOST {
             known.remove(0);
         }
-        known.push(Known { letters, tooltip: read.clone() });
+        known.push(Known { reader, letters, tooltip: read.clone() });
     }
     Ok((read, false))
 }
@@ -774,15 +776,15 @@ pub fn get_ready() {
     }
     let tiers = vec![Tier { y: 180, tier: Some(1) }];
     let zones = Zones::of(&image, &tiers, Some(2));
-    let _ = read_zones(&zones, &zones.letters(), width, tiers, Some(2));
+    let _ = read_zones(&zones, &zones.letters(), width, tiers, Some(2), "en");
 }
 
 /// Read from the image as it is, and with the game behind it taken away, as is and enlarged.
-fn read_zones(zones: &Zones, clean: &Image, width: i32, tiers: Vec<Tier>, title_lines: Option<u8>) -> Result<Tooltip, String> {
+fn read_zones(zones: &Zones, clean: &Image, width: i32, tiers: Vec<Tier>, title_lines: Option<u8>, reader: &str) -> Result<Tooltip, String> {
     let plain = &zones.image;
     let (first, others) = std::thread::scope(|scope| {
-        let others = [(plain, 1), (clean, 2)].map(|(image, enlarged)| scope.spawn(move || ocr::read(image, "en", enlarged, (0, 0))));
-        (ocr::read(clean, "en", 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
+        let others = [(plain, 1), (clean, 2)].map(|(image, enlarged)| scope.spawn(move || ocr::read(image, reader, enlarged, (0, 0))));
+        (ocr::read(clean, reader, 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
     });
     let mut reads = vec![first?];
     reads.extend(others);
@@ -856,13 +858,14 @@ mod tests {
     fn a_tooltip_is_known_again_only_when_every_letter_is_the_same() {
         let letters = |v: u8| Image { width: 4, height: 1, pixels: vec![0, 0, 0, 255, v, v, v, 255, 0, 0, 0, 255, 9, 9, 9, 255] };
         let tiers = vec![Tier { y: 300, tier: Some(2) }];
-        let known = Known { letters: letters(80), tooltip: Tooltip { width: 800, title_lines: Some(1), reads: vec![], tiers: tiers.clone() } };
-        assert!(known.is(&letters(80), 800, &tiers, Some(1)));
-        assert!(!known.is(&letters(81), 800, &tiers, Some(1)));
-        assert!(!known.is(&letters(80), 801, &tiers, Some(1)));
-        assert!(!known.is(&letters(80), 800, &tiers, Some(2)));
-        assert!(!known.is(&letters(80), 800, &[Tier { y: 300, tier: Some(1) }], Some(1)));
-        assert!(!known.is(&letters(80), 800, &[Tier { y: 330, tier: Some(2) }], Some(1)));
+        let known = Known { reader: "en", letters: letters(80), tooltip: Tooltip { width: 800, title_lines: Some(1), reads: vec![], tiers: tiers.clone() } };
+        assert!(known.is("en", &letters(80), 800, &tiers, Some(1)));
+        assert!(!known.is("ru", &letters(80), 800, &tiers, Some(1)));
+        assert!(!known.is("en", &letters(81), 800, &tiers, Some(1)));
+        assert!(!known.is("en", &letters(80), 801, &tiers, Some(1)));
+        assert!(!known.is("en", &letters(80), 800, &tiers, Some(2)));
+        assert!(!known.is("en", &letters(80), 800, &[Tier { y: 300, tier: Some(1) }], Some(1)));
+        assert!(!known.is("en", &letters(80), 800, &[Tier { y: 330, tier: Some(2) }], Some(1)));
     }
 
     #[test]
@@ -902,7 +905,7 @@ mod tests {
             let s = height / 1440.0;
             let read = find(&image, cursor.unwrap_or((image.width / 2, image.height / 2)), s).map(|Found { place, image, tiers, title_lines, seen }| {
                 let search = start.elapsed().as_millis();
-                let (read, _) = read(&image, tiers, title_lines).unwrap();
+                let (read, _) = read(&image, tiers, title_lines, "en").unwrap();
                 serde_json::json!({ "x": place.left, "y": place.top, "width": place.width, "height": place.height, "scale": s, "search": search as u64, "ms": start.elapsed().as_millis() as u64, "seen": seen, "tooltip": read })
             });
             println!("{name}: {banded:?} {}", read.as_ref().map_or_else(|why| why.clone(), |r| format!("{} {} ms, search {}", r["seen"], r["ms"], r["search"])));
@@ -935,7 +938,7 @@ mod tests {
                 let Ok(found) = found else { continue };
                 let start = std::time::Instant::now();
                 let zones = Zones::of(&found.image, &found.tiers, found.title_lines);
-                read_zones(&zones, &zones.letters(), found.image.width, found.tiers, found.title_lines).unwrap();
+                read_zones(&zones, &zones.letters(), found.image.width, found.tiers, found.title_lines, "en").unwrap();
                 took[1].push(start.elapsed().as_secs_f32() * 1000.0);
             }
             let first: Vec<_> = took.iter().map(|t| t.first().copied().unwrap_or_default().round()).collect();

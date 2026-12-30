@@ -1,13 +1,14 @@
 # Changelog
 ## Unreleased
 
-**Alt held on an item: the colours in a French or Spanish game too**
+**Alt held on an item: the colours in every language of the game LazyPoe2 knows**
 
-- Gear, waystones and tablets. Your marks stay as they are saved: nothing to set again. In English, nothing changes.
-- LazyPoe2 knows the game's language from the last item you copied. Before the first one, it tries English, then French, then Spanish.
-- As in English, a line is coloured only when its text, its range and its tier are those of one modifier this item can have. Bases that share one name in French or Spanish and don't have the same modifiers ("Brassards raffinés", "Guantes sombríos"…) are left alone.
-- Only tried on made-up pictures: real English tooltips whose text was written again in French or Spanish, in the game's font. No full advanced tooltip of a real French or Spanish game could be found.
-- Not in Russian, Korean nor Traditional Chinese: Windows only reads these letters with that language added, and it could not be tried.
+- French, Spanish, Russian, Korean and Traditional Chinese, on gear, waystones and tablets. Your marks stay as they are saved: nothing to set again. In English, nothing changes.
+- **Only English was tested in the game.** In the other languages, colours may be missing or wrong: please tell us on [Discord](https://discord.gg/97XVhFRtr5) whether it works or not, with a screenshot of the item's tooltip if you can. The application says so in Options → Item check, in the help, and once in the overlay, the first time the colours are used in that language. With a game in English, it says nothing.
+- Russian, Korean and Traditional Chinese need Windows' text recognition for that language. Without it nothing is coloured, and Options → Item check says how to add it. LazyPoe2 installs nothing by itself.
+- LazyPoe2 knows the game's language from the last item you copied. Before the first one, it tries English, then French, then Spanish; for the three others, copy an item first.
+- As in English, a line is coloured only when its text, its range and its tier are those of one modifier this item can have. Bases that share one name in a language and don't have the same modifiers ("Brassards raffinés", "Guantes sombríos"…) are left alone.
+- French and Spanish were tried on made-up pictures: real English tooltips whose text was written again in the game's font. Russian, Korean and Traditional Chinese were only tried on texts, never on a picture: this computer has no text recognition for them.
 - Options → Item check now says when Windows has no text recognition to read the tooltip with, and how to add it.
 
 **Alt held on a waystone or a tablet: your map check marks on the game's own tooltip**

@@ -72,9 +72,9 @@ fn note(session: u64, pressed: Instant, text: &str) {
 /// or `OTHER`: its tooltip can't be recognised.
 static LANGUAGE: AtomicU8 = AtomicU8::new(0);
 const OTHER: u8 = u8::MAX;
-/// The languages tooltip-marks.ts knows, by how a copied item starts. The same letters, read by any of Windows'
-/// text recognitions for one of them.
-const LANGUAGES: [(&str, &str); 3] = [("en", "Item Class:"), ("fr", "Classe d"), ("es", "Clase de objeto")];
+/// The languages tooltip-marks.ts knows, by how a copied item starts.
+const LANGUAGES: [(&str, &str); 6] =
+    [("en", "Item Class:"), ("fr", "Classe d"), ("es", "Clase de objeto"), ("ru", "Класс предмета"), ("ko", "아이템 종류"), ("zh-Hant", "物品種類")];
 /// One read at a time: a press waits for the one before to be done with the processor.
 static READING: Mutex<()> = Mutex::new(());
 
@@ -88,10 +88,63 @@ fn language_of(item: &str) -> u8 {
     LANGUAGES.iter().position(|(_, start)| item.starts_with(start)).map_or(OTHER, |i| i as u8 + 1)
 }
 
-/// For the options: whether Windows can read the tooltip on this computer.
+/// The game's language, None before the first item copied or in a language LazyPoe2 doesn't know.
+fn game_language() -> Option<&'static str> {
+    LANGUAGES.get(usize::from(LANGUAGE.load(Ordering::SeqCst)).wrapping_sub(1)).map(|(name, _)| *name)
+}
+
+/// The game's language as far as it is known, and whether Windows can read it on this computer.
+#[derive(Clone, Serialize)]
+pub struct Readable {
+    language: Option<&'static str>,
+    readable: bool,
+}
+
+/// For the options: whether Windows can read the tooltip on this computer. Before the first item copied, in any of
+/// the game's languages.
 #[tauri::command(async)]
-pub fn tooltip_readable() -> bool {
-    ocr::usable()
+pub fn tooltip_readable() -> Readable {
+    let language = game_language();
+    Readable { language, readable: language.map_or_else(|| LANGUAGES.iter().any(|(name, _)| ocr::usable(name)), ocr::usable) }
+}
+
+#[derive(Clone, Serialize)]
+struct NoticeEvent {
+    window: String,
+    #[serde(flatten)]
+    game: Readable,
+}
+/// The languages whose notice was shown since the start.
+static TOLD: Mutex<Vec<&str>> = Mutex::new(Vec::new());
+
+/// This language was never tried in the game, and the player wasn't told so yet: never for English, once for another.
+fn untold(language: &str, closed: &[String]) -> bool {
+    language != "en" && !closed.iter().any(|l| l == language) && !TOLD.lock().unwrap_or_else(|e| e.into_inner()).contains(&language)
+}
+
+/// Says once that the colours were never tried in this language, in the overlay: when Alt is released, so that it is
+/// never over the tooltip, and only with the game still in front. OverlayView.vue remembers it was closed.
+fn tell(app: &AppHandle, language: &'static str, readable: bool) {
+    let closed = || settings::current(app).tooltip_notices;
+    if !untold(language, &closed()) {
+        return;
+    }
+    let start = Instant::now();
+    while win::is_key_down(VK_MENU) {
+        if start.elapsed() > Duration::from_secs(60) {
+            return;
+        }
+        std::thread::sleep(POLL * 3);
+    }
+    // A shortcut typed with Alt, or a click on the item, comes first.
+    std::thread::sleep(Duration::from_millis(400));
+    if !win::is_game_focused() || labels::shown() || !untold(language, &closed()) {
+        return;
+    }
+    let Some(game) = win::game_client_rect() else { return };
+    TOLD.lock().unwrap_or_else(|e| e.into_inner()).push(language);
+    overlay::anchor_here(app, game);
+    let _ = app.emit("tooltip-notice", NoticeEvent { window: overlay::current_label(app), game: Readable { language: Some(language), readable } });
 }
 
 /// The tooltip read, waiting for its colours.
@@ -212,10 +265,14 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     // Known before any screenshot: nothing could be recognised in it.
     let language = LANGUAGE.load(Ordering::SeqCst);
     if language == OTHER {
-        return stop("the last item copied isn't in English, French or Spanish");
+        return stop("the last item copied isn't in a language LazyPoe2 knows");
     }
-    let language = LANGUAGES.get(usize::from(language).wrapping_sub(1)).map(|(name, _)| *name);
-    if !ocr::usable() {
+    let language = game_language();
+    let reader = ocr::reader(language.unwrap_or("en"));
+    let readable = ocr::usable(reader);
+    // Never read then, but the player is told why, once: only over an item, as Alt has other uses in the game.
+    let to_tell = language.filter(|l| !readable && untold(l, &settings::current(app).tooltip_notices));
+    if !readable && to_tell.is_none() {
         return stop("Windows has no text recognition to read it with");
     }
     // The item is the one under the mouse now: the game keeps its tooltip wherever the mouse goes next.
@@ -254,6 +311,10 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
             return keep(app, &image, "no-tooltip");
         }
     };
+    if let Some(language) = to_tell {
+        stop("Windows has no text recognition to read it with");
+        return tell(app, language, false);
+    }
     note(session, pressed, &format!("tooltip found at {}, {}, {}x{}: {seen}", place.left, place.top, place.width, place.height));
     let on_screen = Rect { left: place.left + game.left, top: place.top + game.top, ..place };
     // A window of ours over it: our own text is never read.
@@ -263,7 +324,7 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     if let Some(why) = over(session) {
         return stop(&format!("{why}, before the text is read"));
     }
-    let (tooltip, again) = match tooltip::read(&small, tiers, title_lines) {
+    let (tooltip, again) = match tooltip::read(&small, tiers, title_lines, reader) {
         Ok(read) => read,
         Err(e) => return stop(&format!("the text can't be read: {e}")),
     };
@@ -317,33 +378,44 @@ pub struct MarkedLabel {
 
 /// Draws the colours decided by tooltip-marks.ts over the tooltip read, unless its press is over.
 /// `known`: the modifiers recognised for certain; `missed`: the tiers of the others; `base`: whether
-/// the item's base was recognised; `took`: how long deciding took there, in milliseconds.
+/// the item's base was recognised; `language`: the game's, when it is known; `took`: how long deciding took there, in milliseconds.
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
-pub fn show_tooltip_marks(app: AppHandle, session: u64, base: bool, known: usize, missed: Vec<u32>, took: u32, lines: Vec<MarkedLine>, labels: Vec<MarkedLabel>) {
+pub fn show_tooltip_marks(app: AppHandle, session: u64, base: bool, known: usize, missed: Vec<u32>, language: Option<String>, took: u32, lines: Vec<MarkedLine>, labels: Vec<MarkedLabel>) {
     let pending = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take_if(|p| p.session == session);
-    let Some(mut pending) = pending else { return };
+    let Some(pending) = pending else { return };
+    let language = LANGUAGES.iter().map(|(name, _)| *name).find(|name| language.as_deref() == Some(name));
     std::thread::spawn(move || {
-        let say = |text: &str| note(session, pending.pressed, text);
-        let found = if base { "base recognised" } else { "base not recognised" };
-        say(&format!("{found}, {known} modifier(s) recognised, {} line(s) and {} tier label(s) to colour (decided in {took} ms)", lines.len(), labels.len()));
-        if known == 0 {
-            return keep(&app, &pending.screen, "nothing-recognised");
+        colour(&app, pending, base, known, &missed, took, &lines, &labels);
+        // Once the colours are gone, or at once when there are none: that too is worth a report.
+        if let Some(language) = language {
+            tell(&app, language, true);
         }
-        if !missed.is_empty() {
-            let tiers: Vec<_> = missed.iter().map(|t| format!("T{t}")).collect();
-            say(&format!("not recognised, from the top: {} (delay {} ms)", tiers.join(", "), pending.delay));
-            // Beside the colours, not before: it takes a moment.
-            let app = app.clone();
-            let screen = Image { width: pending.screen.width, height: pending.screen.height, pixels: std::mem::take(&mut pending.screen.pixels) };
-            std::thread::spawn(move || keep(&app, &screen, "some-not-recognised"));
-        }
-        if lines.is_empty() && labels.is_empty() {
-            return say("stopped, none of these modifiers has a colour to show");
-        }
-        let picture = paint(&pending, &lines, &labels);
-        show(&pending, picture);
     });
+}
+
+/// Shows the colours until the press is over.
+#[allow(clippy::too_many_arguments)]
+fn colour(app: &AppHandle, mut pending: Pending, base: bool, known: usize, missed: &[u32], took: u32, lines: &[MarkedLine], labels: &[MarkedLabel]) {
+    let say = |text: &str| note(pending.session, pending.pressed, text);
+    let found = if base { "base recognised" } else { "base not recognised" };
+    say(&format!("{found}, {known} modifier(s) recognised, {} line(s) and {} tier label(s) to colour (decided in {took} ms)", lines.len(), labels.len()));
+    if known == 0 {
+        return keep(app, &pending.screen, "nothing-recognised");
+    }
+    if !missed.is_empty() {
+        let tiers: Vec<_> = missed.iter().map(|t| format!("T{t}")).collect();
+        say(&format!("not recognised, from the top: {} (delay {} ms)", tiers.join(", "), pending.delay));
+        // Beside the colours, not before: it takes a moment.
+        let app = app.clone();
+        let screen = Image { width: pending.screen.width, height: pending.screen.height, pixels: std::mem::take(&mut pending.screen.pixels) };
+        std::thread::spawn(move || keep(&app, &screen, "some-not-recognised"));
+    }
+    if lines.is_empty() && labels.is_empty() {
+        return say("stopped, none of these modifiers has a colour to show");
+    }
+    let picture = paint(&pending, lines, labels);
+    show(&pending, picture);
 }
 
 /// "#rrggbb"
@@ -513,15 +585,30 @@ mod tests {
     /// What could never be recognised costs no screenshot, and two presses never read together.
     #[test]
     fn nothing_is_read_without_a_language_and_an_engine_nor_twice_at_once() {
-        for (item, language) in [("Item Class: Amulets\r\nRarity: Rare", 1), ("Classe d'objet : Amulettes", 2), ("Classe d’objet: Amulettes", 2), ("Clase de objeto: Amuletos", 3), ("Класс предмета: Амулеты", OTHER), ("아이템 종류: 목걸이", OTHER), ("物品種類: 項鍊", OTHER)] {
+        for (item, language) in [("Item Class: Amulets\r\nRarity: Rare", 1), ("Classe d'objet : Amulettes", 2), ("Classe d’objet: Amulettes", 2), ("Clase de objeto: Amuletos", 3), ("Класс предмета: Амулеты", 4), ("아이템 종류: 목걸이", 5), ("物品種類: 項鍊", 6), ("Gegenstandsklasse: Amulette", OTHER)] {
             assert_eq!(language_of(item), language, "{item}");
         }
         let code = code();
         let before = code.split("fn read(app").nth(1).unwrap().split("ocr::capture(").next().unwrap();
         let at = |text: &str| before.find(text).unwrap_or_else(|| panic!("{text}"));
-        assert!(at("language == OTHER") < at("while pressed.elapsed()") && at("ocr::usable()") < at("while pressed.elapsed()"));
+        assert!(at("language == OTHER") < at("while pressed.elapsed()") && at("if !readable && to_tell.is_none()") < at("while pressed.elapsed()"));
         // The press is looked at again once it is its turn.
         assert!(at("let _one = READING.lock()") < at("if !going_on(session)"));
+    }
+
+    /// The notice: once per language, never for English, and never over the tooltip.
+    #[test]
+    fn a_language_never_tried_is_told_once_and_english_never() {
+        assert!(!untold("en", &[]));
+        assert!(untold("ko", &[]) && untold("ko", &["fr".into()]));
+        assert!(!untold("ko", &["fr".into(), "ko".into()]));
+        TOLD.lock().unwrap().push("es");
+        assert!(!untold("es", &[]) && untold("ru", &[]));
+        let code = code();
+        let tell = code.split("fn tell(").nth(1).unwrap().split("\n}\n").next().unwrap();
+        let at = |text: &str| tell.find(text).unwrap_or_else(|| panic!("{text}"));
+        assert!(at("if !untold(") < at("while win::is_key_down(VK_MENU)") && at("while win::is_key_down(VK_MENU)") < at("!win::is_game_focused()"));
+        assert!(at("!win::is_game_focused()") < at("app.emit("));
     }
 
     /// Without a problem recording, a press leaves no trace: no line in the log, no picture.

@@ -1,21 +1,21 @@
-// Builds src/data/local/tooltip.json: the game's own words in French and Spanish, for the colours on its tooltip
+// Builds src/data/local/tooltip.json: the game's own words in its other languages, for the colours on its tooltip
 // (tooltip-marks.ts). Each modifier and implicit by its id, the names of the bases, and the affixes' names inside a
 // magic item's one. From RePoE's export of the game files; what can't be paired for certain is left out.
 // A file of its own: installed apps replace mod-data.json with the published one.
 //
 //   node scripts/build-tooltip-data.mjs [folder keeping the downloaded files]
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
-import { plain, valueOrder } from "./language-pairs.mjs";
+import { placeNumbers, plain, pluralPairs, valueOrder } from "./language-pairs.mjs";
 import { GGG_USER_AGENT } from "./user-agent.mjs";
 
-const LANGUAGES = { fr: "French", es: "Spanish" };
+const LANGUAGES = { fr: "French", es: "Spanish", ru: "Russian", ko: "Korean", "zh-Hant": "Traditional Chinese" };
 const REPOE = "https://repoe-fork.github.io/poe2/";
 const folder = process.argv[2];
 if (folder) await mkdir(folder, { recursive: true });
 async function load(lang, path) {
   const file = folder && `${folder}/${lang}_${path.replace(/\W/g, "_")}.json`;
   if (file && (await access(file).then(() => true, () => false))) return JSON.parse(await readFile(file, "utf8"));
-  const res = await fetch(`${REPOE}${lang === "en" ? "" : `${LANGUAGES[lang]}/`}${path}.min.json`, { headers: { "User-Agent": GGG_USER_AGENT }, signal: AbortSignal.timeout(60_000) });
+  const res = await fetch(`${REPOE}${lang === "en" ? "" : `${encodeURIComponent(LANGUAGES[lang])}/`}${path}.min.json`, { headers: { "User-Agent": GGG_USER_AGENT }, signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`${lang} ${path}: HTTP ${res.status}`);
   const text = await res.text();
   if (file) await writeFile(file, text);
@@ -29,6 +29,12 @@ const clean = (text) => plain(text ?? "").split("\n").map((l) => l.trim()).join(
 const N = String.raw`[+-]?\d+(?:\.\d+)?`;
 const NUMBERS = new RegExp(String.raw`\((${N})-(${N})\)|(${N})`, "g");
 const key = (text) => text.replace(NUMBERS, "#");
+/** The languages whose names are in a file of their own (build-language-data.mjs), and the ones that write a number
+ *  where English has a word ("an additional"). */
+const OWN_FILE = ["ru", "ko", "zh-Hant"];
+const OWN_NUMBERS = ["ko", "zh-Hant"];
+/** Files whose forms by number ("снаряд", "снаряда", "снарядов") a modifier can show. */
+const PLURALS = { ru: ["stat_descriptions", "map_stat_descriptions", "endgame_map_stat_descriptions", "tablet_stat_descriptions"] };
 const numbers = (text) => (text.match(NUMBERS) ?? []).map((n) => n.replace(/[+()]/g, "").replace(/^-(?=\d+(\.\d+)?$)/, ""));
 
 /** Same as HIDDEN_AREA_LINES in build-mod-data.mjs. */
@@ -49,7 +55,17 @@ for (const lang of Object.keys(LANGUAGES)) {
     const [from, to] = [key(local), key(english)];
     if (!/\p{L}/u.test(local)) return;
     const [mine, theirs] = [numbers(local), numbers(english)];
-    if (mine.length !== theirs.length) return void skipped.add(`${local} = ${english}`);
+    if (mine.length !== theirs.length) {
+      // "1 additional" for "an additional": the number stays written in the text, only the others are the English ones.
+      const found = OWN_NUMBERS.includes(lang) && mine.length > theirs.length ? placeNumbers(local, english) : undefined;
+      if (!found || found.places.length !== theirs.length || found.fixed.length !== mine.length - theirs.length) return void skipped.add(`${local} = ${english}`);
+      const own = new Set(found.fixed.map(([at]) => at));
+      let at = -1;
+      const text = local.replace(NUMBERS, (n) => (own.has(++at) ? n : "#"));
+      const known = texts.get(to) ?? texts.set(to, new Map()).get(to);
+      if (known.has(text) && JSON.stringify(known.get(text)) !== JSON.stringify(found.places)) return void skipped.add(`two orders: ${local}`);
+      return void known.set(text, found.places);
+    }
     let order;
     if (mine.join() !== theirs.join()) {
       order = valueOrder(local, english);
@@ -71,6 +87,15 @@ for (const lang of Object.keys(LANGUAGES)) {
     const [a, b] = [english.slice(0, shown).join("\n"), local.slice(0, local.length - english.length + shown).join("\n")];
     if (a && b && wanted.has(key(a))) add(b, a);
   }
+  // The value rolled chooses the word's form, not the range: each one the game has for the same English text.
+  for (const file of PLURALS[lang] ?? []) {
+    const path = `stat_translations/${file}`;
+    for (const [, , , raw] of pluralPairs(await load("en", path), await load(lang, path), LANGUAGES[lang])) {
+      // Each value as a range of its own, so that its place is known.
+      const [a, b] = [raw.local, raw.english].map((text) => clean(text.replace(/\{(\d+)(?::[^}]*)?\}/g, (_, n) => `(${9000 + 10 * n}-${9001 + 10 * n})`)));
+      if (wanted.has(key(b))) add(a, b);
+    }
+  }
   // A tablet's "(1-2)" that rolls 1 has words of its own.
   const tablets = new Map((await load(lang, "stat_translations/tablet_stat_descriptions")).map((s) => [s.ids.join(), s[LANGUAGES[lang]]]));
   for (const stat of enTablets) {
@@ -85,11 +110,12 @@ for (const lang of Object.keys(LANGUAGES)) {
   }
   const localItems = await load(lang, "base_items");
   const names = {};
+  const listed = OWN_FILE.includes(lang) ? JSON.parse(await readFile(new URL(`../src/data/local/${lang}.json`, import.meta.url), "utf8")).bases : data[lang].bases;
   for (const [id, item] of Object.entries(enItems)) {
     const name = localItems[id]?.name?.trim();
     if (item.release_state !== "released" || !data.bases[item.name] || !name || /^\[/.test(item.name)) continue;
-    // Those mod-data.json has already aren't repeated, but for a name several bases share.
-    if (data[lang].bases[name] !== item.name && !names[item.name]?.includes(name)) (names[item.name] ??= []).push(name);
+    // Those the app has already aren't repeated, but for a name several bases share.
+    if (listed[name] !== item.name && !names[item.name]?.includes(name)) (names[item.name] ??= []).push(name);
   }
   // "<if:MS>{Luisant}<elif:FS>{Luisante}": every form.
   const forms = (name) => (/\{/.test(name) ? [...name.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]) : [name]).map((n) => n.trim()).filter(Boolean);

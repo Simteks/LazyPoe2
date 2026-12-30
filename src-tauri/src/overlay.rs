@@ -250,6 +250,14 @@ pub fn set_anchor(app: &AppHandle, anchor: Anchor) {
     *app.state::<OverlayState>().anchor.lock().unwrap() = Some(anchor);
 }
 
+/// For something shown without a shortcut (alt_marks.rs): beside the mouse's side, until a click in the game. An
+/// overlay already on screen stays where it is.
+pub fn anchor_here(app: &AppHandle, game: Rect) {
+    if !is_visible(app) {
+        set_anchor(app, Anchor { cursor: cursor_pos(), game, sticky: true, trade: false });
+    }
+}
+
 fn overlay_window(app: &AppHandle) -> Result<WebviewWindow, String> {
     app.get_webview_window(&current_label(app)).ok_or_else(|| "overlay window missing".into())
 }

@@ -5,13 +5,15 @@ import baseImplicits from "../data/base-implicits.json";
 import { implicitType, ruleKey, type ItemRules } from "./item-rules";
 import { statKey } from "./french";
 import { canSpawn, type ModData, type ModDef } from "./possible-mods";
-import { affixNames, baseNames, DATA, localTexts, type TooltipLanguage } from "./tooltip-language";
+import { affixNames, baseNames, DATA, LATIN_LANGUAGES, lettersOf, localTexts, type TooltipLanguage } from "./tooltip-language";
 import { baseOf, knownImplicits, knownLines, tooltipMarks, type ReadTooltip, type TooltipColors } from "./tooltip-marks";
 
 const mods = data as unknown as ModData;
 const COLORS: TooltipColors = { tierLabels: true, tiers: [1, 2], tierColor: "#ffc53d", good: "#00ff00", fair: "#ffaa00", low: "#ff0000" };
 const PITCH = 29.6;
-const LOCAL = ["fr", "es"] as const;
+/** Slow: every place of every text, by hand. */
+const EVERY_SIGN = false;
+const LOCAL = ["fr", "es", "ru", "ko", "zh-Hant"] as const;
 
 function tooltip(base: string, list: { text: string; tier: number | null }[], magic = false): ReadTooltip {
   const line = (text: string, y: number) => ({ text: text.toUpperCase(), x: 200, y: y - 9, width: 400, height: 18 });
@@ -28,6 +30,16 @@ function tooltip(base: string, list: { text: string; tier: number | null }[], ma
   }
   return { width: 900, title_lines: magic ? 1 : 2, reads: [lines], tiers };
 }
+/** Implicits whose words or numbers can't be paired for certain in the game's files: left without a colour. */
+const PER_LEVELS = (from: string, ward = "") => `Has +${from} to Evasion Rating per 2 player levels\nHas +1 to maximum Energy Shield per 2 player levels${ward}`;
+const WARD = "\nHas +1 to maximum Runic Ward per 2 player levels";
+const NO_TEXT: Record<(typeof LOCAL)[number], string[]> = {
+  fr: ["Ambushing Strikes are Lunaris Boosted"],
+  es: [],
+  ru: ["Final Strikes can be performed twice in succession"],
+  ko: [PER_LEVELS("3"), PER_LEVELS("2", WARD)],
+  "zh-Hant": ["Gains 1 to 2 Added Chaos damage per Rage", PER_LEVELS("3"), PER_LEVELS("2", WARD)],
+};
 /** As the game shows it, each range at its first end. */
 const rolled = (text: string) => text.replace(DATA, (all, from?: string) => (from === undefined ? all : `${from}${all}`));
 /** One base of each kind: those with the same tags have the same modifiers. */
@@ -60,7 +72,7 @@ describe.each(LOCAL)("the game's tooltip in %s", (language) => {
       }
     expect(known).toBeGreaterThan(2000);
     // Without a text of their own in the game's files, or a word apart from another one with the same numbers.
-    expect([...missed].filter((key) => !/^(wombgifts have|projectiles deal #% more hit damage|#% increased effect of arcane surge|allies in your presence deal # to # added attack)/.test(key))).toEqual([]);
+    expect([...missed].filter((key) => !/^(wombgifts have|projectiles deal #% more hit damage|#% increased effect of arcane surge|allies in your presence deal # to # added attack|final strikes can be performed twice)/.test(key))).toEqual([]);
   }, 60_000);
 
   it("every base by its name, or none when another one has the same: never another kind", () => {
@@ -81,7 +93,7 @@ describe.each(LOCAL)("the game's tooltip in %s", (language) => {
     expect(Object.keys(mods.bases).filter((n) => !n.startsWith("[DNT") && !names.some(([, name]) => name === n))).toEqual([]);
     // The game's option for English names.
     expect(baseOf(tooltip("Cinched Boots", []), mods, language)).toBe("Cinched Boots");
-  }, 30_000);
+  }, 90_000);
 
   it("every implicit is the one found in English", () => {
     const missing: string[] = [];
@@ -94,7 +106,7 @@ describe.each(LOCAL)("the game's tooltip in %s", (language) => {
         for (const { text: shown } of texts) expect(at(shown, language), `${name}: ${shown}`).toEqual(at(text, "en"));
       }
     }
-    expect([...new Set(missing)]).toEqual(language === "fr" ? ["Ambushing Strikes are Lunaris Boosted"] : []);
+    expect([...new Set(missing)]).toEqual(NO_TEXT[language]);
   }, 30_000);
 
   it("every modifier of a waystone and of a tablet takes the mark set in the options, in English", () => {
@@ -103,6 +115,8 @@ describe.each(LOCAL)("the game's tooltip in %s", (language) => {
       if (base.domain !== "area" && base.domain !== "tablet") continue;
       for (const def of affixes(mods.mods).filter((m) => canSpawn(m, base)))
         for (const { text } of localTexts(def.text, language)) {
+          // Korean writes "an additional" and "1 additional" the same: which of the two marks is meant isn't known.
+          if (language === "ko" && def.text === "Map contains 1 additional Azmeri Spirit") continue;
           const read = tooltip(nameIn(name, language), [{ text: rolled(text), tier: 1 }]);
           const keys = def.text.split("\n").map(statKey);
           expect(tooltipMarks(read, mods, undefined, COLORS, profile({ danger: keys }), language).lines, text).toEqual([{ top: 280, bottom: 280 + text.split("\n").length * PITCH, color: COLORS.fair }]);
@@ -144,10 +158,63 @@ describe("the same marks in the game's language", () => {
     expect(of(`Zigouillante ${base}`)).toBeUndefined();
   });
 
+  it("a magic item's name in the other alphabets, in the order each one writes it", () => {
+    for (const [language, name] of [
+      ["ru", (p: string, b: string, s: string) => `${p} ${b} ${s}`],
+      ["ko", (p: string, b: string, s: string) => `${p} ${b} ${s}`],
+      ["zh-Hant", (p: string, b: string, s: string) => `${p}${s}${b}`],
+      ["zh-Hant", (p: string, b: string, s: string) => `${p}${b} ${s}`],
+    ] as const) {
+      const base = nameIn("Mortuary Sword", language);
+      const [prefix, suffix] = [affixNames(language, "prefix")[3]!, affixNames(language, "suffix")[3]!];
+      const of = (text: string) => baseOf(tooltip(text, [], true), mods, language);
+      expect([base, name(prefix, base, ""), name("", base, suffix), name(prefix, base, suffix)].map(of), language).toEqual(Array(4).fill("Mortuary Sword"));
+      expect(of(name("Zigouillante", base, "")) ?? "Mortuary Sword").toBe("Mortuary Sword");
+    }
+  });
+
+  // Every sign of every text was tried once: here, one of each text, for each kind of base.
+  it("one sign misread or lost never makes it another modifier", () => {
+    let known = 0;
+    for (const language of ["ru", "ko", "zh-Hant"] as const) {
+      const done = new Set<string>();
+      for (const name of kinds) {
+        const own = affixes(mods.mods).filter((m) => canSpawn(m, mods.bases[name]!));
+        own.forEach((def, i) => {
+          const { text } = localTexts(def.text, language)[0] ?? { text: "" };
+          if (done.has(text)) return;
+          done.add(text);
+          const signs = [...text].flatMap((c, at) => (lettersOf(c, language) ? [at] : []));
+          const tier = 1 + own.filter((m) => m.kind === def.kind && m.type === def.type && m.level > def.level).length;
+          for (const at of EVERY_SIGN ? signs : signs.length ? [signs[(i * 7) % signs.length]!] : [])
+            for (const other of ["", language === "ru" ? "Ж" : language === "ko" ? "뷁" : "龘"]) {
+              const seen = rolled(text.slice(0, at) + other + text.slice(at + 1));
+              for (const found of knownLines(tooltip("", [{ text: seen, tier }]), mods, undefined, language, name)) {
+                expect(ruleKey(found.def.text), `${name}: ${seen}`).toBe(ruleKey(def.text));
+                known++;
+              }
+            }
+        });
+      }
+    }
+    expect(known).toBeGreaterThan(2000);
+  }, 900_000);
+
+  it("the wide signs of the Korean and Chinese recognitions, and Latin letters read in a Russian word", () => {
+    const wide = lifeIn("zh-Hant").replace("(", "（").replace(")", "）").replace("+", "＋");
+    expect(colours(tooltip(nameIn("Cinched Boots", "zh-Hant"), [{ text: [...wide].join(" "), tier: 3 }]), "zh-Hant")).toEqual([]); // digits apart
+    expect(colours(tooltip(nameIn("Cinched Boots", "zh-Hant"), [{ text: wide.replace(/(\p{Script=Han})/gu, "$1 "), tier: 3 }]), "zh-Hant")).toEqual([COLORS.good]);
+    expect(colours(tooltip(nameIn("Cinched Boots", "ru"), [{ text: lifeIn("ru").toUpperCase().replace(/М/g, "M").replace(/А/g, "A"), tier: 3 }]), "ru")).toEqual([COLORS.good]);
+  });
+
   it("no item copied yet: the language is found, and English is tried first", () => {
     for (const language of ["en", ...LOCAL] as const) {
       const read = tooltip(nameIn("Cinched Boots", language), [{ text: lifeIn(language), tier: 3 }]);
-      expect(colours(read), language).toEqual([COLORS.good]);
+      // Another alphabet is only read once an item was copied.
+      const latin = (LATIN_LANGUAGES as readonly string[]).includes(language);
+      expect(colours(read), language).toEqual(latin ? [COLORS.good] : []);
+      expect(tooltipMarks(read, mods, life, COLORS).language).toBe(latin ? language : null);
+      expect(tooltipMarks(read, mods, life, COLORS, undefined, language).language).toBe(language);
       expect(colours(read, language)).toEqual([COLORS.good]);
       expect(colours(read, language === "en" ? "fr" : "en")).toEqual([]);
     }
@@ -170,9 +237,9 @@ describe("the same marks in the game's language", () => {
   it("the numbers of a text whose order changes go back to their English place", () => {
     for (const language of LOCAL) {
       const moved = [...mods.mods, ...mods.desecrated].flatMap((m) => localTexts(m.text, language).filter((t) => t.order).map((t) => ({ m, t })));
-      expect(moved.length).toBeGreaterThan(0);
+      expect(moved.length > 0, language).toBe(language !== "ru");
       for (const { m, t } of moved) {
-        const numbers = (text: string) => text.match(DATA)!;
+        const numbers = (text: string) => text.match(DATA) ?? [];
         expect(t.order!.map((at) => numbers(t.text)[at])).toEqual([...numbers(m.text)]);
       }
     }

@@ -5,6 +5,8 @@ import AppIcon from "./AppIcon.vue";
 import type { IconName } from "../icons";
 import { computed } from "vue";
 import { t } from "../i18n";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { DISCORD_URL } from "../links";
 import type { Binding, Settings } from "../settings";
 
 const props = defineProps<{ settings: Settings | null }>();
@@ -16,6 +18,8 @@ interface Section {
   /** The feature's shortcut, if it has one. */
   key?: Binding;
   steps: string[];
+  /** With a button to the Discord server, where the steps ask for a report. */
+  discord?: boolean;
 }
 
 /** "Alt + V", or a placeholder when the shortcut isn't set. */
@@ -184,9 +188,11 @@ const sections = computed<Section[]>(() => {
     {
       icon: "eye",
       title: "Colours on the game's tooltip",
+      discord: true,
       steps: [
-        "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English, French or Spanish. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.",
-        "The game's language is the one of the last item you copied with LazyPoe2. French and Spanish were only tried on made-up pictures, not in the game itself. Russian, Korean and Traditional Chinese aren't supported: Windows only reads them with that language added, and it was never tried.",
+        "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English, French, Spanish, Russian, Korean or Traditional Chinese. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.",
+        "The game's language is the one of the last item you copied with LazyPoe2: after each start, copy one first, with the price check for example. Russian, Korean and Traditional Chinese also need Windows' text recognition for that language: without it, nothing is coloured, and Options → Item check says how to add it.",
+        "Only English was tested in the game. In the other languages, colours may be missing or wrong: tell us on Discord whether it works or not, with a screenshot of the item's tooltip if you can.",
         "Waystones and tablets too: each line you marked in the map check takes its mark's colour, brick as low tiers, dangerous as fair, wanted as good. Nothing is coloured on them when the map check is turned off, and their tier labels keep the game's colour.",
         "Not for unique or normal items. Jewels, flasks, charms, relics and a tablet's marks were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.",
         "Print Screen leaves the colours on: keep Alt held to take a picture of them.",
@@ -237,6 +243,7 @@ const sections = computed<Section[]>(() => {
       <ol>
         <li v-for="(step, i) in sec.steps" :key="i">{{ step }}</li>
       </ol>
+      <button v-if="sec.discord" class="discord" type="button" @click="openUrl(DISCORD_URL)">{{ t("Report on Discord") }} <AppIcon name="external-link" /></button>
     </article>
     <p class="more">
       <button class="link" @click="emit('openOptions')">{{ t("Open the options") }}</button>
@@ -252,5 +259,6 @@ h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45em; margin: 0
 .icon { width: 1.4em; text-align: center; color: var(--accent); }
 ol { margin: 0; padding-left: 2.6em; }
 li { margin: 0.2em 0; line-height: 1.4; }
+.discord { margin: 0.4em 0 0 2.6em; }
 .more { margin-top: 0.8em; }
 </style>

@@ -820,6 +820,8 @@ pub struct Settings {
     pub screen_read_best_color: String,
     /// Tier marks coloured on the game's own tooltip while Alt is held (alt_marks.rs). On by default.
     pub tooltip_marks: TooltipMarks,
+    /// The game's languages whose "never tried in the game" notice about these colours was shown and closed.
+    pub tooltip_notices: Vec<String>,
     pub text_colors: TextColors,
     /// Currency ids ticked in the overlay's currency bar when an item is shown (if usable on it).
     pub default_currencies: Vec<String>,
@@ -892,6 +894,7 @@ impl Default for Settings {
             screen_read_best: true,
             screen_read_best_color: "#2fd6a6".into(),
             tooltip_marks: TooltipMarks::default(),
+            tooltip_notices: Vec::new(),
             text_colors: TextColors::default(),
             default_currencies: BASIC_CURRENCIES.iter().map(|c| c.to_string()).collect(),
             currency_multi: false,

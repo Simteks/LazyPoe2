@@ -76,34 +76,58 @@ pub fn capture(area: Rect) -> Result<Image, String> {
     Ok(Image { width: w, height: h, pixels })
 }
 
-/// The OCR engine for the game's language ("en", "fr"), else for the user's languages.
+/// The game's languages Windows only reads with a text recognition of their own, with its script and its names.
+const OWN_RECOGNITION: [(&str, &str, &[&str]); 3] =
+    [("ru", "Cyrl", &["ru-RU", "ru"]), ("ko", "Kore", &["ko-KR", "ko"]), ("zh-Hant", "Hant", &["zh-Hant-TW", "zh-Hant-HK", "zh-Hant"])];
+
+/// The recognition that reads the game in this language: its own, or the English one for Latin letters.
+pub fn reader(language: &str) -> &'static str {
+    OWN_RECOGNITION.iter().find(|(own, ..)| *own == language).map_or("en", |(own, ..)| own)
+}
+
+fn engine_for(tags: &[&str]) -> Option<OcrEngine> {
+    tags.iter().find_map(|tag| {
+        let lang = Language::CreateLanguage(&HSTRING::from(*tag)).ok()?;
+        OcrEngine::IsLanguageSupported(&lang).unwrap_or(false).then(|| OcrEngine::TryCreateFromLanguage(&lang).ok())?
+    })
+}
+fn writes(engine: &OcrEngine, script: &str) -> bool {
+    engine.RecognizerLanguage().and_then(|l| l.Script()).is_ok_and(|s| s == script)
+}
+
+/// The OCR engine for the game's language ("en", "fr", "ru"…), else for the user's languages.
 fn engine(language: &str) -> Result<OcrEngine, String> {
-    let tags: &[&str] = if language == "fr" { &["fr-FR", "fr"] } else { &["en-US", "en-GB", "en"] };
-    for tag in tags {
-        if let Ok(lang) = Language::CreateLanguage(&HSTRING::from(*tag))
-            && OcrEngine::IsLanguageSupported(&lang).unwrap_or(false)
-            && let Ok(engine) = OcrEngine::TryCreateFromLanguage(&lang)
-        {
-            return Ok(engine);
-        }
+    // Another alphabet: no other engine can read it.
+    if let Some((_, script, tags)) = OWN_RECOGNITION.iter().find(|(own, ..)| *own == language) {
+        return engine_for(tags)
+            .filter(|engine| writes(engine, script))
+            .ok_or_else(|| "Windows has no text recognition for the game's language.".to_string());
+    }
+    if let Some(engine) = engine_for(if language == "fr" { &["fr-FR", "fr"] } else { &["en-US", "en-GB", "en"] }) {
+        return Ok(engine);
     }
     // The user's own language, if it writes in Latin letters: a Russian or Chinese engine reads the game's
     // English as letters of its own alphabet, which no list can recognise.
     OcrEngine::TryCreateFromUserProfileLanguages()
         .ok()
-        .filter(|engine| engine.RecognizerLanguage().and_then(|l| l.Script()).is_ok_and(|script| script == "Latn"))
+        .filter(|engine| writes(engine, "Latn"))
         .ok_or_else(|| "Windows has no text recognition for your language: add English in Windows' language settings.".to_string())
 }
 
-/// Windows can read a game in English on this computer. Looked at again until it can: a language may be
+/// Windows can read a game in this language on this computer. Looked at again until it can: a language may be
 /// added while LazyPoe2 runs.
-pub fn usable() -> bool {
-    static SEEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    use std::sync::atomic::Ordering::Relaxed;
-    SEEN.load(Relaxed) || engine("en").is_ok_and(|_| {
-        SEEN.store(true, Relaxed);
-        true
-    })
+pub fn usable(language: &str) -> bool {
+    static SEEN: std::sync::Mutex<Vec<&str>> = std::sync::Mutex::new(Vec::new());
+    let reader = reader(language);
+    let seen = || SEEN.lock().unwrap_or_else(|e| e.into_inner());
+    if seen().contains(&reader) {
+        return true;
+    }
+    let can = engine(reader).is_ok();
+    if can {
+        seen().push(reader);
+    }
+    can
 }
 
 /// Keeps Windows' text recognition loaded from now on.
@@ -252,8 +276,20 @@ mod tests {
         assert!(!lacks("---", "3%"));
     }
 
+    #[test]
+    fn each_alphabet_has_its_own_recognition_and_no_other_is_taken_for_it() {
+        assert_eq!(["en", "fr", "es", "ru", "ko", "zh-Hant"].map(super::reader), ["en", "en", "en", "ru", "ko", "zh-Hant"]);
+        // Whatever this computer has: the right script, or nothing.
+        for (language, script, _) in super::OWN_RECOGNITION {
+            match super::engine(language) {
+                Ok(engine) => assert!(super::writes(&engine, script) && super::usable(language)),
+                Err(_) => assert!(!super::usable(language)),
+            }
+        }
+    }
+
     /// Reads a saved screenshot: `OCR_IMAGE=path cargo test ocr -- --ignored --nocapture`.
-    /// `OCR_LANGUAGE`: "en" (default), "fr" or "es". `OCR_OUT`: a JSON file for the lines.
+    /// `OCR_LANGUAGE`: "en" (default), "fr", "ru"… `OCR_OUT`: a JSON file for the lines.
     #[test]
     #[ignore]
     fn reads_a_screenshot() {
