@@ -1,79 +1,103 @@
-# The trade site now limits searches without an account
+# Price check: one slider for every minimum value. Alt colours: waystones, tablets and more game languages
 
-## LazyPoe2 0.3.59 — English
+## LazyPoe2 0.3.60 — English
 
 > ⚠ **Spanish, Russian, Korean and Traditional Chinese — Beta: translated by AI. The developer doesn't speak these languages, so mistakes are likely. Please report them!**
 > Report a mistake: [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- What happened: on 30 December 2026, the official trade site became much stricter with searches sent without an account. It answers “Query is too complex” to most of them, even searches that worked that morning. LazyPoe2 can't lift that limit.
-- What to do: save your trade-site login in Options → Price check. Without one, only very light searches still pass: about two modifiers, and no DPS. The login is optional and at your own risk: read the notes above its field first.
-- New: when the site refuses a search for that, the price check and Advanced Trading say why, with a button to the login's setting and one that opens the same search on the trade site.
-- New: when your saved login has expired, the first search refused for it says so. Log in on pathofexile.com, then save your new POESESSID.
-- Better: a total and its only modifier, such as “total maximum Mana: 276” and “+276 to maximum Mana”, are now sent once instead of twice. The results are the same, and the search is lighter.
+- New: in the price check, the Minimum values slider lowers every minimum at once, from 100 down to 50% of the item's values. Then press Search prices. It is for this item only: your options don't change.
+- New: hold Alt over a waystone or a tablet. Each line you marked in the map check takes its mark's colour on the game's own tooltip: brick, dangerous or wanted.
+- New: the colours with Alt also work with the game in French, Spanish, Russian, Korean or Traditional Chinese. These languages couldn't be tested in the game: colours may be missing or wrong. Tell us on Discord whether it works or not, with a screenshot of the item's tooltip if you can.
+- Russian, Korean and Traditional Chinese need Windows' text recognition for that language. Without it, nothing is coloured: Options → Item check says how to add it. After each start, copy an item first, so that LazyPoe2 knows the game's language.
+- New: when an item's tiers weren't seen, a small sign beside its name says so: release Alt and press it again. Numbers are also read better, so fewer lines stay without colour.
+- Better: Print Screen no longer removes the colours. Keep Alt held to take a picture of them.
+- Fixed: with the Runeshape Combinations window open, Alt + B prices its rewards, and no longer the loot on the ground.
+- Fixed: some minimum percentages were rounded one too low (57% of 100 was searched from 56).
+- Good to know: the Alt colours in languages other than English, and Alt + B on the Runeshape window, haven't been tried in the game itself yet. If something looks wrong, please tell us on Discord.
 
 Windows Defender may flag unsigned installers. No blanket false-positive guarantee is made; verify the downloaded file and detection before deciding to run it. Updater signing is separate from Windows Authenticode.
 
-## LazyPoe2 0.3.59 — 🇫🇷 Français
+## LazyPoe2 0.3.60 — 🇫🇷 Français
 
-**Le site d'échange limite maintenant les recherches sans compte**
+**Prix : un curseur pour toutes les valeurs minimales. Couleurs avec Alt : pierres de passage, tablettes et d'autres langues du jeu**
 
 > ⚠ **Espagnol, russe, coréen et chinois traditionnel — Bêta : traduit par une IA. Le développeur ne parle pas ces langues : des erreurs sont probables. Merci de les signaler !**
 > Signaler une erreur : [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- Ce qui s'est passé : le 30 décembre 2026, le site d'échange officiel est devenu beaucoup plus strict avec les recherches envoyées sans compte. Il répond « Query is too complex » à la plupart, même à des recherches qui marchaient le matin même. LazyPoe2 ne peut pas lever cette limite.
-- Que faire : enregistrez votre connexion au site d'échange dans Options → Prix. Sans elle, seules les recherches très légères passent encore : environ deux modificateurs, et pas de DPS. La connexion est facultative et à vos risques : lisez d'abord les notes au-dessus de son champ.
-- Nouveau : quand le site refuse une recherche pour cette raison, la vérification de prix et l'Échange avancé disent pourquoi, avec un bouton vers le réglage de connexion et un autre qui ouvre la même recherche sur le site d'échange.
-- Nouveau : quand votre connexion enregistrée a expiré, la première recherche refusée à cause de cela vous le dit. Connectez-vous sur pathofexile.com, puis enregistrez votre nouveau POESESSID.
-- Mieux : un total et son seul modificateur, comme « Mana maximal total : 276 » et « +276 au Mana maximum », ne sont plus envoyés deux fois. Les résultats sont les mêmes, et la recherche est plus légère.
+- Nouveau : dans la vérification de prix, le curseur Valeurs minimales baisse tous les minimums d'un coup, de 100 à 50 % des valeurs de l'objet. Appuyez ensuite sur Chercher les prix. C'est pour cet objet seulement : vos options ne changent pas.
+- Nouveau : maintenez Alt sur une pierre de passage ou une tablette. Chaque ligne que vous avez marquée dans la vérif. de carte prend la couleur de sa marque sur la fiche du jeu : brick, dangereux ou voulu.
+- Nouveau : les couleurs avec Alt s'activent aussi avec le jeu en français, espagnol, russe, coréen ou chinois traditionnel. Ces langues n'ont pas pu être testées en jeu : des couleurs peuvent manquer ou être fausses. Dites-nous sur Discord si ça marche ou non, si possible avec une capture de la fiche de l'objet.
+- Le russe, le coréen et le chinois traditionnel demandent la reconnaissance de texte de Windows pour cette langue. Sans elle, rien n'est coloré : Options → Vérif. des objets indique comment l'ajouter. Après chaque démarrage, copiez d'abord un objet, pour que LazyPoe2 connaisse la langue du jeu.
+- Nouveau : quand les tiers d'un objet n'ont pas été vus, un petit signe à côté de son nom le dit : relâchez Alt et appuyez de nouveau. Les nombres sont aussi mieux lus : moins de lignes restent sans couleur.
+- Mieux : Impr. écran n'enlève plus les couleurs. Gardez Alt enfoncé pour en faire une capture.
+- Corrigé : avec la fenêtre des combinaisons Runeshape ouverte, Alt + B donne le prix de ses récompenses, et plus celui des objets au sol.
+- Corrigé : certains pourcentages des minimums étaient arrondis un point trop bas (57 % de 100 était cherché à partir de 56).
+- À savoir : les couleurs avec Alt dans les langues autres que l'anglais, et Alt + B sur la fenêtre Runeshape, n'ont pas encore été essayées en jeu. Si quelque chose semble faux, dites-le-nous sur Discord.
 
-## LazyPoe2 0.3.59 — Español
+## LazyPoe2 0.3.60 — Español
 
-**El sitio de comercio ahora limita las búsquedas sin cuenta**
+**Precio: un control para todos los valores mínimos. Colores con Alt: piedras guía, tablillas y más idiomas del juego**
 
 > ⚠ **Beta: traducido por IA. El desarrollador no habla este idioma, así que es probable que haya errores. ¡Por favor, avísele de ellos!**
 > Informar de un error: [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- Qué ha pasado: el 30 de diciembre de 2026, el sitio de comercio oficial se volvió mucho más estricto con las búsquedas enviadas sin cuenta. Responde «Query is too complex» a la mayoría, incluso a búsquedas que funcionaban esa misma mañana. LazyPoe2 no puede quitar ese límite.
-- Qué hacer: guarde su sesión del sitio de comercio en Opciones → Consulta de precio. Sin ella, solo pasan las búsquedas muy ligeras: unos dos modificadores, y sin DPS. La sesión es opcional y bajo su propio riesgo: lea antes las notas que hay encima de su campo.
-- Nuevo: cuando el sitio rechaza una búsqueda por eso, la consulta de precio y el Comercio avanzado dicen por qué, con un botón al ajuste de la sesión y otro que abre la misma búsqueda en el sitio de comercio.
-- Nuevo: cuando su sesión guardada ha caducado, la primera búsqueda rechazada por ello se lo dice. Inicie sesión en pathofexile.com y guarde su nuevo POESESSID.
-- Mejor: un total y su único modificador, como «maná máximo total: 276» y «+276 al maná máximo», ya no se envían dos veces. Los resultados son los mismos y la búsqueda es más ligera.
+- Nuevo: en la consulta de precio, el control Valores mínimos baja todos los mínimos a la vez, del 100 al 50 % de los valores del objeto. Después pulse Buscar precios. Solo vale para este objeto: sus opciones no cambian.
+- Nuevo: mantenga Alt sobre una piedra guía o una tablilla. Cada línea que marcó en la revisión de mapa toma el color de su marca en la ficha del juego: injugable, peligroso o deseado.
+- Nuevo: los colores con Alt también se activan con el juego en francés, español, ruso, coreano o chino tradicional. Estos idiomas no se han podido probar en el juego: pueden faltar colores o ser incorrectos. Díganos en Discord si funciona o no, si es posible con una captura de la ficha del objeto.
+- El ruso, el coreano y el chino tradicional necesitan el reconocimiento de texto de Windows para ese idioma. Sin él, nada se colorea: Opciones → Revisión de objetos explica cómo añadirlo. Después de cada inicio, copie primero un objeto para que LazyPoe2 sepa el idioma del juego.
+- Nuevo: cuando no se han visto los grados de un objeto, un pequeño aviso junto a su nombre lo indica: suelte Alt y vuelva a pulsarlo. Los números también se leen mejor: menos líneas se quedan sin color.
+- Mejor: Impr Pant ya no quita los colores. Mantenga Alt para hacer una captura de ellos.
+- Corregido: con la ventana de combinaciones Runeshape abierta, Alt + B muestra el precio de sus recompensas, y ya no el de los objetos del suelo.
+- Corregido: algunos porcentajes de los mínimos se redondeaban un punto por debajo (57 % de 100 se buscaba desde 56).
+- Tenga en cuenta: los colores con Alt en idiomas distintos del inglés, y Alt + B en la ventana Runeshape, todavía no se han probado en el juego. Si algo parece incorrecto, díganoslo en Discord.
 
-## LazyPoe2 0.3.59 — Русский
+## LazyPoe2 0.3.60 — Русский
 
-**Торговый сайт теперь ограничивает поиски без аккаунта**
+**Проверка цены: один ползунок для всех минимумов. Цвета по Alt: путевые камни, плитки и другие языки игры**
 
 > ⚠ **Бета: переведено ИИ. Разработчик не говорит на этом языке, поэтому ошибки вероятны. Пожалуйста, сообщайте о них!**
 > Сообщить об ошибке: [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- Что случилось: 30 декабря 2026 года официальный торговый сайт стал намного строже к поискам без аккаунта. На большинство из них он отвечает «Query is too complex», даже на те, что работали тем же утром. LazyPoe2 не может снять это ограничение.
-- Что делать: сохраните вход на торговый сайт в «Настройки → Проверка цены». Без него проходят только очень лёгкие поиски: около двух свойств и без DPS. Вход необязателен и используется на ваш риск: сначала прочитайте примечания над его полем.
-- Новое: когда сайт отклоняет поиск по этой причине, проверка цены и расширенная торговля объясняют почему и дают две кнопки: к настройке входа и к тому же поиску на торговом сайте.
-- Новое: если срок действия сохранённого входа истёк, об этом скажет первый же отклонённый из-за этого поиск. Войдите на pathofexile.com и сохраните новый POESESSID.
-- Лучше: сумма и её единственное свойство, например «всего к максимуму маны: 276» и «+276 к максимуму маны», теперь отправляются один раз, а не два. Результаты те же, а поиск легче.
+- Новое: в проверке цены ползунок «Минимальные значения» снижает сразу все минимумы: от 100 до 50% значений предмета. Затем нажмите «Найти цены». Это только для текущего предмета: ваши настройки не меняются.
+- Новое: зажмите Alt, наведя курсор на путевой камень или плитку. Каждая строка, отмеченная в проверке карты, получает цвет своей отметки прямо в описании игры: непроходимое, опасное или желаемое.
+- Новое: цвета по Alt включены и для игры на французском, испанском, русском, корейском или традиционном китайском. Эти языки не удалось проверить в игре: цвета могут отсутствовать или быть неверными. Напишите нам в Discord, работает это или нет, по возможности со снимком описания предмета.
+- Для русского, корейского и традиционного китайского нужно распознавание текста Windows на этом языке. Без него ничего не окрашивается: в «Настройки → Проверка предмета» написано, как его добавить. После каждого запуска сначала скопируйте предмет, чтобы LazyPoe2 узнал язык игры.
+- Новое: если тиры предмета не удалось увидеть, об этом скажет небольшая подсказка рядом с названием: отпустите Alt и нажмите снова. Числа тоже читаются лучше: меньше строк остаётся без цвета.
+- Лучше: Print Screen больше не убирает цвета. Чтобы сделать снимок, держите Alt зажатым.
+- Исправлено: при открытом окне сочетаний Runeshape Alt + B показывает цены его наград, а не предметов на земле.
+- Исправлено: некоторые проценты минимумов округлялись на единицу ниже (57% от 100 искалось от 56).
+- Важно: цвета по Alt на языках, кроме английского, и Alt + B в окне Runeshape ещё не проверялись в самой игре. Если что-то выглядит неверно, напишите нам в Discord.
 
-## LazyPoe2 0.3.59 — 한국어
+## LazyPoe2 0.3.60 — 한국어
 
-**이제 거래소가 계정 없는 검색을 제한합니다**
+**가격 확인: 모든 최소 수치를 슬라이더 하나로. Alt 색상: 경로석, 서판, 더 많은 게임 언어**
 
 > ⚠ **베타: AI가 번역했습니다. 개발자는 이 언어를 할 줄 모르므로 오류가 있을 가능성이 높습니다. 오류를 발견하면 꼭 알려 주세요!**
 > 오류 신고: [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- 무슨 일이 있었나: 2026년 12월 30일, 공식 거래소가 계정 없이 보낸 검색에 훨씬 엄격해졌습니다. 그날 아침까지 되던 검색을 포함해 대부분에 “Query is too complex”라고 응답합니다. LazyPoe2가 이 제한을 풀 수는 없습니다.
-- 해결 방법: 옵션 → 가격 확인에서 거래소 로그인을 저장하세요. 로그인이 없으면 속성 두 개 정도에 DPS가 없는 아주 가벼운 검색만 됩니다. 로그인은 선택 사항이며 위험은 본인이 부담합니다. 먼저 입력란 위의 안내를 읽어 주세요.
-- 새 기능: 사이트가 이 때문에 검색을 거부하면 가격 확인과 고급 거래가 이유를 알려 주고, 로그인 설정으로 가는 버튼과 같은 검색을 거래소에서 여는 버튼을 보여 줍니다.
-- 새 기능: 저장된 로그인이 만료되면 그 때문에 거부된 첫 검색에서 바로 알려 줍니다. pathofexile.com에 로그인한 뒤 새 POESESSID를 저장하세요.
-- 개선: “총 마나 최대치: 276”과 “최대 마나 +276”처럼 합계와 그 유일한 속성을 이제 두 번이 아니라 한 번만 보냅니다. 결과는 같고 검색은 더 가벼워집니다.
+- 새 기능: 가격 확인의 최소 수치 슬라이더로 모든 최소 수치를 아이템 수치의 100%에서 50%까지 한 번에 낮출 수 있습니다. 그런 다음 가격 검색을 누르세요. 이 아이템에만 적용되며 옵션은 바뀌지 않습니다.
+- 새 기능: 경로석이나 서판 위에서 Alt를 누르고 있으세요. 지도 확인에서 표시한 각 줄이 게임의 아이템 설명에서 표시 색상으로 바뀝니다: 불가, 위험, 원함.
+- 새 기능: 프랑스어, 스페인어, 러시아어, 한국어, 중국어 번체 게임에서도 Alt 색상을 사용할 수 있습니다. 이 언어들은 게임에서 시험하지 못했습니다. 색상이 빠지거나 틀릴 수 있습니다. 작동하는지 아닌지 Discord에서 알려 주세요. 가능하면 아이템 설명의 스크린샷도 함께 보내 주세요.
+- 러시아어, 한국어, 중국어 번체는 해당 언어의 Windows 텍스트 인식이 필요합니다. 없으면 아무것도 색칠되지 않습니다. 추가 방법은 옵션 → 아이템 확인에 나와 있습니다. 시작할 때마다 먼저 아이템을 하나 복사해야 LazyPoe2가 게임 언어를 알 수 있습니다.
+- 새 기능: 아이템의 등급이 보이지 않았으면 이름 옆의 작은 표시로 알려 줍니다. Alt를 놓았다가 다시 누르세요. 숫자도 더 잘 읽어 색이 빠지는 줄이 줄었습니다.
+- 개선: Print Screen을 눌러도 색상이 사라지지 않습니다. Alt를 누른 채로 캡처하세요.
+- 수정: Runeshape 조합 창이 열려 있으면 Alt + B가 바닥의 아이템이 아니라 창의 보상 가격을 표시합니다.
+- 수정: 일부 최소 수치 비율이 1 낮게 반올림되던 문제(100의 57%를 56부터 검색).
+- 알아 두세요: 영어 외 언어의 Alt 색상과 Runeshape 창의 Alt + B는 아직 게임에서 직접 시험하지 않았습니다. 이상한 점이 있으면 Discord에서 알려 주세요.
 
-## LazyPoe2 0.3.59 — 繁體中文
+## LazyPoe2 0.3.60 — 繁體中文
 
-**交易網站現在會限制沒有帳號的搜尋**
+**查價：一個滑桿調整所有最低數值。Alt 上色：換界石、碑牌與更多遊戲語言**
 
 > ⚠ **測試版：由 AI 翻譯。開發者不會說這種語言，因此很可能有錯誤。發現錯誤請回報！**
 > 回報錯誤：[GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- 發生了什麼：2026 年 12 月 30 日，官方交易網站對沒有帳號的搜尋變得嚴格許多。大多數搜尋都會得到「Query is too complex」，連當天早上還能用的搜尋也一樣。LazyPoe2 無法解除此限制。
-- 該怎麼做：在「選項 → 查價」儲存您的交易網站登入。沒有登入時，只有非常輕量的搜尋能通過：大約兩個詞綴，且不含 DPS。登入為選用，風險自負：請先閱讀其欄位上方的說明。
-- 新功能：當網站因此拒絕搜尋時，查價與進階交易會說明原因，並提供前往登入設定的按鈕，以及在交易網站開啟相同搜尋的按鈕。
-- 新功能：當您儲存的登入過期時，第一個因此被拒絕的搜尋就會告訴您。請登入 pathofexile.com，然後儲存新的 POESESSID。
-- 改進：總計與其唯一的詞綴（例如「總最大魔力：276」與「+276 最大魔力」）現在只送出一次，不再重複。結果相同，搜尋更輕量。
+- 新功能：查價中的「最低數值」滑桿可一次調低所有最低數值，從物品數值的 100% 到 50%。接著按「搜尋價格」。僅適用於這件物品，您的選項不會改變。
+- 新功能：將游標移到換界石或碑牌上並按住 Alt。你在地圖檢查中標記過的每一行，會在遊戲的物品說明上顯示其標記的顏色：無法打、危險或想要。
+- 新功能：法文、西班牙文、俄文、韓文或繁體中文版遊戲現在也能使用 Alt 上色。這些語言未能在遊戲中測試：顏色可能缺少或有誤。請在 Discord 告訴我們是否正常運作，可以的話請附上物品說明的截圖。
+- 俄文、韓文與繁體中文需要 Windows 具備該語言的文字辨識。沒有它就不會上色：「選項 → 物品檢查」中會說明如何新增。每次啟動後，請先複製一件物品，讓 LazyPoe2 得知遊戲語言。
+- 新功能：若沒有看到物品的階層，名稱旁會出現小提示：請放開 Alt 再按一次。數字的辨識也有改善，沒上色的行會更少。
+- 改進：按 Print Screen 不再會移除顏色。按住 Alt 即可截圖。
+- 修正：開啟 Runeshape 組合視窗時，Alt + B 會顯示其中獎勵的價格，而不再是地上物品的價格。
+- 修正：部分最低數值的百分比會少 1（100 的 57% 從 56 開始搜尋）。
+- 請注意：英文以外語言的 Alt 上色，以及 Runeshape 視窗的 Alt + B，尚未在遊戲中實際試過。如有異常，請在 Discord 告訴我們。

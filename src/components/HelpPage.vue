@@ -195,7 +195,7 @@ const sections = computed<Section[]>(() => {
         "The game's language is the one of the last item you copied with LazyPoe2: after each start, copy one first, with the price check for example. Russian, Korean and Traditional Chinese also need Windows' text recognition for that language: without it, nothing is coloured, and Options → Item check says how to add it.",
         "Only English was tested in the game. In the other languages, colours may be missing or wrong: tell us on Discord whether it works or not, with a screenshot of the item's tooltip if you can.",
         "Waystones and tablets too: each line you marked in the map check takes its mark's colour, brick as low tiers, dangerous as fair, wanted as good. Nothing is coloured on them when the map check is turned off, and their tier labels keep the game's colour.",
-        "Not for unique or normal items. Jewels, flasks, charms, relics and a tablet's marks were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.",
+        "Not for unique or normal items. Jewels, flasks, charms and relics were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.",
         "When a rare or magic item is seen without its tiers, a small sign beside its name says to release Alt and press it again. An unidentified item has none.",
         "Print Screen leaves the colours on: keep Alt held to take a picture of them.",
         "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.",

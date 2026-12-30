@@ -70,7 +70,7 @@ const toggleTier = (tier: number) => {
       <span class="help">{{ t("The game's language is the one of the last item you copied with LazyPoe2: after each start, copy one first, with the price check for example. Russian, Korean and Traditional Chinese also need Windows' text recognition for that language: without it, nothing is coloured, and Options → Item check says how to add it.") }}</span>
       <span class="help">{{ t("Only English was tested in the game. In the other languages, colours may be missing or wrong: tell us on Discord whether it works or not, with a screenshot of the item's tooltip if you can.") }}</span>
       <span class="help">{{ t("Waystones and tablets too: each line you marked in the map check takes its mark's colour, brick as low tiers, dangerous as fair, wanted as good. Nothing is coloured on them when the map check is turned off, and their tier labels keep the game's colour.") }}</span>
-      <span class="help">{{ t("Not for unique or normal items. Jewels, flasks, charms, relics and a tablet's marks were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.") }}</span>
+      <span class="help">{{ t("Not for unique or normal items. Jewels, flasks, charms and relics were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.") }}</span>
       <span class="help">{{ t("Print Screen leaves the colours on: keep Alt held to take a picture of them.") }}</span>
       <span class="help">{{ t("Nothing is kept on your computer, except while you record a problem (Options → About).") }}</span>
     </span>

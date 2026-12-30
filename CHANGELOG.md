@@ -1,5 +1,5 @@
 # Changelog
-## Unreleased
+## 0.3.60
 
 **Price check: one slider for every minimum**
 
@@ -25,7 +25,7 @@
 - As on gear, a line is coloured only when its text, its range and its tier are those of one modifier this waystone or tablet can have. On a tablet, what it adds to a map ("Empowers the Map Boss of a Map") can be coloured too.
 - With the map check turned off, nothing is coloured on them. The item check's rules don't apply to them.
 - Their tier labels no longer turn gold: a tablet's modifiers have only one tier, and nearly all of a waystone's are "T1".
-- Checked on full screenshots of three rare tier 15 waystones. Magic waystones, other tiers and tablets were tried with made-up items only. Not for unique tablets.
+- Checked on full screenshots of three rare tier 15 waystones, then seen working in the game, in English, on one waystone and one Breach Tablet. Magic waystones, other tiers and other tablets were tried with made-up items only. Not for unique tablets.
 - Print Screen no longer takes the colours away nor stops the read: keep Alt held to take a picture of the tooltip. Any other key still does.
 
 **Alt colours: a sign when no tier is seen**

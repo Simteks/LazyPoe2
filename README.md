@@ -30,7 +30,7 @@
 
 ## Screenshots
 
-Rendered by the actual Vue frontend of LazyPoe2 0.3.58 (0.3.59 only changes the trade site's messages; the two English price checks show the next version, with its **Minimum values** slider), with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
+Rendered by the actual Vue frontend of LazyPoe2 0.3.60, the published version, with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
 
 | Advanced Crafting | Saved crafts |
 |:---:|:---:|
@@ -166,7 +166,7 @@ Chat commands are optional, and **nothing is on by default**; each has its own s
 - 🎨 **Alt held on an item** *(on by default, turned off in Options → Item check)*: each modifier you marked, implicits included, takes its mark's colour on the game's own tooltip, and the tier labels you choose (T1 and T2 by default) are drawn in gold. A line that isn't recognised for certain keeps the game's colour. One press of Alt reads the screen once; no key is sent, the clipboard is never touched, and nothing is kept.
 - 🗺️ **On waystones and tablets too**: each line you marked in the map check takes its mark's colour (brick, dangerous or wanted). Nothing is coloured on them when the map check is turned off. Print Screen leaves the colours on, to take a picture of them.
 - 💬 **A game in English, French, Spanish, Russian, Korean or Traditional Chinese**, known from the last item you copied. **Only English was tested in the game**: in the other languages, colours may be missing or wrong. Please tell us on [Discord](https://discord.gg/97XVhFRtr5) whether it works or not, with a screenshot of the item's tooltip if you can. Russian, Korean and Traditional Chinese need Windows' text recognition for that language: without it nothing is coloured, and the options say how to add it.
-- **Its limits**: rare and magic items, not unique or normal ones. Jewels, flasks, charms, relics and a tablet's marks were never tried on a real screen. The game must be the active window: if nothing is coloured, click in it first. On a slower computer, a longer delay in the options helps.
+- **Its limits**: rare and magic items, not unique or normal ones. Jewels, flasks, charms and relics were never tried on a real screen. The game must be the active window: if nothing is coloured, click in it first. On a slower computer, a longer delay in the options helps.
 
 <p align="center"><img src="docs/alt-colours.png" width="560" alt="Illustration, not a game capture: the tooltip of an invented rare amulet while Alt is held, with a good modifier in green, a fair one in orange, a low one in red and the T1 and T2 labels in gold"><br><sub>Illustration with an invented item, not a game capture.</sub></p>
 

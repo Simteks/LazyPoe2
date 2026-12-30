@@ -29,16 +29,24 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
   "version": "0.3.60",
   "kind": "features",
   "title": {
-    "en": "Alt colours: waystones, tablets, and every game language LazyPoe2 knows",
-    "fr": "Couleurs avec Alt : pierres de passage, tablettes et toutes les langues du jeu que LazyPoe2 connaît",
-    "es": "Colores con Alt: piedras guía, tablillas y todos los idiomas del juego que LazyPoe2 conoce",
-    "ru": "Цвета по Alt: путевые камни, плитки и все языки игры, которые знает LazyPoe2",
-    "ko": "Alt 색상: 경로석, 서판, 그리고 LazyPoe2가 아는 모든 게임 언어",
-    "zh-Hant": "Alt 上色：換界石、碑牌，以及 LazyPoe2 認得的所有遊戲語言"
+    "en": "Price check: one slider for every minimum value. Alt colours: waystones, tablets and more game languages",
+    "fr": "Prix : un curseur pour toutes les valeurs minimales. Couleurs avec Alt : pierres de passage, tablettes et d'autres langues du jeu",
+    "es": "Precio: un control para todos los valores mínimos. Colores con Alt: piedras guía, tablillas y más idiomas del juego",
+    "ru": "Проверка цены: один ползунок для всех минимумов. Цвета по Alt: путевые камни, плитки и другие языки игры",
+    "ko": "가격 확인: 모든 최소 수치를 슬라이더 하나로. Alt 색상: 경로석, 서판, 더 많은 게임 언어",
+    "zh-Hant": "查價：一個滑桿調整所有最低數值。Alt 上色：換界石、碑牌與更多遊戲語言"
   },
   "sections": [
     {
       "items": [
+        {
+          "en": "New: in the price check, the Minimum values slider lowers every minimum at once, from 100 down to 50% of the item's values. Then press Search prices. It is for this item only: your options don't change.",
+          "fr": "Nouveau : dans la vérification de prix, le curseur Valeurs minimales baisse tous les minimums d'un coup, de 100 à 50 % des valeurs de l'objet. Appuyez ensuite sur Chercher les prix. C'est pour cet objet seulement : vos options ne changent pas.",
+          "es": "Nuevo: en la consulta de precio, el control Valores mínimos baja todos los mínimos a la vez, del 100 al 50 % de los valores del objeto. Después pulse Buscar precios. Solo vale para este objeto: sus opciones no cambian.",
+          "ru": "Новое: в проверке цены ползунок «Минимальные значения» снижает сразу все минимумы: от 100 до 50% значений предмета. Затем нажмите «Найти цены». Это только для текущего предмета: ваши настройки не меняются.",
+          "ko": "새 기능: 가격 확인의 최소 수치 슬라이더로 모든 최소 수치를 아이템 수치의 100%에서 50%까지 한 번에 낮출 수 있습니다. 그런 다음 가격 검색을 누르세요. 이 아이템에만 적용되며 옵션은 바뀌지 않습니다.",
+          "zh-Hant": "新功能：查價中的「最低數值」滑桿可一次調低所有最低數值，從物品數值的 100% 到 50%。接著按「搜尋價格」。僅適用於這件物品，您的選項不會改變。"
+        },
         {
           "en": "New: hold Alt over a waystone or a tablet. Each line you marked in the map check takes its mark's colour on the game's own tooltip: brick, dangerous or wanted.",
           "fr": "Nouveau : maintenez Alt sur une pierre de passage ou une tablette. Chaque ligne que vous avez marquée dans la vérif. de carte prend la couleur de sa marque sur la fiche du jeu : brick, dangereux ou voulu.",
@@ -64,6 +72,22 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
           "zh-Hant": "俄文、韓文與繁體中文需要 Windows 具備該語言的文字辨識。沒有它就不會上色：「選項 → 物品檢查」中會說明如何新增。每次啟動後，請先複製一件物品，讓 LazyPoe2 得知遊戲語言。"
         },
         {
+          "en": "New: when an item's tiers weren't seen, a small sign beside its name says so: release Alt and press it again. Numbers are also read better, so fewer lines stay without colour.",
+          "fr": "Nouveau : quand les tiers d'un objet n'ont pas été vus, un petit signe à côté de son nom le dit : relâchez Alt et appuyez de nouveau. Les nombres sont aussi mieux lus : moins de lignes restent sans couleur.",
+          "es": "Nuevo: cuando no se han visto los grados de un objeto, un pequeño aviso junto a su nombre lo indica: suelte Alt y vuelva a pulsarlo. Los números también se leen mejor: menos líneas se quedan sin color.",
+          "ru": "Новое: если тиры предмета не удалось увидеть, об этом скажет небольшая подсказка рядом с названием: отпустите Alt и нажмите снова. Числа тоже читаются лучше: меньше строк остаётся без цвета.",
+          "ko": "새 기능: 아이템의 등급이 보이지 않았으면 이름 옆의 작은 표시로 알려 줍니다. Alt를 놓았다가 다시 누르세요. 숫자도 더 잘 읽어 색이 빠지는 줄이 줄었습니다.",
+          "zh-Hant": "新功能：若沒有看到物品的階層，名稱旁會出現小提示：請放開 Alt 再按一次。數字的辨識也有改善，沒上色的行會更少。"
+        },
+        {
+          "en": "Better: Print Screen no longer removes the colours. Keep Alt held to take a picture of them.",
+          "fr": "Mieux : Impr. écran n'enlève plus les couleurs. Gardez Alt enfoncé pour en faire une capture.",
+          "es": "Mejor: Impr Pant ya no quita los colores. Mantenga Alt para hacer una captura de ellos.",
+          "ru": "Лучше: Print Screen больше не убирает цвета. Чтобы сделать снимок, держите Alt зажатым.",
+          "ko": "개선: Print Screen을 눌러도 색상이 사라지지 않습니다. Alt를 누른 채로 캡처하세요.",
+          "zh-Hant": "改進：按 Print Screen 不再會移除顏色。按住 Alt 即可截圖。"
+        },
+        {
           "en": "Fixed: with the Runeshape Combinations window open, Alt + B prices its rewards, and no longer the loot on the ground.",
           "fr": "Corrigé : avec la fenêtre des combinaisons Runeshape ouverte, Alt + B donne le prix de ses récompenses, et plus celui des objets au sol.",
           "es": "Corregido: con la ventana de combinaciones Runeshape abierta, Alt + B muestra el precio de sus recompensas, y ya no el de los objetos del suelo.",
@@ -72,12 +96,20 @@ export const RELEASE_NOTES: ReleaseNotes[] = [
           "zh-Hant": "修正：開啟 Runeshape 組合視窗時，Alt + B 會顯示其中獎勵的價格，而不再是地上物品的價格。"
         },
         {
-          "en": "Good to know: in English, waystones were checked on full screenshots of three rare tier 15 ones. Tablets, magic waystones and other tiers were tried with made-up items only, and the Runeshape window with what was read on real screenshots.",
-          "fr": "À savoir : en anglais, les pierres de passage ont été vérifiées sur des captures de trois pierres rares de palier 15. Les tablettes, les pierres magiques et les autres paliers n'ont été essayés qu'avec des objets inventés, et la fenêtre Runeshape avec ce qui a été lu sur de vraies captures.",
-          "es": "Tenga en cuenta: en inglés, las piedras guía se comprobaron con capturas de tres piedras raras de grado 15. Las tablillas, las piedras mágicas y los demás grados solo se probaron con objetos inventados, y la ventana Runeshape con lo leído en capturas reales.",
-          "ru": "Важно: на английском путевые камни проверены на снимках трёх редких камней 15-го уровня. Плитки, волшебные камни и другие уровни проверялись только на выдуманных предметах, а окно Runeshape — на тексте, прочитанном с настоящих снимков.",
-          "ko": "알아 두세요: 영어에서 경로석은 희귀 15등급 3개의 스크린샷으로 확인했습니다. 서판, 마법 경로석, 다른 등급은 가상의 아이템으로만 시험했고, Runeshape 창은 실제 스크린샷에서 읽은 내용으로 시험했습니다.",
-          "zh-Hant": "請注意：英文版的換界石是以三件階級 15 稀有換界石的截圖確認。碑牌、魔法換界石與其他階級僅以虛構物品試過，Runeshape 視窗則以從真實截圖讀到的內容試過。"
+          "en": "Fixed: some minimum percentages were rounded one too low (57% of 100 was searched from 56).",
+          "fr": "Corrigé : certains pourcentages des minimums étaient arrondis un point trop bas (57 % de 100 était cherché à partir de 56).",
+          "es": "Corregido: algunos porcentajes de los mínimos se redondeaban un punto por debajo (57 % de 100 se buscaba desde 56).",
+          "ru": "Исправлено: некоторые проценты минимумов округлялись на единицу ниже (57% от 100 искалось от 56).",
+          "ko": "수정: 일부 최소 수치 비율이 1 낮게 반올림되던 문제(100의 57%를 56부터 검색).",
+          "zh-Hant": "修正：部分最低數值的百分比會少 1（100 的 57% 從 56 開始搜尋）。"
+        },
+        {
+          "en": "Good to know: the Alt colours in languages other than English, and Alt + B on the Runeshape window, haven't been tried in the game itself yet. If something looks wrong, please tell us on Discord.",
+          "fr": "À savoir : les couleurs avec Alt dans les langues autres que l'anglais, et Alt + B sur la fenêtre Runeshape, n'ont pas encore été essayées en jeu. Si quelque chose semble faux, dites-le-nous sur Discord.",
+          "es": "Tenga en cuenta: los colores con Alt en idiomas distintos del inglés, y Alt + B en la ventana Runeshape, todavía no se han probado en el juego. Si algo parece incorrecto, díganoslo en Discord.",
+          "ru": "Важно: цвета по Alt на языках, кроме английского, и Alt + B в окне Runeshape ещё не проверялись в самой игре. Если что-то выглядит неверно, напишите нам в Discord.",
+          "ko": "알아 두세요: 영어 외 언어의 Alt 색상과 Runeshape 창의 Alt + B는 아직 게임에서 직접 시험하지 않았습니다. 이상한 점이 있으면 Discord에서 알려 주세요.",
+          "zh-Hant": "請注意：英文以外語言的 Alt 上色，以及 Runeshape 視窗的 Alt + B，尚未在遊戲中實際試過。如有異常，請在 Discord 告訴我們。"
         }
       ],
       "discord": true
