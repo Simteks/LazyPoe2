@@ -794,7 +794,8 @@ struct Zones {
 }
 
 impl Zones {
-    fn of(tooltip: &Image, tiers: &[Tier], title_lines: Option<u8>) -> Zones {
+    /// `stats`: with the item's own numbers after all, for a waystone's (item rarity, drop chance…).
+    fn of(tooltip: &Image, tiers: &[Tier], title_lines: Option<u8>, stats: bool) -> Zones {
         let sides = (84.min(tooltip.width / 4), (tooltip.width - 58).max(tooltip.width / 2));
         // A magic item's name can fill its band, as far as the ornaments at both ends.
         let (left, right) = if title_lines == Some(1) { (sides.0.min(44), sides.1.max(tooltip.width - 44)) } else { sides };
@@ -812,7 +813,8 @@ impl Zones {
         // An implicit above them, when it is further than one line from a modifier of one line: one of the two
         // has more (a tablet's implicit has two).
         let implicit = tiers.iter().filter(|t| !t.is_modifier()).map(|t| t.y).filter(|y| (50..=90).contains(&(first - y))).max();
-        let top = implicit.map_or(first - HALF, |y| (first - HALF).min(y - TWO_LINES)).clamp(title, tooltip.height);
+        let above = implicit.map_or(first - HALF, |y| (first - HALF).min(y - TWO_LINES));
+        let top = if stats { title } else { above.clamp(title, tooltip.height) };
         let bottom = (known().max().unwrap_or(0) + HALF).clamp(top, tooltip.height);
         let gap = 12;
         let width = right - left;
@@ -861,8 +863,9 @@ impl Known {
 }
 
 /// The tooltip's text, with this text recognition (`ocr::reader`). Read again only when a letter differs from the last ones read; true: it wasn't.
-pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>, reader: &'static str) -> Result<(Tooltip, bool), String> {
-    let zones = Zones::of(tooltip, &tiers, title_lines);
+/// `stats`: see `Zones::of`.
+pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>, stats: bool, reader: &'static str) -> Result<(Tooltip, bool), String> {
+    let zones = Zones::of(tooltip, &tiers, title_lines, stats);
     let letters = zones.letters();
     let known = || KNOWN.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(same) = known().iter().find(|k| k.is(reader, &letters, tooltip.width, &tiers, title_lines)) {
@@ -895,7 +898,7 @@ pub fn get_ready() {
         }
     }
     let tiers = vec![Tier { y: 180, tier: Some(1), league: false }];
-    let zones = Zones::of(&image, &tiers, Some(2));
+    let zones = Zones::of(&image, &tiers, Some(2), false);
     let _ = read_zones(&zones, &zones.letters(), width, tiers, Some(2), "en");
 }
 
@@ -1002,7 +1005,7 @@ mod tests {
     #[test]
     fn only_the_title_and_the_modifiers_are_read_each_at_its_place() {
         let image = Image { width: 800, height: 600, pixels: vec![0; 800 * 600 * 4] };
-        let zones = Zones::of(&image, &[Tier { y: 300, tier: None, league: false }, Tier { y: 400, tier: Some(2), league: false }, Tier { y: 430, tier: Some(1), league: false }], Some(1));
+        let zones = Zones::of(&image, &[Tier { y: 300, tier: None, league: false }, Tier { y: 400, tier: Some(2), league: false }, Tier { y: 430, tier: Some(1), league: false }], Some(1), false);
         assert_eq!((zones.image.width, zones.image.height), (800 - 44 - 44, 52 + 12 + 158));
         assert_eq!(zones.image.pixels.len(), (zones.image.width * zones.image.height * 4) as usize);
         let line = |y: i32| Line { text: String::new(), x: 10, y, width: 50, height: 18 };
@@ -1010,8 +1013,18 @@ mod tests {
         assert_eq!(place(20), (54, 20));
         assert_eq!(place(64), (54, 336));
         // An implicit of one line is close to the first modifier, one of two lines (a tablet's) further: read whole.
-        let from = |implicit: i32| Zones::of(&image, &[Tier { y: implicit, tier: None, league: false }, Tier { y: 400, tier: Some(1), league: false }], Some(1)).mods.0;
+        let from = |implicit: i32| Zones::of(&image, &[Tier { y: implicit, tier: None, league: false }, Tier { y: 400, tier: Some(1), league: false }], Some(1), false).mods.0;
         assert_eq!((from(358), from(343)), (336, 309));
+    }
+
+    #[test]
+    fn a_waystones_stats_are_read_from_the_title_down_when_asked() {
+        let image = Image { width: 800, height: 600, pixels: vec![0; 800 * 600 * 4] };
+        let zones = Zones::of(&image, &[Tier { y: 295, tier: Some(1), league: false }], Some(2), true);
+        assert_eq!((zones.mods, zones.image.height), ((82, 82 + 12), 82 + 12 + 295 + 64 - 82));
+        // Item Rarity, the third line under the title.
+        let line = zones.back(Line { text: String::new(), x: 10, y: 156 + 12, width: 50, height: 18 });
+        assert_eq!((line.x, line.y), (94, 156));
     }
 
     /// "Ranger's Engraved Bracers of the Polar Bear" fills its band: without its first letters, its base isn't known.
@@ -1019,14 +1032,14 @@ mod tests {
     fn a_long_magic_name_is_read_whole_without_the_columns_beside_the_modifiers() {
         let image = Image { width: 729, height: 260, pixels: vec![255; 729 * 260 * 4] };
         let tiers = [Tier { y: 189, tier: Some(2), league: false }, Tier { y: 219, tier: Some(3), league: false }];
-        let zones = Zones::of(&image, &tiers, Some(1));
+        let zones = Zones::of(&image, &tiers, Some(1), false);
         let lit = |x: i32, y: i32| rgb(&zones.image, x - zones.left, y).0 == 255;
         // Its letters go from 49 to 683.
         assert!(lit(48, 30) && lit(684, 30));
         assert!(!lit(83, zones.mods.1 + 5) && lit(84, zones.mods.1 + 5) && lit(670, zones.mods.1 + 5) && !lit(671, zones.mods.1 + 5));
         assert_eq!(zones.image.width, 729 - 44 - 44);
         // A rare item's name, in two lines: as before.
-        assert_eq!(Zones::of(&image, &tiers, Some(2)).left, 84);
+        assert_eq!(Zones::of(&image, &tiers, Some(2), false).left, 84);
     }
 
     /// The bright game above a magic item's tooltip, down to its first line, passes for a title of two lines.
@@ -1136,7 +1149,7 @@ mod tests {
             let s = height / 1440.0;
             let read = find(&image, cursor.unwrap_or((image.width / 2, image.height / 2)), s).map(|Found { place, image, tiers, title_lines, seen }| {
                 let search = start.elapsed().as_millis();
-                let (read, _) = read(&image, tiers, title_lines, "en").unwrap();
+                let (read, _) = read(&image, tiers, title_lines, true, "en").unwrap();
                 serde_json::json!({ "x": place.left, "y": place.top, "width": place.width, "height": place.height, "scale": s, "search": search as u64, "ms": start.elapsed().as_millis() as u64, "seen": seen, "tooltip": read })
             });
             println!("{name}: {banded:?} {}", read.as_ref().map_or_else(|m| format!("{} (without tiers: {:?})", m.why, m.without_tiers.map(|r| (r.left, r.top, r.width, r.height))), |r| format!("{} {} ms, search {}", r["seen"], r["ms"], r["search"])));
@@ -1168,7 +1181,7 @@ mod tests {
                 took[0].push(start.elapsed().as_secs_f32() * 1000.0);
                 let Ok(found) = found else { continue };
                 let start = std::time::Instant::now();
-                let zones = Zones::of(&found.image, &found.tiers, found.title_lines);
+                let zones = Zones::of(&found.image, &found.tiers, found.title_lines, false);
                 read_zones(&zones, &zones.letters(), found.image.width, found.tiers, found.title_lines, "en").unwrap();
                 took[1].push(start.elapsed().as_secs_f32() * 1000.0);
             }

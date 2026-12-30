@@ -3,10 +3,11 @@
 // for the active build profile (the same marks as clicking them in the overlay).
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { getSettings, type MapCheck, type Settings } from "../settings";
+import { getSettings, type MapCheck, type Settings, type StatLimits, type WaystoneStats } from "../settings";
 import { editMapCheck } from "../profiles";
 import { modData } from "../mod-data";
 import { activeProfile, mapModTexts, markCount, markOf, withMark, withProfile, type Mark } from "../item/map-check";
+import { STATS, type WaystoneStat } from "../item/waystone-stats";
 import { remembered } from "../options-place";
 import { modText, t } from "../i18n";
 
@@ -48,6 +49,14 @@ const save = (next: MapCheck) => editMapCheck(settings, next);
 const setMark = (key: string, mark: Mark | undefined) => save(withProfile(check.value, withMark(profile.value, key, mark)));
 const pick = (index: number) => save({ ...check.value, active: index });
 
+const saveStats = (stats: Partial<WaystoneStats>) => save({ ...check.value, stats: { ...check.value.stats!, ...stats } });
+function saveLimit(key: WaystoneStat, rank: keyof StatLimits, e: Event) {
+  const box = e.target as HTMLInputElement;
+  const value = Math.max(0, Math.round(box.valueAsNumber || 0));
+  box.value = String(value);
+  return saveStats({ [key]: { ...check.value.stats![key], [rank]: value } });
+}
+
 function clearMarks() {
   if (!confirmed("clear")) return;
   save(withProfile(check.value, { ...profile.value, brick: [], danger: [], wanted: [] }));
@@ -75,6 +84,30 @@ onUnmounted(() => unlisten?.());
     </label>
 
     <template v-if="check.enabled">
+      <template v-if="check.stats">
+        <label class="check">
+          <input type="checkbox" :checked="check.stats.enabled" @change="saveStats({ enabled: !check.stats.enabled })" />
+          <span>
+            <span class="name">{{ t("Colour a waystone's stats by their values") }}</span>
+            <span class="help">{{
+              t("Item rarity, pack size, monster rarity, monster effectiveness and drop chance: in the map check, and on the game's tooltip while Alt is held. Each press of Alt then reads the top of the tooltip too, on every item.")
+            }}</span>
+          </span>
+        </label>
+        <div v-if="check.stats.enabled" class="stats">
+          <span></span>
+          <span class="good">{{ t("Good from") }}</span>
+          <span class="best">{{ t("Best from") }}</span>
+          <template v-for="s in STATS" :key="s.key">
+            <span class="label">{{ t(s.name) }}</span>
+            <label v-for="rank in (['good', 'best'] as const)" :key="rank">
+              <input type="number" min="0" step="1" :value="check.stats[s.key][rank]" :aria-label="`${t(s.name)}, ${t(rank === 'good' ? 'Good from' : 'Best from')}`" @change="saveLimit(s.key, rank, $event)" /> %
+            </label>
+          </template>
+          <span class="help">{{ t("0: never coloured. The same limits for every profile.") }}</span>
+        </div>
+      </template>
+
       <div class="row">
         <span class="label">{{ t("Profile") }}</span>
         <select :value="Math.min(check.active, check.profiles.length - 1)" @change="pick(Number(($event.target as HTMLSelectElement).value))">
@@ -110,6 +143,11 @@ onUnmounted(() => unlisten?.());
 
 <style scoped>
 .label { color: var(--text); font-weight: 600; }
+.stats { display: grid; grid-template-columns: auto auto 1fr; justify-items: start; align-items: center; gap: 0.25em 1em; }
+.stats input { width: 5em; }
+.stats .good { color: var(--good); }
+.stats .best { color: var(--accent); }
+.stats .help { grid-column: 1 / -1; }
 input.search { width: 16em; }
 .count { font-size: calc(var(--u) * 0.88); }
 .group { display: grid; gap: 0.15em; }

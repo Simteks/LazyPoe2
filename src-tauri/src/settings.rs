@@ -385,6 +385,42 @@ pub struct MapCheck {
     /// The profile used (index in `profiles`).
     pub active: usize,
     pub profiles: Vec<MapProfile>,
+    pub stats: WaystoneStats,
+}
+
+/// What a waystone shows at its top, coloured from the user's limits: the same ones for every profile.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct WaystoneStats {
+    pub enabled: bool,
+    pub item_rarity: StatLimits,
+    pub pack_size: StatLimits,
+    pub monster_rarity: StatLimits,
+    pub effectiveness: StatLimits,
+    pub drop_chance: StatLimits,
+}
+
+/// Coloured as good, then as best, from these values, in percent; 0: never.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StatLimits {
+    pub good: u32,
+    pub best: u32,
+}
+
+impl Default for WaystoneStats {
+    /// About the best quarter and the best tenth of all the ways to have six modifiers, each as likely.
+    fn default() -> Self {
+        let from = |good, best| StatLimits { good, best };
+        Self {
+            enabled: false,
+            item_rarity: from(38, 43),
+            pack_size: from(21, 25),
+            monster_rarity: from(25, 43),
+            effectiveness: from(28, 31),
+            drop_chance: from(100, 105),
+        }
+    }
 }
 
 /// One build's marks: modifier texts with "#" for numbers ("monsters deal #% of damage as extra fire").
@@ -647,7 +683,7 @@ impl Default for MapProfile {
 
 impl Default for MapCheck {
     fn default() -> Self {
-        Self { enabled: true, active: 0, profiles: vec![MapProfile { id: 1, ..Default::default() }] }
+        Self { enabled: true, active: 0, profiles: vec![MapProfile { id: 1, ..Default::default() }], stats: WaystoneStats::default() }
     }
 }
 
@@ -1529,6 +1565,16 @@ mod update_tests {
             apply_changes(&mut s, json!({"mapCheck": {"profileEdits": case["edits"]}})).unwrap();
             assert_eq!(serde_json::to_value(&s.map_check).unwrap(), serde_json::to_value(check("expected")).unwrap(), "{}", case["name"]);
         }
+    }
+
+    #[test]
+    fn a_waystones_limits_are_changed_one_by_one() {
+        let mut s = Settings::default();
+        apply_changes(&mut s, json!({"mapCheck": {"stats": {"enabled": true, "itemRarity": {"best": 60}}}})).unwrap();
+        let limits = |good, best| StatLimits { good, best };
+        assert_eq!(s.map_check.stats, WaystoneStats { enabled: true, item_rarity: limits(38, 60), ..Default::default() });
+        // Settings from before they existed.
+        assert_eq!(serde_json::from_value::<MapCheck>(json!({"enabled": true})).unwrap().stats, WaystoneStats::default());
     }
 
     /// Implicits: written only once marked, so that the rules from before stay as they were, and read back whole.

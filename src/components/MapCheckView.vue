@@ -8,6 +8,7 @@ import { knownStat } from "../item/french";
 import type { ParsedItem } from "../item/parser";
 import type { MapCheck } from "../settings";
 import { activeProfile, mapLines, mapSummary, markCount, nextMark, withMark, withProfile, type MapLine } from "../item/map-check";
+import { summaryRank } from "../item/waystone-stats";
 
 const props = defineProps<{ item: ParsedItem; check: MapCheck }>();
 const emit = defineEmits<{ change: [check: MapCheck]; layout: [] }>();
@@ -17,7 +18,8 @@ const lines = computed(() => mapLines(props.item, profile.value, (line) => known
 const bricks = computed(() => lines.value.filter((l) => l.mark === "brick").length);
 const dangers = computed(() => lines.value.filter((l) => l.mark === "danger").length);
 const wanted = computed(() => lines.value.filter((l) => l.mark === "wanted").length);
-const summary = computed(() => mapSummary(props.item));
+const stats = computed(() => (props.check.stats?.enabled ? props.check.stats : undefined));
+const summary = computed(() => mapSummary(props.item).map((s) => ({ ...s, rank: summaryRank(s, stats.value) })));
 const noMarks = computed(() => !markCount(profile.value));
 
 function cycle(line: MapLine) {
@@ -61,7 +63,7 @@ onMounted(() => nextTick(() => emit("layout")));
     <dl v-if="summary.length" class="pane summary">
       <template v-for="s in summary" :key="s.label">
         <dt>{{ s.label }}</dt>
-        <dd>{{ s.value }}</dd>
+        <dd :class="s.rank">{{ s.value }}</dd>
       </template>
     </dl>
 
@@ -98,6 +100,8 @@ h2 { font-size: calc(var(--u) * 1.3); }
 .summary { display: grid; grid-template-columns: auto 1fr; gap: 0.05em 0.9em; margin: 0; font-size: calc(var(--u) * 0.93); }
 .summary dt { color: var(--muted); }
 .summary dd { margin: 0; font-weight: 600; }
+.summary dd.good { color: var(--good); }
+.summary dd.best { color: var(--accent); }
 .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15em; }
 .lines button { display: flex; gap: 0.5em; align-items: baseline; width: 100%; padding: 0.3em 0.7em; border-radius: 5px; background: var(--pane); color: var(--current-mods); font-weight: 400; font-size: calc(var(--u) * 0.94); text-align: left; }
 .lines button:hover:not(:disabled) { background: var(--btn); }

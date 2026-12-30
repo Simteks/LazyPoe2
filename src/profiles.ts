@@ -4,7 +4,7 @@
 import { activeProfile, withProfile } from "./item/map-check";
 import type { Ref } from "vue";
 import { NO_RULES, type ItemRule, type ItemRules } from "./item/item-rules";
-import { changesBetween, getSettings, saveSettings, type Changes, type MapCheck, type MapProfile, type MarkEdit, type ProfileEdit, type ProfileEdits, type Settings } from "./settings";
+import { changesBetween, getSettings, saveSettings, type Changes, type MapCheck, type MapProfile, type MarkEdit, type ProfileEdit, type ProfileEdits, type Settings, type WaystoneStats } from "./settings";
 
 /** The active profile's item rules, or undefined when the item check is off. */
 export function profileRules(settings: Settings | null | undefined): ItemRules | undefined {
@@ -15,6 +15,12 @@ export function profileRules(settings: Settings | null | undefined): ItemRules |
 /** The active profile, for its map marks, or undefined when the map check is off. */
 export function mapProfile(settings: Settings | null | undefined): MapProfile | undefined {
   return settings?.mapCheck?.enabled ? activeProfile(settings.mapCheck) : undefined;
+}
+
+/** The limits that colour a waystone's stats, or undefined when they or the map check are off. */
+export function waystoneStats(settings: Settings | null | undefined): WaystoneStats | undefined {
+  const check = settings?.mapCheck;
+  return check?.enabled && check.stats?.enabled ? check.stats : undefined;
 }
 
 /** A number no profile has or had: two windows can add one. */
@@ -63,7 +69,7 @@ export function mapCheckChanges(before: MapCheck, after: MapCheck): Changes<MapC
     order: same(kept, old.filter((id) => now.includes(id))) ? undefined : now,
     active: active === activeProfile(before).id ? undefined : active,
   });
-  return { ...(before.enabled === after.enabled ? {} : { enabled: after.enabled }), ...(profileEdits ? { profileEdits } : {}) };
+  return { ...(before.enabled === after.enabled ? {} : { enabled: after.enabled }), ...changesBetween({ stats: before.stats }, { stats: after.stats }), ...(profileEdits ? { profileEdits } : {}) };
 }
 
 /** Shows the map check settings (the build profiles are in them) as changed, and saves the change. */

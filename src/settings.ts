@@ -95,6 +95,17 @@ export interface MapCheck {
   /** Index of the profile used. */
   active: number;
   profiles: MapProfile[];
+  /** Missing in settings saved before it existed. */
+  stats?: WaystoneStats;
+}
+/** What a waystone shows at its top, coloured from these limits, whatever the profile. */
+export interface WaystoneStats extends Record<import("./item/waystone-stats").WaystoneStat, StatLimits> {
+  enabled: boolean;
+}
+/** Good, then best, from these values, in percent; 0: never. */
+export interface StatLimits {
+  good: number;
+  best: number;
 }
 
 /** Where the overlay shows a colour: its title bar, its border, or nowhere. */

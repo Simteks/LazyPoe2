@@ -26,6 +26,11 @@ describe("what a window sends", () => {
     expect(mapCheckChanges(now, { ...now })).toEqual({});
     expect(mapCheckChanges(now, { ...now, enabled: false })).toEqual({ enabled: false });
   });
+  it("only the limit changed of a waystone's stats", () => {
+    const stats = { enabled: true, itemRarity: { good: 38, best: 43 } } as MapCheck["stats"];
+    const now = { ...check(cases[0]!.before), stats };
+    expect(mapCheckChanges(now, { ...now, stats: { ...stats!, itemRarity: { good: 38, best: 60 } } })).toEqual({ stats: { itemRarity: { best: 60 } } });
+  });
   it("gives a new profile a number none has", () => {
     const now = check(cases[0]!.before);
     expect(newProfileId(now)).toBeGreaterThan(2);

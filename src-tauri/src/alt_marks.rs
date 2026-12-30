@@ -328,7 +328,8 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     if let Some(why) = over(session) {
         return stop(&format!("{why}, before the text is read"));
     }
-    let (tooltip, again) = match tooltip::read(&small, tiers, title_lines, reader) {
+    let maps = settings::current(app).map_check;
+    let (tooltip, again) = match tooltip::read(&small, tiers, title_lines, maps.enabled && maps.stats.enabled, reader) {
         Ok(read) => read,
         Err(e) => return stop(&format!("the text can't be read: {e}")),
     };
