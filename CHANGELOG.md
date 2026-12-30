@@ -1,4 +1,29 @@
 # Changelog
+## 0.3.62
+
+**Fixed: with Alt held, magic items with a long name kept the game's colour**
+
+- A name that fills the title, like "Ranger's Engraved Bracers of the Polar Bear", lost its first and last letters: the item's base wasn't known, so nothing was coloured. The name is now read whole.
+- A bright place of the game right above a magic item's tooltip could pass for its title. The one with the item's name is now taken.
+- Checked on saved pictures, not in the game itself yet.
+
+**Item check: how close each modifier is to its best roll**
+
+- New option in **Options → Item check**, off by default: a small percentage beside each prefix and suffix, its value divided by the best one possible on that base, all tiers together. +118 to maximum Life on boots that can have 159 is 74%. Hover it for the detail.
+- When the item's level is too low for the best tier, the best stays the same and the hover text adds what this level allows. Hybrids and "Adds x to y" show the average of their values, each one in the hover text. A number that never changes isn't counted.
+- The gear score and its points don't change.
+- No percentage when the best roll isn't known for sure: uniques, implicits, waystones, tablets, relics, coins, modifiers or ranges the data doesn't have (some items from before a patch), values outside their tier's range (Sanctified, for example), and the few modifiers whose better direction isn't certain, such as costs converted from Mana to Life. A Desecrated-only modifier is compared with the Desecrated ones. A catalyst changes nothing: the game copies the value without its bonus.
+- The texts of the Expedition options and of its overlay are now translated in every language. The descriptions of the list stay in English.
+
+**Expedition: tiers and descriptions, on Uncharted Waters and in the options**
+
+- **Alt + B on the Atlas' Uncharted Waters**: each island rumour shows with its tier in colour, its zone and a short description, in the order of the screen. The best one stands out. A line that could be two rumours, or none, is shown as not recognised, never guessed.
+- **Options → Expedition**: the 20 island rumours, 33 runes of the Remnants and 4 Sagas. Every tier (S to F), name, zone or effect and description can be changed; entries can be deleted, brought back or added. Reset puts back one entry, or the whole section.
+- Only what you change is saved, so a later list never undoes it. It is in the backup of your settings; a backup made before this version leaves your Expedition changes as they are.
+- The tiers come from [ConquestCapped's Expedition tier list](https://conquestcapped.com/guides/path-of-exile-2/expedition-tier-list/); the descriptions are in our own words. Names and zones were checked with the game's files (1.0.1.2.2). For "Somethin' fishy..." and "Bleak and awful...", the guide has the two zones the other way round: here, each tier follows its zone.
+- Read on one real screenshot, in English, 1440 px high, alone and pasted in 16 full screens: both its rumours, every time. The other rumours were tried on pictures made with the game's font, at three sizes: 557 lines of 558 recognised in English, French and Spanish, none wrong. Russian, Korean and Chinese aren't read.
+- The runes and the Sagas are only listed in the options: the screen isn't read for them.
+
 ## 0.3.61
 
 **Fixed: with Alt held, some lines of an item kept the game's colour**
