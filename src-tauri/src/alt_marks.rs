@@ -667,7 +667,7 @@ mod tests {
     /// The user's rule: this feature never sends a key, nor touches the clipboard.
     #[test]
     fn sends_nothing_and_leaves_the_clipboard_alone() {
-        for file in [code(), shipped(include_str!("tooltip.rs"))] {
+        for file in [code(), shipped(include_str!("tooltip.rs")), shipped(include_str!("numbers.rs"))] {
             for never in ["SendInput", "keybd_event", "mouse_event", "PostMessage", "SendMessage", "item_copy", "chat_command", "arboard", "clipboard_win", "GetClipboard", "SetClipboard", "OpenClipboard", "BlockInput", "LRESULT"] {
                 assert!(!file.contains(never), "{never}");
             }

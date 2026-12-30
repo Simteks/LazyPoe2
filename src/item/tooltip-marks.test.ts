@@ -105,6 +105,86 @@ describe("the game's tooltip, checked against the data", () => {
   });
 });
 
+describe("two real items of 30 December 2026, their lines as the game shows them", () => {
+  const cow = (text: string) => ({ ...one(text, null), league: true });
+  const marked = (base: string, list: { lines: string[]; tier: number | null; league?: boolean }[]) => {
+    const read = tooltip(base, list);
+    return { ...read, tiers: read.tiers.map((t, i) => ({ ...t, league: !!list[i]!.league })) };
+  };
+  const texts = (read: ReadTooltip) => knownLines(read, mods, undefined).map((k) => `${k.league ? "CoW " : ""}T${k.tier} ${k.text}`);
+  const sandals = marked("Sekhema Sandals", [
+    cow("57(56-67)% increased Energy Shield"),
+    one("+120(120-139) to maximum Life", 2),
+    one("30% increased Movement Speed", 2),
+    cow("Immune to Chill — Unscalable Value"),
+    one("+41(41-45)% to Fire Resistance", 1),
+    one("+38(36-40)% to Cold Resistance", 2),
+  ]);
+
+  it("Sekhema Sandals: every line, those with the league's mark by their range alone", () => {
+    expect(texts(sandals)).toEqual([
+      "CoW T4 57(56-67)% increased Energy Shield",
+      "T2 +120(120-139) to maximum Life",
+      "T2 30% increased Movement Speed",
+      "CoW T1 Immune to Chill",
+      "T1 +41(41-45)% to Fire Resistance",
+      "T2 +38(36-40)% to Cold Resistance",
+    ]);
+    const rules: ItemRules = { mode: "global", rules: [{ type: "#% increased energy shield", itemClass: "", fair: [4, 4] }, { type: "#% to fire resistance", itemClass: "", good: [1, 3] }] };
+    const marks = tooltipMarks(sandals, mods, rules, COLORS);
+    expect(marks.lines.map((l) => l.color)).toEqual([COLORS.fair, COLORS.good]);
+    // "CoW" is no tier label: never gold. The four others are T1 and T2.
+    expect(marks.labels).toHaveLength(4);
+    expect(marks.missed).toEqual([]);
+  });
+
+  it("Falconer's Jacket: a modifier whose lines the game shows in another order than the data", () => {
+    const jacket = marked("Falconer's Jacket", [
+      one("+37(30-39) to Evasion Rating\n+11(11-12) to maximum Energy Shield\n34(33-38)% increased Evasion and Energy Shield", 2),
+      one("+145(142-161) to Evasion Rating\n+43(43-48) to maximum Energy Shield", 1),
+      one("94(92-100)% increased Evasion and Energy Shield", 2),
+      cow("31.1(29.1-33) Life Regeneration per second"),
+      one("+40(36-40)% to Lightning Resistance", 2),
+      one("+16(16-19)% to Chaos Resistance", 3),
+    ]);
+    expect(knownLines(jacket, mods, undefined).map((k) => [k.league ?? false, k.tier, k.text.split("\n").length])).toEqual([[false, 2, 3], [false, 1, 2], [false, 2, 1], [true, 2, 1], [false, 2, 1], [false, 3, 1]]);
+  });
+
+  it("the three T1 resistances, at every value of their range and none beside it", () => {
+    for (const element of ["Fire", "Cold", "Lightning"]) {
+      const at = (value: number) => found(tooltip("Sekhema Sandals", [one(`+${value}(41-45)% to ${element} Resistance`, 1)]));
+      for (const value of [41, 42, 43, 44, 45]) expect(at(value)).toEqual([`T1 +(41-45)% to ${element} Resistance`]);
+      expect([...at(40), ...at(46)]).toEqual([]);
+    }
+  });
+
+  it("a league's mark: nothing when the range, the text or the mark itself is in doubt", () => {
+    const only = (text: string, base = "Sekhema Sandals", league = true) => texts(marked(base, [{ ...one(text, null), league }])).length;
+    expect(only("57(56-67)% increased Energy Shield")).toBe(1);
+    expect(only("57(56-66)% increased Energy Shield")).toBe(0); // no tier has this range
+    expect(only("77(56-67)% increased Energy Shield")).toBe(0); // out of it
+    expect(only("57% increased Energy Shield")).toBe(0); // not read
+    expect(only("57(56-67)% increased Energy Shield", "Iron Ring")).toBe(0); // not on this base
+    expect(only("57(56-67)% increased Energy Shield", "Sekhema Sandals", false)).toBe(0); // "I", or the cursor
+  });
+
+  it("a league's mark: nothing when two modifiers or two tiers have the same text and range", () => {
+    const own = mods.mods.find((m) => m.text === "(56-67)% increased Energy Shield")!;
+    const twin = { ...mods, generatedAt: "league twin", mods: [...mods.mods, { ...own, id: "twin", type: "Twin" }] } as ModData;
+    expect(knownLines(sandals, twin, undefined).map((k) => k.text)).not.toContain("57(56-67)% increased Energy Shield");
+    // A Reforging modifier never has a tier beside it.
+    expect(texts(marked("Sekhema Sandals", [one("Immune to Chill", 1)]))).toEqual([]);
+  });
+
+  it("a league's mark is never taken for an implicit, nor an implicit for one", () => {
+    const line = "+29(20-30) to Spirit";
+    const mantle = (league: boolean) => marked("Conjurer Mantle", [{ ...one(line, null), league }, one("+128(120-139) to maximum Life", 6)]);
+    expect(knownImplicits(mantle(false), mods, undefined).map((k) => k.text)).toEqual([line]);
+    expect(knownImplicits(mantle(true), mods, undefined)).toEqual([]);
+    expect(texts(mantle(false)).some((t) => t.startsWith("CoW"))).toBe(false);
+  });
+});
+
 describe("a base's own implicit", () => {
   const spirit = (line = "+29(20-30) to Spirit", tier: number | null = null) => tooltip("Conjurer Mantle", [one(line, tier), one("+128(120-139) to maximum Life", 6)]);
   const texts = (read: ReadTooltip) => knownImplicits(read, mods, undefined).map((k) => k.text);

@@ -1,4 +1,13 @@
 # Changelog
+## Unreleased
+
+**Fixed: with Alt held, some lines of an item kept the game's colour**
+
+- Windows' text recognition loses some numbers, whatever the size of the game: "+41(41-45)% to Fire Resistance" was read without its number, so a T1 stayed white. A lost number is now read by the shapes of the game's own digits, in the same single screenshot, and still checked against the game's data.
+- Modifiers of several lines that the game shows in another order than its data (Evasion Rating, Energy Shield, then their %) are recognised.
+- Lines the game marks "CoW" instead of a tier (fractured and Reforging modifiers) take your colour when their text and range are those of one tier of one modifier of this base. Otherwise they stay as they are. The "CoW" label itself never turns gold.
+- Tier labels over a bright background are read more often.
+
 ## 0.3.60
 
 **Price check: one slider for every minimum**

@@ -15,6 +15,7 @@ mod overlay;
 mod overlay_watch;
 mod note_edits;
 mod note_overlay;
+mod numbers;
 mod played;
 mod prices;
 mod saved;
