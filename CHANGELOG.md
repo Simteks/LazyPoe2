@@ -18,6 +18,9 @@
 - The limits set at first are only a starting point, to adjust: they suppose that every modifier is as likely as another, which isn't known.
 - Four colours of their own, beside the table, the same for every profile. Until you change one, it follows the colours of your tier marks.
 - **With Alt held on a rare or magic waystone**, each of these lines takes the same colour on the game's own tooltip, only when its name and its value are read for certain: two looks at the one screenshot must agree, and none disagree. Only waystones have their top read: other items take no longer than before.
+- **Hover a stat to see the lowest and the highest it can be** on a waystone of that tier: with 6 modifiers, with one of them Desecrated, and with as many as yours. It is added up from what each modifier gives in the game's files. Delirium and corruption aren't counted. Revives and monster level come from no modifier: nothing is said of theirs.
+- The first limits were counted again from the same data. One was wrong: Monster Rarity is good from 36%, not 25%. Limits you set yourself don't change. The menu now says where the first ones come from.
+- With a stat's menu open, its hover text shows above it instead of over the boxes.
 - Checked on three saved pictures of real waystones, in English, not in the game itself yet.
 
 ## 0.3.62

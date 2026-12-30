@@ -42,6 +42,10 @@ it("a click on a stat turns the option on and sets its limits, for the profile i
   expect(root.text).toContain("1 brick modifier");
   // Another stat: its menu in place of the first one.
   await click(stats()[1]!);
+  expect(stats()[1]!.props.title).toMatch(/Click: its limits\.\n\n.*\n\u20636 modifiers: {2}0% – 87%/);
+  // The hover text goes above, only while the menu is open under it.
+  expect(stats().map((s) => s.props["data-tip-above"])).toEqual([undefined, "", undefined, undefined, undefined, undefined]);
+  expect(menu()!.text).toContain("only an estimate");
   expect(root.all("div", "stat-menu")).toHaveLength(1);
   await enter(menu()!.all("input")[2]!, "25");
   expect(stats()[1]!.text).toBe("★Item Rarity+25%");

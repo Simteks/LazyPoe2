@@ -22,13 +22,14 @@ export type StatMark = (typeof STAT_MARKS)[number];
 export const STAT_ICONS: Record<StatMark, string> = { brick: "⛔", danger: "⚠", best: "★", good: "☆" };
 
 /**
- * The limits of a profile that changed none: about the best quarter and the best tenth of all the ways to have six
- * modifiers, as if each were as likely, which nobody knows. Somewhere to start from, not the truth.
+ * The limits of a profile that changed none: the best quarter and the best tenth of all the ways to have six
+ * modifiers at tier 11 or more, as if each were as likely, which nobody knows. Somewhere to start from, not the
+ * truth. Counted again by waystone-range.test.ts from src/data/waystone-stats.json.
  */
 export const DEFAULT_LIMITS: Partial<Record<WaystoneStat, { good: number; best: number }>> = {
   itemRarity: { good: 38, best: 43 },
   packSize: { good: 21, best: 25 },
-  monsterRarity: { good: 25, best: 43 },
+  monsterRarity: { good: 36, best: 43 },
   effectiveness: { good: 28, best: 31 },
   dropChance: { good: 100, best: 105 },
 };

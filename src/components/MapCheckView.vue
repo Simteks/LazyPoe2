@@ -10,7 +10,8 @@ import { knownStat } from "../item/french";
 import type { ParsedItem } from "../item/parser";
 import type { MapCheck, StatColors, StatMarks } from "../settings";
 import { activeProfile, mapLines, mapSummary, markCount, nextMark, withMark, withProfile, type MapLine } from "../item/map-check";
-import { marksOf, STAT_ICONS, statMarkCount, STATS, summaryStat, withStat, withStats, type StatMark, type WaystoneStat } from "../item/waystone-stats";
+import { DEFAULT_LIMITS, marksOf, STAT_ICONS, statMarkCount, STATS, summaryStat, withStat, withStats, type StatMark, type WaystoneStat } from "../item/waystone-stats";
+import { rangeTooltip } from "../item/waystone-range";
 import StatLimits from "./StatLimits.vue";
 
 const props = defineProps<{ item: ParsedItem; check: MapCheck; colors: Required<StatColors> }>();
@@ -20,7 +21,7 @@ const profile = computed(() => activeProfile(props.check));
 const lines = computed(() => mapLines(props.item, profile.value, (line) => knownStat(line, modData, props.item)));
 const statsOn = computed(() => !!props.check.stats?.enabled);
 /** The waystone's top; a line that isn't a stat it shows today ("Waystone Tier") has no key. */
-const summary = computed(() => mapSummary(props.item).map((s) => ({ ...s, ...(({ key, mark }) => ({ key, mark }))(summaryStat(s, statsOn.value ? profile.value : undefined) ?? { key: undefined, mark: undefined }) })));
+const summary = computed(() => mapSummary(props.item).map((s) => ({ ...s, ...(({ key, mark, value }) => ({ key, mark, title: key && [statTitle(mark), rangeTooltip(props.item, key, value)].filter(Boolean).join("\n\n") }))(summaryStat(s, statsOn.value ? profile.value : undefined) ?? { key: undefined, mark: undefined, value: 0 }) })));
 const marked = (mark: "brick" | "danger") => lines.value.filter((l) => l.mark === mark).length + summary.value.filter((s) => s.mark === mark).length;
 const bricks = computed(() => marked("brick"));
 const dangers = computed(() => marked("danger"));
@@ -75,13 +76,14 @@ onMounted(() => nextTick(() => emit("layout")));
 
     <div v-if="summary.length" class="pane summary">
       <template v-for="s in summary" :key="s.label">
-        <button v-if="s.key" type="button" class="stat" :class="{ marked: s.mark, open: open === s.key }" :style="s.mark && { '--mark': colors[s.mark], ...tintOf(colors[s.mark]) }" :title="statTitle(s.mark)" :aria-expanded="open === s.key" @click="toggle(s.key)">
+        <button v-if="s.key" type="button" class="stat" :class="{ marked: s.mark, open: open === s.key }" :style="s.mark && { '--mark': colors[s.mark], ...tintOf(colors[s.mark]) }" :title="s.title" :data-tip-above="open === s.key ? '' : undefined" :aria-expanded="open === s.key" @click="toggle(s.key)">
           <span class="icon">{{ s.mark ? STAT_ICONS[s.mark] : "" }}</span><span class="label">{{ s.label }}</span><span class="value">{{ s.value }}</span>
         </button>
         <div v-else class="stat"><span class="icon"></span><span class="label">{{ s.label }}</span><span class="value">{{ s.value }}</span></div>
         <div v-if="s.key && open === s.key" class="stat-menu">
           <label class="switch"><input type="checkbox" :checked="statsOn" @change="emit('change', withStats(check, { enabled: !statsOn }))" /> {{ t("Colour a waystone's stats by their values") }}</label>
           <StatLimits v-if="statsOn" named :name="s.label" :marks="marksOf(profile, s.key)" :percent="isPercent(s.key)" @change="setStat(s.key, $event)" />
+          <p v-if="statsOn && s.key in DEFAULT_LIMITS" class="from">{{ t("The first limits are only an estimate, from every possible set of 6 modifiers: change them as you like.") }}</p>
         </div>
       </template>
     </div>
@@ -125,6 +127,7 @@ button.stat:hover:not(:disabled), button.stat.open { background: var(--btn); }
 .stat.marked { background: rgba(var(--tint-r), var(--tint-g), var(--tint-b), 0.14); }
 .stat.marked :is(.label, .value, .icon) { color: var(--mark); font-weight: 600; }
 .stat-menu { grid-column: 1 / -1; display: grid; gap: 0.45em; margin: 0.1em 0 0.35em; padding: 0.45em 0.7em; border-radius: 5px; background: var(--raised); }
+.from { margin: 0; color: var(--muted); font-size: calc(var(--u) * 0.85); }
 .switch { display: flex; align-items: center; gap: 0.5em; }
 .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15em; }
 .lines button { display: flex; gap: 0.5em; align-items: baseline; width: 100%; padding: 0.3em 0.7em; border-radius: 5px; background: var(--pane); color: var(--current-mods); font-weight: 400; font-size: calc(var(--u) * 0.94); text-align: left; }
