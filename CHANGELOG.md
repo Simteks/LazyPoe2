@@ -1,4 +1,13 @@
 # Changelog
+## Unreleased: comparison
+
+**Comparison: a changed line is green when it is better, red when it is worse**
+
+- "Compare with my item" in the price check, and the comparison with your saved gear: "+3% (was 36%)" was always yellow. It is now green or red, in every game language.
+- The direction comes from the game's own tiers, not from the sign: less "Ignite Duration on you" or fewer "Flask Charges used" is green. A modifier without tiers is judged only when it is a plain gain, and a tablet's only when it gives more of a reward or an optional reward (waystones, Shrines, gold, Tribute…).
+- It keeps its usual colour when LazyPoe2 can't be sure: waystone modifiers, a tablet's harder monsters, trade-offs, "Adds 10 to 20" when one number rises and the other falls, and lines the game's data doesn't know.
+- A colour judges one line, not the whole item. The sentence under the comparison says so.
+- Tested with sample items, not in the game itself yet.
 
 ## Unreleased
 

@@ -203,7 +203,7 @@ const openListing = (l: Listing) => openUrl(tradeUrl(sellerQuery(props.query(), 
               <b>{{ t("Not compared: lines of your item LazyPoe2 doesn't recognise. A gain above can be one of them.") }}</b>
               <p v-for="(line, i) in c.unread" :key="i">{{ line }}</p>
             </div>
-            <p class="manual">{{ t("The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Nothing here says which one is better for your character.") }}</p>
+            <p class="manual">{{ t("The difference is this listing − your item. Defences and DPS are those at 20% quality while the item can still be improved. Under Changes, green is better, red is worse, and any other colour means LazyPoe2 can't tell. This is about one line at a time: nothing here says which item is better for your character.") }}</p>
           </ItemCompare>
         </div>
       </td>

@@ -738,7 +738,7 @@ onUnmounted(() => headObserver.disconnect());
       v-if="comparing && mine" class="pane" :here="t('This item')" :mine="t('Mine: {name}', { name: mine.name || mine.baseType })"
       :scores="score && mineScore ? { here: score.total, mine: mineScore.total } : undefined" :rows="compareRows" :effects="effectRows"
     >
-      <p v-if="effectRows.length" class="manual">{{ t("Changes show This item − Mine, not whether an effect is better. No character DPS or recovery is inferred.") }}</p>
+      <p v-if="effectRows.length" class="manual">{{ t("Changes show This item − Mine. Green is better, red is worse, and any other colour means LazyPoe2 can't tell. This is about one line at a time, not the whole item. No character DPS or recovery is inferred.") }}</p>
       <p v-if="!compareRows.length && !effectRows.length && !mineScore" class="effect">{{ t("Nothing to compare on these two items.") }}</p>
       <p class="manual">{{ t(MANUAL) }}</p>
     </ItemCompare>
