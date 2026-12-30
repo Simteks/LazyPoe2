@@ -260,6 +260,8 @@ const settings = {
   itemCheck: {
     enabled: true,
     showScore: params.get("score") !== "0",
+    // &shares=1: how close each modifier is to its best roll.
+    showShares: params.get("shares") === "1",
     compare: true,
     levels: ((params.get("levels") ?? "0,300,420").split(",").map(Number) as number[]).map((min, i, all) => ({
       min: i ? min : null,

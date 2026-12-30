@@ -1103,6 +1103,7 @@ async function searchTrade() {
       :show-chances="settings?.showChances"
       :rules="profileRules(settings)"
       :score-levels="settings?.itemCheck?.showScore && !scoreSkipped(item, settings.itemCheck.scoreSkip) ? settings?.itemCheck?.levels : undefined"
+      :show-shares="settings?.itemCheck?.enabled !== false && !!settings?.itemCheck?.showShares"
       :my-gear="settings?.myGear"
       :item-text="itemText"
       :compare-now="compareNow"

@@ -1,6 +1,14 @@
 # Changelog
 ## Unreleased
 
+**Item check: how close each modifier is to its best roll**
+
+- New option in **Options → Item check**, off by default: a small percentage beside each prefix and suffix, its value divided by the best one possible on that base, all tiers together. +118 to maximum Life on boots that can have 159 is 74%. Hover it for the detail.
+- When the item's level is too low for the best tier, the best stays the same and the hover text adds what this level allows. Hybrids and "Adds x to y" show the average of their values, each one in the hover text. A number that never changes isn't counted.
+- The gear score and its points don't change.
+- No percentage when the best roll isn't known for sure: uniques, implicits, waystones, tablets, relics, coins, modifiers or ranges the data doesn't have (some items from before a patch), values outside their tier's range (Sanctified, for example), and the few modifiers whose better direction isn't certain, such as costs converted from Mana to Life. A Desecrated-only modifier is compared with the Desecrated ones. A catalyst changes nothing: the game copies the value without its bonus.
+- The texts of the Expedition options and of its overlay are now translated in every language. The descriptions of the list stay in English.
+
 **Expedition: tiers and descriptions, on Uncharted Waters and in the options**
 
 - **Alt + B on the Atlas' Uncharted Waters**: each island rumour shows with its tier in colour, its zone and a short description, in the order of the screen. The best one stands out. A line that could be two rumours, or none, is shown as not recognised, never guessed.

@@ -186,6 +186,8 @@ export interface Settings {
     enabled: boolean;
     /** The item's gear score and verdict above its modifiers (when a rule has points). */
     showScore: boolean;
+    /** Each modifier's share of the best roll possible on its base, beside its points; off by default. */
+    showShares?: boolean;
     /** "This is my gear" and "Compare" buttons on equipment. */
     compare: boolean;
     /** Verdicts, worst first: a score from `min` to `max` (null: no limit) gets this label. */

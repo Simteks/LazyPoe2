@@ -39,6 +39,12 @@ const features = computed<Feature[]>(() => {
       text: "Each modifier's tier is worth points, added up with a verdict. An unfinished item also shows its potential: the score it would have with its free slots filled as well as the others. Points and verdicts are yours to change in Options → Item check.",
     },
     {
+      icon: "search",
+      name: "How close to the best roll",
+      noKey: true,
+      text: "Optional, off by default: beside each modifier, a small percentage tells how close its value is to the best one possible on that base, all tiers together. A poor T1 and a perfect T1 no longer look the same. Turn it on in Options → Item check.",
+    },
+    {
       icon: "coins",
       name: "Price check",
       key: keys?.tradeSearch,

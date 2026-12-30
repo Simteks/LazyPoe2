@@ -529,6 +529,8 @@ pub struct ItemCheck {
     pub enabled: bool,
     /// The item's gear score and verdict above its modifiers (when a rule has points).
     pub show_score: bool,
+    /// Each modifier's share of the best roll possible on its base, beside its points.
+    pub show_shares: bool,
     /// "Set as my gear" and "Compare" buttons on equipment.
     pub compare: bool,
     /// Verdicts, worst first: a score from `min` to `max` (either empty: no limit) gets this label.
@@ -617,6 +619,7 @@ impl Default for ItemCheck {
         Self {
             enabled: true,
             show_score: true,
+            show_shares: false,
             compare: true,
             levels: vec![
                 level(None, Some(300.0), "Bad gear", "#ff8a8a", "dim"),
@@ -1421,6 +1424,14 @@ mod tests {
         assert!(!s.quit_with_game);
         assert!(s.overlay.two_columns);
         assert_eq!(s.text_colors.can_roll, TextColors::default().can_roll);
+    }
+
+    #[test]
+    fn shares_of_the_best_roll_are_off_until_asked_for_and_kept() {
+        let saved: ItemCheck = serde_json::from_str(r#"{"showScore":true}"#).unwrap();
+        assert!(!saved.show_shares && !ItemCheck::default().show_shares);
+        let on: ItemCheck = serde_json::from_str(r#"{"showShares":true}"#).unwrap();
+        assert_eq!(serde_json::to_value(&on).unwrap()["showShares"], true);
     }
 
     #[test]
