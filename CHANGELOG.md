@@ -1,4 +1,15 @@
 # Changelog
+## Unreleased
+
+**Expedition: tiers and descriptions, on Uncharted Waters and in the options**
+
+- **Alt + B on the Atlas' Uncharted Waters**: each island rumour shows with its tier in colour, its zone and a short description, in the order of the screen. The best one stands out. A line that could be two rumours, or none, is shown as not recognised, never guessed.
+- **Options → Expedition**: the 20 island rumours, 33 runes of the Remnants and 4 Sagas. Every tier (S to F), name, zone or effect and description can be changed; entries can be deleted, brought back or added. Reset puts back one entry, or the whole section.
+- Only what you change is saved, so a later list never undoes it. It is in the backup of your settings; a backup made before this version leaves your Expedition changes as they are.
+- The tiers come from [ConquestCapped's Expedition tier list](https://conquestcapped.com/guides/path-of-exile-2/expedition-tier-list/); the descriptions are in our own words. Names and zones were checked with the game's files (1.0.1.2.2). For "Somethin' fishy..." and "Bleak and awful...", the guide has the two zones the other way round: here, each tier follows its zone.
+- Read on one real screenshot, in English, 1440 px high, alone and pasted in 16 full screens: both its rumours, every time. The other rumours were tried on pictures made with the game's font, at three sizes: 557 lines of 558 recognised in English, French and Spanish, none wrong. Russian, Korean and Chinese aren't read.
+- The runes and the Sagas are only listed in the options: the screen isn't read for them.
+
 ## 0.3.61
 
 **Fixed: with Alt held, some lines of an item kept the game's colour**

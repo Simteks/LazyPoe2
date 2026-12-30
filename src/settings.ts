@@ -179,6 +179,8 @@ export interface Settings {
   showChances: boolean;
   /** Map check: waystone and tablet modifiers marked dangerous or wanted, by profile (build). */
   mapCheck: MapCheck;
+  /** Expedition tiers and descriptions the user changed, added or deleted, by entry (expedition.ts). */
+  expedition: import("./item/expedition").ExpeditionEdits;
   /** Item check: modifiers coloured by the build profile's tier rules. */
   itemCheck: {
     enabled: boolean;

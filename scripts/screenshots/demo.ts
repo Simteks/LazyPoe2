@@ -310,6 +310,10 @@ const settings = {
     : params.get("marks")
     ? { enabled: true, active: 0, profiles: [{ name: "Ranger", brick: ["monsters deal #% of damage as extra fire"], danger: ["players are periodically cursed with elemental weakness"], wanted: ["#% increased monster damage"] }, { name: "Witch", danger: [], wanted: [] }] }
     : { enabled: true, active: 0, profiles: [{ name: "Default", danger: [], wanted: [] }] },
+  // &expedition=1: a tier and a text changed, an entry deleted, one added.
+  expedition: (params.get("expedition")
+    ? { "rumour:stardrinker": { tier: "S", text: "My favourite: always worth the trip." }, "rumour:endless-cliffs": { removed: true }, "own-1": { kind: "rumour", name: "A rumour of my own...", detail: "Some island", tier: "C", text: "What I think of it." } }
+    : {}) as Record<string, object>,
   screenRead: true,
   screenReadFollow: true,
   screenReadInterval: 2,

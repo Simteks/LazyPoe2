@@ -467,6 +467,29 @@ pub struct ValueMark {
     pub points: Option<f64>,
 }
 
+/// What the user changed in an entry of the Expedition list (src/item/expedition.ts), or a whole entry of
+/// their own. Only what differs from the list that comes with the app is kept, so a newer list still
+/// updates the rest.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ExpeditionEdit {
+    /// "rumour", "rune" or "saga": an entry the user added.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// The zone of a rumour, the effect of a rune.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tier: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// An entry of the app's list the user deleted.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub removed: Option<bool>,
+}
+
 /// Colours on the game's own advanced tooltip, while Alt is held.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -834,6 +857,8 @@ pub struct Settings {
     pub item_check: ItemCheck,
     /// The user's own gear, saved by hand from a copy in game (slot → item text), to compare with.
     pub my_gear: std::collections::HashMap<String, String>,
+    /// The user's changes to the Expedition tiers and descriptions, by entry id.
+    pub expedition: std::collections::BTreeMap<String, ExpeditionEdit>,
     /// Chat commands (F5 = /hideout): one press sends one command, once. Off until the user
     /// turns them on.
     pub chat_commands: bool,
@@ -903,6 +928,7 @@ impl Default for Settings {
             map_check: MapCheck::default(),
             item_check: ItemCheck::default(),
             my_gear: Default::default(),
+            expedition: Default::default(),
             chat_commands: false,
             played_command: false,
             custom_commands: Vec::new(),
@@ -1613,6 +1639,29 @@ mod update_tests {
         assert_eq!(s.last_seen_version, "0.3.26");
         apply_changes(&mut s, json!({"optionsHidden": []})).unwrap();
         assert!(s.options_hidden.is_empty());
+    }
+
+    #[test]
+    fn expedition_changes_are_kept_field_by_field_after_a_restart() {
+        let dir = std::env::temp_dir().join(format!("lazypoe2-expedition-{}", std::process::id()));
+        let path = dir.join("settings.json");
+        // Settings from before the list could be changed.
+        let mut s: Settings = serde_json::from_value(json!({"language": "fr"})).unwrap();
+        assert!(s.expedition.is_empty());
+        apply_changes(&mut s, json!({"expedition": {"rumour:stardrinker": {"tier": "S"}, "rune:rage": {"removed": true}, "own-1": {"kind": "rune", "name": "Gasp", "tier": "B"}}})).unwrap();
+        // Another field, from another window: the first one stays. An emptied description isn't the original one.
+        apply_changes(&mut s, json!({"expedition": {"rumour:stardrinker": {"text": ""}}})).unwrap();
+        write_settings(&path, &s).unwrap();
+        let mut s = read_settings(&path).unwrap();
+        assert_eq!(serde_json::to_value(&s.expedition).unwrap(), json!({
+            "own-1": {"kind": "rune", "name": "Gasp", "tier": "B"}, "rumour:stardrinker": {"tier": "S", "text": ""}, "rune:rage": {"removed": true},
+        }));
+        // One field, one entry, then everything back to the original.
+        apply_changes(&mut s, json!({"expedition": {"rumour:stardrinker": {"tier": null}, "rune:rage": null}})).unwrap();
+        assert_eq!(serde_json::to_value(&s.expedition).unwrap(), json!({"own-1": {"kind": "rune", "name": "Gasp", "tier": "B"}, "rumour:stardrinker": {"text": ""}}));
+        apply_changes(&mut s, json!({"expedition": null})).unwrap();
+        assert!(s.expedition.is_empty());
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

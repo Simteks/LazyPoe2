@@ -21,6 +21,7 @@ import AdvancedTrading from "../components/AdvancedTrading.vue";
 import type { ItemStart } from "../item/advanced-trade";
 import TradePanel from "../components/TradePanel.vue";
 import ScreenReadView from "../components/ScreenReadView.vue";
+import ExpeditionView from "../components/ExpeditionView.vue";
 import MapCheckView from "../components/MapCheckView.vue";
 import { isMapItem } from "../item/map-check";
 import { editMapCheck, mapProfile, profileRules, saveProfileRules } from "../profiles";
@@ -138,11 +139,11 @@ const mapView = ref(false);
 const isMap = computed(() => !!item.value && isMapItem(item.value) && settings.value?.mapCheck?.enabled !== false);
 /** A screen read shown (the screen read shortcut), over the item. */
 let ocrRevision = 0;
-const screenRead = ref<{ lines: ScreenLine[]; error: string | null; /** Recognised by another window. */ unique?: string } | null>(null);
+const screenRead = ref<{ lines: ScreenLine[]; error: string | null; /** Recognised by another window. */ unique?: string; /** Uncharted Waters: every read of each rumour. */ rumours?: string[][] } | null>(null);
 /** The options on screen, left and right: the window opens beside them, until the user moves it. */
 let avoid: [number, number] | undefined;
 /** Pinned on a screen read: a later one is sent to this window, even once checks go to another. */
-const keepsScreenRead = computed(() => pinned.value && !!screenRead.value);
+const keepsScreenRead = computed(() => pinned.value && !!screenRead.value && !screenRead.value.rumours);
 watch(keepsScreenRead, (on) => invoke("keep_screen_list", { on }).catch(() => {}));
 /**
  * Colours with Alt in a language of the game never tried: said once, the first time they are used there (alt_marks.rs).
@@ -586,7 +587,7 @@ onMounted(async () => {
     }),
   );
   unlisteners.push(
-    await listen<{ lines: ScreenLine[]; error: string | null; window: string; auto: boolean; session: number }>("screen-read", async ({ payload }) => {
+    await listen<{ lines: ScreenLine[]; error: string | null; window: string; auto: boolean; session: number; rumours?: { rows: string[][]; sides: [number, number] } | null }>("screen-read", async ({ payload }) => {
       if (!forMe(payload.window)) return;
       const revision = ocrRevision;
       // Read again by itself (the page changed): new labels, or none; never the panel.
@@ -597,6 +598,12 @@ onMounted(async () => {
       // The game's Currency tab: its prices are already there, or about to be.
       if (stashRead?.session === payload.session && (await stashRead.shown)) return;
       if (revision !== ocrRevision) return;
+      // The Atlas' Uncharted Waters (expedition.rs): the island rumours. Before the prices, as it names a priced item too.
+      if (payload.rumours) {
+        avoid = payload.rumours.sides;
+        showScreenRead({ lines: payload.lines, error: null, rumours: payload.rumours.rows }, payload.session);
+        return;
+      }
       // Priced items on screen (the Runeshape tome's runes…): their prices beside each line,
       // over the game, instead of this panel.
       if (await showPriceLabels(payload.lines, false, payload.session)) return;
@@ -609,12 +616,7 @@ onMounted(async () => {
         avoid = besideOptions(matches);
       } else if (await showTierLabels(payload.lines, payload.session)) return;
       if (revision !== ocrRevision) return;
-      if (notice.value) notice.value.alone = false;
-      screenRead.value = { lines: payload.lines, error: payload.error };
-      tradeMode.value = false;
-      craftView.value = tradingView.value = false;
-      error.value = null;
-      show(false, payload.session);
+      showScreenRead({ lines: payload.lines, error: payload.error }, payload.session);
     }),
   );
   // The first press as fast as the next ones: the modifiers are made ready in small steps, once the start is over.
@@ -865,6 +867,15 @@ function besideOptions(matches: TierMatch[]): [number, number] {
   return [Math.round(middle - half), Math.round(middle + half)];
 }
 
+/** The panel of a screen read, instead of what this window showed. */
+function showScreenRead(read: NonNullable<typeof screenRead.value>, session: number) {
+  if (notice.value) notice.value.alone = false;
+  screenRead.value = read;
+  tradeMode.value = false;
+  craftView.value = tradingView.value = false;
+  error.value = null;
+  show(false, session);
+}
 /** Back from a screen read: the item again, or nothing to show. */
 async function closeScreenRead() {
   screenRead.value = null;
@@ -1017,8 +1028,9 @@ async function searchTrade() {
       <button :class="{ active: !mapView && !tradeMode && !advancedView }" @click="showTab('craft')">{{ t("Crafting") }}</button>
       <button v-if="tradeable" :class="{ active: !mapView && tradeMode && !advancedView }" @click="showTab('price')">{{ t("Price") }}</button>
     </nav>
+    <ExpeditionView v-if="screenRead?.rumours" :rows="screenRead.rumours" :edits="settings?.expedition" :back="!!item" @back="closeScreenRead" @layout="onLayout" />
     <ScreenReadView
-      v-if="screenRead"
+      v-else-if="screenRead"
       :lines="screenRead.lines"
       :error="screenRead.error"
       :item="tierItem"

@@ -187,6 +187,17 @@ const sections = computed<Section[]>(() => {
       ].map((step) => t(step, { key: keyLabel(k?.screenRead), mod })),
     },
     {
+      icon: "map",
+      title: "Expedition",
+      key: s?.screenRead ? k?.screenRead : undefined,
+      steps: [
+        "Open Uncharted Waters on the Atlas and press {key}: each island rumour shows with its tier, its zone and its description, and the best one stands out. Each press reads the screen once and sends nothing to the game. It needs the screen read, in Options → Experimental.",
+        "Options → Expedition lists the rumours, the runes of the Remnants and the Sagas. Choose a tier in the coloured list, press Edit for the name and the texts, delete an entry or add your own. Reset puts one entry back, “Reset the whole section” all of them.",
+        "“Rumour not recognised” means that the line could be two rumours, or none: LazyPoe2 doesn't guess. A rumour you add or rename is recognised by its name: write it as the game does.",
+        "Seen on one real screenshot, in English. French and Spanish rumours were only tried on made-up pictures. Russian, Korean and Chinese ones aren't read.",
+      ].map((step) => t(step, { key: keyLabel(k?.screenRead) })),
+    },
+    {
       icon: "eye",
       title: "Colours on the game's tooltip",
       discord: true,

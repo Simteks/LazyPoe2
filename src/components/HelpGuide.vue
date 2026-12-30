@@ -74,6 +74,13 @@ const features = computed<Feature[]>(() => {
       noKey: true,
       text: "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build.",
     },
+    {
+      icon: "map",
+      name: "Expedition",
+      key: s?.screenRead ? keys?.screenRead : undefined,
+      noKey: !s?.screenRead,
+      text: "Uncharted Waters, on the Atlas: the tier, the zone and a short description of each island rumour, read on screen when you press the key. In Options → Expedition, the rumours, the runes of the Remnants and the Sagas: change every tier and text, delete some, add your own. Experimental: a rumour that isn't certain is said not to be recognised.",
+    },
     !!s?.screenRead && {
       icon: "eye",
       name: "Screen read",
