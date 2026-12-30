@@ -10,6 +10,13 @@
 - A gem whose name or level can't be read for certain has no button, and says why.
 - Not tried in the game itself yet.
 
+**Fixed: with Alt held, "no tier seen" on an item whose tiers were on screen**
+
+- With the mouse on the item, the tooltip's sides are found from its title. When the edge of an inventory cell came right at the height of the title's last line, it passed for a longer title: the tiers were then looked for beside the tooltip, and nothing was coloured. It depended on where the tooltip opened, not on the item or on the delay.
+- The right side is now checked against the middle of the item's name, which the game always centres.
+- **Delay before reading the tooltip**: a value typed there is now saved while you type. It was only saved once you left the box, so going back to the game to try it could lose it. The delay itself stays at 50 ms by default.
+- Checked on saved pictures of the game at 1440p and 4K. At 1080p, the tiers were only checked on pictures made smaller, not on a real one.
+
 **Map check: a waystone's own stats, marked by their value** (idea and first code by Crystilac)
 
 - Monster level, revives, item rarity, pack size, monster rarity, monster effectiveness and waystone drop chance can be clicked in the map check, like the modifiers. A small menu opens in place: **Good from**, **Best from**, and a range for dangerous and for brick, such as brick at 0 revives. An empty end of a range has no limit; good or best at 0 or empty is never.

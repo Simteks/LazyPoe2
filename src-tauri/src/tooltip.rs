@@ -257,10 +257,12 @@ fn banded(image: &Image, s: f32) -> Vec<(Corner, u8)> {
             } else if from >= 0 && (x == image.width || x - last > gap) {
                 let (l, r) = (from, last + 1);
                 from = -1;
-                if !(300.0 * s..=1300.0 * s).contains(&((r - l) as f32)) || seen * 100 < (r - l) * 92 {
+                if ((r - l) as f32) < 300.0 * s || seen * 100 < (r - l) * 92 {
                     continue;
                 }
-                let Some(top) = band_top(&level, (l, r), y, s) else { continue };
+                let fits = |(l, r): (i32, i32)| (r - l) as f32 <= 1300.0 * s;
+                let whole = if fits((l, r)) { band_top(&level, (l, r), y, s).map(|top| (top, (l, r))) } else { None };
+                let Some((top, (l, r))) = whole.or_else(|| band_within(&level, (l, r), y, s)).filter(|&(_, sides)| fits(sides)) else { continue };
                 let (l, r) = if one_line(y - top, s) { band_sides(image, (l, r), top, s) } else { (l, r) };
                 // Several lines of the same band: the fullest.
                 match bands.iter_mut().find(|b| (b.1 - top).abs() <= near && b.0 < r && b.2 > l) {
@@ -310,6 +312,70 @@ fn band_top(level: &impl Fn(i32, i32) -> u8, (l, r): (i32, i32), y: i32, s: f32)
         let all = middle.len();
         middle.filter(|&x| level(x, row) >= 90).count() * 100 >= all * 92
     })
+}
+
+/// The same, when a line of the game behind goes on from the band's last one, far past its side (the edge of
+/// an inventory's cell, for one): the band is no wider than its first line. With its sides.
+fn band_within(level: &impl Fn(i32, i32) -> u8, (l, r): (i32, i32), y: i32, s: f32) -> Option<(i32, (i32, i32))> {
+    let (end, gap, least) = ((40.0 * s) as i32, (8.0 * s) as i32, (300.0 * s) as i32);
+    ((y - (95.0 * s) as i32).max(0)..y - (36.0 * s) as i32).find_map(|row| {
+        let (mut from, mut last) = (-1, 0);
+        for x in l..=r {
+            if x < r && level(x, row) >= 90 {
+                if from < 0 {
+                    from = x;
+                }
+                last = x;
+            } else if from >= 0 && (x == r || x - last > gap) {
+                let sides = (if from - l > end { from } else { l }, if r - last > end { last + 1 } else { r });
+                if last - from >= least && sides != (l, r) && band_top(level, sides, y, s) == Some(row) {
+                    // A rare item's is too dark to be seen here over its corners, 37 px wide.
+                    let corner = if one_line(y - row, s) { 0 } else { (37.0 * s) as i32 };
+                    return Some((row, (if sides.0 > l { (from - corner).max(l) } else { l }, if sides.1 < r { (last + 1 + corner).min(r) } else { r })));
+                }
+                from = -1;
+            }
+        }
+        None
+    })
+}
+
+/// The same band with its right side as far from the middle of its title as its left one: the game centres the
+/// title, whereas what is seen of that side also depends on the game behind. None: no title, or already there.
+fn centred(image: &Image, (l, t, r, b): Corner, title_lines: u8, s: f32) -> Option<Corner> {
+    let px = |v: f32| (v * s).round() as i32;
+    let rows = (t + px(12.0)).max(0)..(t + px(if title_lines == 1 { 44.0 } else { 74.0 })).min(image.height);
+    // The widest group of columns with its colour: the ornaments at both ends are apart from the letters.
+    let (mut widest, mut from, mut last) = ((0, 0), -1, 0);
+    let to = r.min(image.width);
+    for x in l.max(0)..=to {
+        let ink = x < to && rows.clone().any(|y| title_ink(rgb(image, x, y)) == Some(title_lines));
+        if ink {
+            if from < 0 {
+                from = x;
+            }
+            last = x;
+        } else if from >= 0 && (x == to || x - last > px(28.0)) {
+            if last - from > widest.1 - widest.0 {
+                widest = (from, last);
+            }
+            from = -1;
+        }
+    }
+    let right = widest.0 + widest.1 + 1 - l;
+    (widest.1 > 0 && (300.0 * s..=1320.0 * s).contains(&((right - l) as f32)) && (right - r).abs() > px(4.0)).then_some((l, t, right, b))
+}
+
+/// The colour of a title's letters: 2 for a rare item's, in two lines, 1 for a magic one's, in one.
+fn title_ink((red, green, blue): (i32, i32, i32)) -> Option<u8> {
+    if red.max(green).max(blue) < 170 {
+        None
+    } else if red - green < 45 && green >= 160 && red - blue >= 70 {
+        Some(2)
+    } else {
+        // Paler, nearly white, while the game highlights the tooltip.
+        (blue - red >= 48).then_some(1)
+    }
 }
 
 /// This part of the image as it is.
@@ -695,15 +761,14 @@ fn may_have_tiers(image: &Image, (l, t, r, _): Corner, title_lines: u8, s: f32) 
     for y in (t + px(12.0)).max(0)..bottom.min(image.height) {
         // Without the ornaments at both ends.
         for x in (l + px(100.0)).max(0)..(r - px(100.0)).min(image.width) {
-            let (red, green, blue) = rgb(image, x, y);
+            let here = rgb(image, x, y);
             all += 1;
-            if red.max(green).max(blue) < 170 {
-                continue;
+            bright += i32::from(here.0.max(here.1).max(here.2) >= 170);
+            match title_ink(here) {
+                Some(2) => rare += 1,
+                Some(_) => magic += 1,
+                None => {}
             }
-            bright += 1;
-            rare += i32::from(red - green < 45 && green >= 160 && red - blue >= 70);
-            // Paler, nearly white, while the game highlights the tooltip.
-            magic += i32::from(blue - red >= 48);
         }
     }
     // A few letters on a dark band: the gold plate of a panel's title ("Inventory") is bright all over.
@@ -720,6 +785,17 @@ pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, Missing>
     bands.retain(|&(band, _)| away(band) as f32 <= REACH * s);
     let mut seen = format!("{all} title band(s), {} near the mouse", bands.len());
     let mut found = with_tiers(image, bands.iter().map(|b| b.0).collect(), s);
+    if found.is_empty() {
+        // The tier column is looked for from the right side: a line of the game behind may have moved it.
+        for (band, lines) in &mut bands {
+            if may_have_tiers(image, *band, *lines, s)
+                && let Some(place) = centred(image, *band, *lines, s)
+            {
+                *band = place;
+            }
+        }
+        found = with_tiers(image, bands.iter().map(|b| b.0).collect(), s);
+    }
     for ((_, top, _, bottom), tiers) in &mut found {
         let end = end_of_tiers(tiers);
         tiers.retain(|t| t.y <= end);
@@ -1021,6 +1097,44 @@ mod tests {
             assert!((l - (left - 5)).abs() <= 3 && (t - (top - 3)).abs() <= 1 && (r - (left + 835 + 5)).abs() <= 3, "{found:?}");
             // No tier in it: not an advanced tooltip.
             assert!(find(&image, (left - 60, top + 200), 1.0).is_err());
+        }
+    }
+
+    /// The edge of an inventory's cell at the height of the band's last line goes on from it, for a cell or a whole panel:
+    /// the tier column was looked for out there, and nothing was coloured ("no tier seen").
+    #[test]
+    fn a_line_of_the_game_beside_the_band_does_not_move_the_tier_column() {
+        let (left, top, right) = (330, 150, 1165);
+        for (from, to) in [(left, right + 45), (left, 1400), (0, right), (0, 1400)] {
+            let mut image = with_band(left, top, right - left, false);
+            let mut paint = |(l, t, r, b): Corner, step: usize, (red, green, blue): (u8, u8, u8)| {
+                for y in t..b {
+                    for x in (l..r).step_by(step) {
+                        let i = ((y * image.width + x) * 4) as usize;
+                        image.pixels[i..i + 3].copy_from_slice(&[blue, green, red]);
+                    }
+                }
+            };
+            // The first line is dark over the round corners.
+            paint((left, top, left + 37, top + 1), 1, (60, 50, 30));
+            paint((right - 37, top, right, top + 1), 1, (60, 50, 30));
+            for (l, r) in [(from, left), (right, to)] {
+                paint((l, top + 74, r, top + 77), 1, (45, 40, 31));
+                paint((l, top + 77, r, top + 82), 1, (9, 9, 9));
+            }
+            // A title in its middle, and "T1" in the column.
+            let middle = (left + right) / 2;
+            paint((middle - 100, top + 20, middle + 101, top + 40), 5, (255, 255, 119));
+            let (side, foot) = (right + 5 - 14, 310);
+            for (n, v) in DIGITS[1].grey.iter().enumerate() {
+                let (x, y) = (side - 8 + n as i32 % 8, foot - 12 + n as i32 / 8);
+                paint((x, y, x + 1, y + 1), 1, (*v, *v, *v));
+            }
+            paint((side - 20, foot - 12, side - 10, foot - 10), 1, (230, 230, 230));
+            paint((side - 16, foot - 12, side - 14, foot), 1, (230, 230, 230));
+            let found = find(&image, (300, 400), 1.0).unwrap_or_else(|m| panic!("{from}..{to}: {}", m.why));
+            assert_eq!(found.tiers.iter().filter_map(|t| t.tier).collect::<Vec<_>>(), [1], "{from}..{to}");
+            assert!((found.place.left + found.place.width - right - 5).abs() <= 4, "{from}..{to}: {:?}", (found.place.left, found.place.width));
         }
     }
 
