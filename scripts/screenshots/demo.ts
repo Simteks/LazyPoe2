@@ -17,6 +17,10 @@ const fixtures = import.meta.glob("../../src/item/fixtures/**/*.txt", { query: "
 const EMOTIONS = ["Diluted Liquid Greed", "Diluted Liquid Guilt", "Diluted Liquid Ire", "Liquid Despair", "Liquid Disgust", "Liquid Envy", "Liquid Paranoia", "Concentrated Liquid Fear", "Concentrated Liquid Isolation", "Concentrated Liquid Suffering"];
 /** Sample prices in divines for the guided recipes. */
 const RECIPE_PRICES: Record<string, number> = { "Xoph's Catalyst": 0.004, "Greater Exalted Orb": 0.055, "Omen of Sinistral Exaltation": 0.18, "Omen of Catalysing Exaltation": 0.03 };
+/** For the ring guide (items made-…-ring): Exalted Orbs, close to poe.ninja's of 30 December 2026. */
+const RING_PRICES: Record<string, number> = /made-\w+-ring/.test(new URLSearchParams(location.search).get("item") ?? "")
+  ? { "Orb of Transmutation": 0.12, "Greater Orb of Transmutation": 0.18, "Perfect Orb of Transmutation": 14.5, "Orb of Augmentation": 0.27, "Greater Orb of Augmentation": 0.45, "Perfect Orb of Augmentation": 59.5, "Greater Regal Orb": 2.5, "Perfect Regal Orb": 22, "Perfect Exalted Orb": 954, "Perfect Chaos Orb": 1465, "Fracturing Orb": 1344, "Omen of Dextral Exaltation": 9.6, "Omen of Greater Exaltation": 5, "Essence of the Body": 9.5, "Greater Essence of Insulation": 0.9 }
+  : {};
 /** With &stash=: a price for most of the Currency tab, the Perfect Jeweller's Orb without one. */
 const stashNames = new URLSearchParams(location.search).has("stash") ? Object.values(currencyLayout.slots).filter((name) => !/^(Divine|Exalted|Chaos|Greater Chaos|Regal|Perfect Jeweller's) Orb$|Annulment|Alchemy/.test(name)) : [];
 let stashPixels: ArrayBuffer | undefined;
@@ -38,6 +42,23 @@ Adds 14(12-19) to 25(22-32) Physical Damage to Attacks
 +43(41-45)% to Fire Resistance
 { Crafted Suffix Modifier "of the Essence" (Tier: 1) }
 17(15-18)% increased Rarity of Items found`,
+  // The ring guide: a ring to begin, and the same one later.
+  "made-normal-ring": `Item Class: Rings
+Rarity: Normal
+Sapphire Ring
+--------
+Item Level: 82`,
+  "made-rare-ring": `Item Class: Rings
+Rarity: Rare
+Dusk Loop
+Sapphire Ring
+--------
+Item Level: 82
+--------
+{ Prefix Modifier "Virile" (Tier: 1) — Life }
++128(120-139) to maximum Life
+{ Suffix Modifier "of the Titan" (Tier: 1) — Attribute }
++32(31-33) to Strength`,
   "made-full-body": `Item Class: Body Armours
 Rarity: Rare
 Dusk Shell
@@ -412,7 +433,7 @@ mockIPC(
             ...((args as { category: string }).category === "LineageSupportGems" ? [{ id: "xibaquas-rending", name: "Xibaqua's Rending", detailsId: "xibaquas-rending" }] : []),
             { id: "regal", name: "Regal Orb" }, { id: "alch", name: "Orb of Alchemy", detailsId: "orb-of-alchemy" },
             // The Potent ones without a price, on purpose.
-            ...[...EMOTIONS, ...Object.keys(RECIPE_PRICES)].map((name) => ({ id: name, name })),
+            ...[...EMOTIONS, ...Object.keys(RECIPE_PRICES), ...Object.keys(RING_PRICES)].map((name) => ({ id: name, name })),
             ...stashNames.map((name) => ({ id: name, name })),
           ],
           lines: [
@@ -423,6 +444,7 @@ mockIPC(
             { id: "regal", primaryValue: 0.0021 }, { id: "alch", primaryValue: 0.0018 },
             ...EMOTIONS.map((id, i) => ({ id, primaryValue: 0.002 * (i + 1) ** 2 })),
             ...Object.entries(RECIPE_PRICES).map(([id, primaryValue]) => ({ id, primaryValue })),
+            ...Object.entries(RING_PRICES).map(([id, exalted]) => ({ id, primaryValue: exalted * 0.00667 })),
             ...stashNames.map((id, i) => ({ id, primaryValue: 0.0002 * (i + 1) ** 2 })),
           ],
         };

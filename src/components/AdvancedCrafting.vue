@@ -6,6 +6,7 @@ import AppIcon from "./AppIcon.vue";
 import { tierClass } from "../glass";
 import CraftMethodPlan from "./CraftMethodPlan.vue";
 import CraftRecipePlan from "./CraftRecipePlan.vue";
+import CraftRingGuide from "./CraftRingGuide.vue";
 import InstilPicker from "./InstilPicker.vue";
 import { modData } from "../mod-data";
 import { gameName, itemModText, language, t } from "../i18n";
@@ -20,6 +21,7 @@ import {
 } from "../item/craft-catalogue";
 import { activeOmens, craftDrafts, craftSessions, currentState, INSTIL_REPLACES, newSession, startCraft, stepsCost, type CraftLog, type CraftSession, type CraftStage } from "../item/craft-simulation";
 import { workOf } from "../item/item-work";
+import { isRing } from "../item/ring-guide";
 import { INSTILLING_EMOTIONS, localInstilled, type InstilPassive } from "../item/instilling";
 import { weightsDated, type ModFamily, type ModTier } from "../item/possible-mods";
 import type { UtilityAssumptions } from "../item/utility-crafting";
@@ -367,6 +369,7 @@ watch([session, query, onlyUsable, opened, chosen, stage, omens, showRecipes], (
     <div ref="guide" class="method-1">
       <CraftMethodPlan :item="item" :source="props.item" :priced="priced" :cost-of="costTogether" @open="openAdvice" @layout="emit('layout')" />
       <CraftRecipePlan :item="item" :source="props.item" :priced="priced" :cost-of="costTogether" @open="openAdvice" @layout="emit('layout')" />
+      <CraftRingGuide v-if="isRing(props.item, modData)" :item="item" :source="props.item" :units="units" :cost-of="costTogether" @open="openAdvice" @layout="emit('layout')" />
     </div>
 
     <div class="columns">
