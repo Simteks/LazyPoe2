@@ -5,12 +5,17 @@
  * range it shows and the tier beside it are those of one modifier of this base. An implicit has no
  * tier: its text and its range must be those of this base's own implicit. Anything else is left as
  * the game shows it: no colour rather than a wrong one.
+ *
+ * Waystones and tablets are recognised the same way, but take the marks of the map check: by line,
+ * whatever the tier.
  */
 import baseImplicits from "../data/base-implicits.json";
 import { classLabel, knownStat, statKey } from "./french";
 import { gradeOf, implicitGrade, ruleFor, ruleKey, type Grade, type ItemRules } from "./item-rules";
 import type { ParsedItem } from "./parser";
+import { activeMark, type Mark } from "./map-check";
 import { canSpawn, type BaseDef, type ModData, type ModDef } from "./possible-mods";
+import type { MapProfile } from "../settings";
 import { charCounts, similarity, similarityBound, type ScreenLine } from "./screen-read";
 
 export interface ReadTooltip {
@@ -31,6 +36,8 @@ export interface KnownLine {
   top: number;
   bottom: number;
   def: ModDef;
+  /** As the game writes it, with the values read. */
+  text: string;
   grade?: Grade;
 }
 
@@ -76,6 +83,8 @@ function shownNumbers(text: string): { numbers: Shown[]; rest: string } {
 
 interface Wanted {
   def: ModDef;
+  /** The text these letters and numbers are from. */
+  text: string;
   tier: number;
   letters: string;
   numbers: ({ range: string; from: number; to: number } | { value: number })[];
@@ -89,7 +98,7 @@ function wanted(def: ModDef, tier: number, text: string): Wanted {
     } else numbers.push({ value: Math.abs(Number(value)) });
     return " ";
   });
-  return { def, tier, letters: letters(rest), numbers };
+  return { def, text, tier, letters: letters(rest), numbers };
 }
 
 const sameNumbers = (shown: Shown[], known: Wanted["numbers"]) =>
@@ -99,6 +108,27 @@ const sameNumbers = (shown: Shown[], known: Wanted["numbers"]) =>
     // The roll outside of its own range: a digit misread.
     return "range" in k ? s.range === k.range && s.value >= k.from && s.value <= k.to : s.range === undefined && s.value === k.value;
   });
+
+/** Waystones and tablets: their lines take the map check's marks. */
+const isMap = (base: BaseDef) => base.domain === "area" || base.domain === "tablet";
+
+/**
+ * What the game writes when a tablet's "(1-2)" or "(1-3)" rolls 1, where it isn't the same words with
+ * a 1: from the game's own texts (RePoE, tablet_stat_descriptions).
+ */
+const ROLLED_ONE: [RegExp, string][] = [
+  [/^Map contains \(1-\d\) additional (Strongbox|Shrine|Essence|Azmeri Spirit)(?:es|s)$/, "Map contains an additional $1"],
+  [/^Unstable Breaches in Map spawn \(1-\d\) additional Rare Monsters when Stabilised$/, "Unstable Breaches in Map spawn an additional Rare Monster when Stabilised"],
+  [/^The first \(1-\d\) unearthed Runic Monsters will be Rare Monsters in Map$/, "The first unearthed Runic Monster will be a Rare Monster in Map"],
+  [/^Expeditions contain \(1-\d\) Additional Verisium Sentries in Map$/, "Expeditions contain 1 Additional Verisium Sentry in Map"],
+  [/^Expeditions contain \(1-\d\) buried Strongboxes in Map$/, "Expeditions contain 1 buried Strongbox in Map"],
+  [/^Expeditions contain \(1-\d\) Vaal Relics in Map$/, "Expeditions contain 1 Vaal Relic in Map"],
+  [/^Ritual Altars in Map allow rerolling Favours \(1-\d\) additional times$/, "Ritual Altars in Map allow rerolling Favours an additional time"],
+];
+function rolledOne(text: string): string | undefined {
+  const found = ROLLED_ONE.find(([many]) => many.test(text));
+  return found && text.replace(...found);
+}
 
 const pools = new WeakMap<ModData, { stamp: string; byKind: Map<string, Wanted[]>; made: Map<string, Wanted> }>();
 /** Bases with the same tags have the same modifiers. */
@@ -131,6 +161,8 @@ function poolOf(baseName: string, data: ModData): Wanted[] {
       family.forEach((def, i) => {
         list.push(want(def, i + 1, def.text));
         if (def.was) list.push(want(def, i + 1, def.was));
+        const one = base.domain === "tablet" ? rolledOne(def.text) : undefined;
+        if (one) list.push(want(def, i + 1, one));
       });
     }
   }
@@ -149,16 +181,31 @@ function namesOf(data: ModData) {
   return kept;
 }
 
+const WAYSTONE = /^Waystone \(Tier (\d+)\)$/;
+/**
+ * The bases an item can be: of the sixteen waystones, whose names only differ by their number, the one
+ * whose number is read. Reads that don't agree on it: none of them.
+ */
+function basesFor(read: ReadTooltip, data: ModData): string[] {
+  const titles = read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, read.title_lines === 1 ? 50 : 90));
+  const tiers = new Set(titles.flatMap((r) => /TIER\W{0,3}(\d{1,2})(?!\d)/i.exec(r.text)?.[1] ?? []));
+  const tier = tiers.size === 1 ? [...tiers][0] : undefined;
+  return Object.keys(data.bases).filter((name) => {
+    const own = WAYSTONE.exec(name)?.[1];
+    return !own || own === tier;
+  });
+}
+
 /**
  * The base inside a magic item's name: "Tempered Mortuary Sword of Celebration". The name has to be
  * a prefix the game has or none, a base, and a suffix the game has or none. Two different bases that
  * fit ("Runic" + "Shortsword" or "Runic Shortsword"): none is taken.
  */
-function magicBaseOf(titles: string[], data: ModData): string | undefined {
+function magicBaseOf(titles: string[], bases: string[], data: ModData): string | undefined {
   const { prefix, suffix } = namesOf(data);
   const alike = (a: string, b: string) => a === b || (b.length > 4 && similarity(a, b) >= 0.85);
   const fits: { name: string; score: number }[] = [];
-  const names = Object.keys(data.bases).map((name) => ({ name, wantedName: letters(name) }));
+  const names = bases.map((name) => ({ name, wantedName: letters(name) }));
   for (const title of new Set(titles)) {
     const ends = ["", ...suffix.filter((n) => n.length < title.length && alike(title.slice(-n.length), n))];
     const starts = ["", ...prefix.filter((n) => n.length < title.length && alike(title.slice(0, n.length), n))];
@@ -180,12 +227,13 @@ function magicBaseOf(titles: string[], data: ModData): string | undefined {
 
 /** The base named under a rare item's name, or inside a magic item's, when one is clearly the closest. */
 export function baseOf(read: ReadTooltip, data: ModData): string | undefined {
-  if (read.title_lines === 1) return magicBaseOf(read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 50)).map((r) => letters(r.text)), data);
+  const bases = basesFor(read, data);
+  if (read.title_lines === 1) return magicBaseOf(read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 50)).map((r) => letters(r.text)), bases, data);
   const heads = read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 90)).map((r) => ({ text: letters(r.text), counts: charCounts(letters(r.text)) }));
   let best: { name: string; score: number } | undefined;
   let rival = 0;
   const tagsOf = (name: string) => data.bases[name]!.tags.join();
-  for (const name of Object.keys(data.bases)) {
+  for (const name of bases) {
     const wantedName = letters(name);
     // Under 0.8, a name is neither the one taken (0.85) nor a rival of it (0.05 less): not compared.
     const counts = charCounts(wantedName);
@@ -223,30 +271,47 @@ function rowsOf(lines: ScreenLine[], width: number, from: number, to: number): R
 /** Every way to read these lines, one after the other. */
 const together = (rows: string[][]): string[] => rows.reduce<string[]>((all, row) => all.flatMap((a) => row.map((b) => (a ? `${a} ${b}` : b))), [""]);
 
+/** Added by the game after a waystone's modifier without numbers: "… — Unscalable Value". */
+const UNSCALABLE = "UNSCALABLEVALUE";
+const scalable = (shape: string) => (shape.length > UNSCALABLE.length && similarity(shape.slice(-UNSCALABLE.length), UNSCALABLE) >= 0.8 ? shape.slice(0, -UNSCALABLE.length) : shape);
+
+/**
+ * The most tiers a waystone's modifier has. The game doesn't number them from the bottom: the ones of a
+ * tier 15 waystone, second in the data, are "T1", and a tier 1 waystone's have been "T4". A waystone has
+ * only one of them anyway: its text and its range are enough to know it.
+ */
+const WAYSTONE_TIERS = 4;
+
 /** The modifier a text is, with the tier shown beside it; undefined when none or several fit. */
-function identify(texts: string[], tier: number, pool: Wanted[]): ModDef | undefined {
-  const found: { def: ModDef; score: number }[] = [];
+function identify(texts: string[], tier: number, pool: Wanted[], base: BaseDef): { def: ModDef; text: string } | undefined {
+  const map = isMap(base);
+  const isTier = (w: Wanted) => (base.domain === "area" ? tier <= WAYSTONE_TIERS : w.tier === tier);
+  const found: { w: Wanted; numbers: Shown[]; score: number }[] = [];
   for (const text of texts) {
     const { numbers, rest } = shownNumbers(text);
-    const shape = letters(rest);
+    const shape = map ? scalable(letters(rest)) : letters(rest);
     for (const w of pool) {
       if (Math.abs(w.letters.length - shape.length) > 4 || !sameNumbers(numbers, w.numbers)) continue;
       const score = similarity(shape, w.letters);
-      if (score >= 0.9) found.push({ def: w.def, score: w.tier === tier ? score : -score });
+      if (score >= 0.9) found.push({ w, numbers, score: isTier(w) ? score : -score });
     }
   }
   const best = Math.max(0, ...found.map((f) => Math.abs(f.score)));
   const close = found.filter((f) => Math.abs(f.score) >= best - 0.05);
   // Two modifiers fit, or the tier is another one's: nothing is sure.
   if (!close.length || close.some((f) => f.score < 0)) return undefined;
-  return new Set(close.map((f) => `${f.def.kind} ${ruleKey(f.def.text)}`)).size === 1 ? close[0]!.def : undefined;
+  // A tablet can have one line from two modifiers: the map check marks the line.
+  if (new Set(close.map(({ w }) => (map ? ruleKey(w.text) : `${w.def.kind} ${ruleKey(w.def.text)}`))).size !== 1) return undefined;
+  const { w, numbers } = close[0]!;
+  return { def: w.def, text: withValues(w.text, numbers) };
 }
 
 /** The modifiers known for sure, each with its tier and the user's mark. */
 export function knownLines(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, baseName = baseOf(read, data)): KnownLine[] {
   if (!baseName) return [];
+  const base = data.bases[baseName]!;
   const pool = poolOf(baseName, data);
-  const itemClass = classLabel(data.bases[baseName]!.itemClass);
+  const itemClass = classLabel(base.itemClass);
   const rows = read.reads.map((lines) => rowsOf(lines, read.width, 80, Infinity));
   /** The texts read at this height, one per read. */
   const at = (y: number) => [...new Set(rows.flatMap((r) => r.filter((row) => Math.abs(row.y - y) <= OFF).map((row) => row.text)))];
@@ -259,8 +324,10 @@ export function knownLines(read: ReadTooltip, data: ModData, rules: ItemRules | 
       const top = label.y - (n * PITCH) / 2;
       const lines = Array.from({ length: n }, (_, i) => at(top + (i + 0.5) * PITCH));
       if (lines.some((l) => !l.length)) continue;
-      const def = identify(together(lines), label.tier, pool);
-      if (def) fits.push({ y: label.y, tier: label.tier, top, bottom: top + n * PITCH, def, grade: gradeOf(ruleFor(rules, ruleKey(def.text), itemClass), label.tier) });
+      const found = identify(together(lines), label.tier, pool, base);
+      if (!found) continue;
+      const { def } = found;
+      fits.push({ y: label.y, tier: label.tier, top, bottom: top + n * PITCH, ...found, grade: isMap(base) ? undefined : gradeOf(ruleFor(rules, ruleKey(def.text), itemClass), label.tier) });
     }
     return fits.length === 1 ? fits[0] : undefined;
   });
@@ -299,6 +366,7 @@ export function knownImplicits(read: ReadTooltip, data: ModData, rules: ItemRule
   const rows = read.reads.map((lines) => rowsOf(lines, read.width, 80, Infinity));
   const pool = poolOf(baseName, data);
   const item: ParsedItem = { language: "en", itemClass, rarity: "Rare", baseType: baseName, corrupted: false, unidentified: false, isAdvancedCopy: true, runes: [], enchants: [], mods: [] };
+  const tablet = data.bases[baseName]!.domain === "tablet";
   const known: KnownImplicit[] = [];
   for (const text of own) {
     const target = wanted({ text } as ModDef, 0, text);
@@ -312,16 +380,23 @@ export function knownImplicits(read: ReadTooltip, data: ModData, rules: ItemRule
           const lines = Array.from({ length: n }, (_, i) => seen.filter((row) => Math.abs(row.y - top - (i + 0.5) * PITCH) <= OFF).map((row) => row.text));
           if (lines.some((l) => l.length !== 1)) return [];
           const { numbers, rest } = shownNumbers(lines.flat().join(" "));
-          return sameNumbers(numbers, target.numbers) && similarity(letters(rest), target.letters) >= 0.9 ? [withValues(text, numbers)] : [];
+          if (similarity(letters(rest), target.letters) < 0.9) return [];
+          if (tablet) return usesLeft(numbers, target.numbers) ? [text.replace(/\d+ uses/, `${numbers[0]!.value} ${numbers[0]!.value === 1 ? "use" : "uses"}`)] : [];
+          return sameNumbers(numbers, target.numbers) ? [withValues(text, numbers)] : [];
         });
         if (votes.length < Math.min(2, rows.length) || new Set(votes).size !== 1) continue;
         fits.push({ top, bottom: top + n * PITCH, text: votes[0]! });
       }
     }
-    if (fits.length === 1) known.push(...graded(fits[0]!, item, data, rules));
+    if (fits.length === 1 && tablet) known.push(fits[0]!);
+    else if (fits.length === 1) known.push(...graded(fits[0]!, item, data, rules));
   }
   return known.sort((a, b) => a.top - b.top);
 }
+
+/** A tablet's "10 uses remaining" goes down as it is used, without a range. */
+const usesLeft = (shown: Shown[], [full]: Wanted["numbers"]) =>
+  shown.length === 1 && shown[0]!.range === undefined && !!full && "value" in full && Number.isInteger(shown[0]!.value) && shown[0]!.value >= 1 && shown[0]!.value <= full.value;
 
 /** Whether the first modifier is known and doesn't follow the line above it: a group ends between the two. */
 function apart(labels: ReadTooltip["tiers"], first: number, read: ReadTooltip, data: ModData, baseName: string): boolean {
@@ -338,6 +413,19 @@ function graded(found: KnownImplicit, item: ParsedItem, data: ModData, rules: It
   // One of its lines is cut in two: which rows are whose isn't guessed.
   if (rows !== lines.length) return [found];
   return lines.map((text, i) => ({ text, top: found.top + i * PITCH, bottom: found.top + (i + 1) * PITCH, grade: implicitGrade(text, item, data, rules) }));
+}
+
+/** The colour of each mark of the map check: those of the tier marks, from the worst to the best. */
+const MAP_GRADES: Record<Mark, Grade> = { brick: "low", danger: "fair", wanted: "good" };
+
+/** A waystone's or a tablet's modifier, with the mark of each of its lines. */
+function mapGraded(found: { top: number; bottom: number; text: string }, data: ModData, profile: MapProfile): { top: number; bottom: number; grade?: Grade }[] {
+  const grades = found.text.split("\n").map((line) => activeMark(line, profile, (l) => knownStat(l, data))).map((mark) => mark && MAP_GRADES[mark]);
+  const { top, bottom } = found;
+  if (new Set(grades).size === 1) return [{ top, bottom, grade: grades[0] }];
+  // One of its lines is cut in two: which rows are whose isn't guessed.
+  if (Math.round((bottom - top) / PITCH) !== grades.length) return [];
+  return grades.map((grade, i) => ({ top: top + i * PITCH, bottom: top + (i + 1) * PITCH, grade }));
 }
 
 export interface TooltipColors {
@@ -363,17 +451,23 @@ export interface TooltipMarks {
   labels: { y: number; color: string }[];
 }
 
-/** What to colour: a line by its mark, a tier label by its tier, each on its own. An implicit's "I" stays as it is. */
-export function tooltipMarks(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors): TooltipMarks {
+/**
+ * What to colour: a line by its mark, a tier label by its tier, each on its own. An implicit's "I" stays as it is.
+ * `maps`: the profile whose map marks colour waystones and tablets; undefined when the map check is off.
+ * Their tier labels stay as they are: a tablet's modifiers have one tier only, a waystone's are nearly all "T1".
+ */
+export function tooltipMarks(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors, maps?: MapProfile): TooltipMarks {
   const base = baseOf(read, data);
   const known = knownLines(read, data, rules, base);
   const implicits = knownImplicits(read, data, rules, base);
+  const map = !!base && isMap(data.bases[base]!);
+  const marked: { top: number; bottom: number; grade?: Grade }[] = map ? (maps ? [...implicits, ...known].flatMap((k) => mapGraded(k, data, maps)) : []) : [...implicits, ...known];
   return {
     base: !!base,
     known: known.length,
     missed: read.tiers.filter((t) => t.tier && !known.some((k) => k.y === t.y)).map((t) => t.tier!),
-    lines: [...implicits, ...known].flatMap((k) => (k.grade ? [{ top: k.top, bottom: k.bottom, color: colors[k.grade] }] : [])),
-    labels: colors.tierLabels ? known.filter((k) => colors.tiers.includes(k.tier)).map((k) => ({ y: k.y, color: colors.tierColor })) : [],
+    lines: marked.flatMap((k) => (k.grade ? [{ top: k.top, bottom: k.bottom, color: colors[k.grade] }] : [])),
+    labels: colors.tierLabels && !map ? known.filter((k) => colors.tiers.includes(k.tier)).map((k) => ({ y: k.y, color: colors.tierColor })) : [],
   };
 }
 

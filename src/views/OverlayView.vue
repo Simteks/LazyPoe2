@@ -22,7 +22,7 @@ import TradePanel from "../components/TradePanel.vue";
 import ScreenReadView from "../components/ScreenReadView.vue";
 import MapCheckView from "../components/MapCheckView.vue";
 import { isMapItem } from "../item/map-check";
-import { editMapCheck, profileRules, saveProfileRules } from "../profiles";
+import { editMapCheck, mapProfile, profileRules, saveProfileRules } from "../profiles";
 import type { MapCheck } from "../settings";
 import { readCurrency } from "../wealth/reader";
 import { shortPrice, stashLabels, type Stash } from "../wealth/stash-labels";
@@ -601,7 +601,7 @@ onMounted(async () => {
       const colors = settings.value?.tooltipMarks;
       if (!forMe(payload.window) || !colors?.enabled) return;
       const start = performance.now();
-      const marks = tooltipMarks(payload.tooltip, modData, profileRules(settings.value), colors);
+      const marks = tooltipMarks(payload.tooltip, modData, profileRules(settings.value), colors, mapProfile(settings.value));
       // Told even with nothing to colour: a problem recording says why nothing shows.
       invoke("show_tooltip_marks", { session: payload.session, took: Math.round(performance.now() - start), ...marks }).catch((e) => debugLog(`Alt colours: ${e}`));
     }),

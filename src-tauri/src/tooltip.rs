@@ -693,8 +693,13 @@ impl Zones {
         .min(tooltip.height);
         // A modifier of four lines has two of them above and under its tier.
         const HALF: i32 = 64;
+        const TWO_LINES: i32 = 34;
         let known = || tiers.iter().filter(|t| t.tier.is_some()).map(|t| t.y);
-        let top = (known().min().unwrap_or(0) - HALF).clamp(title, tooltip.height);
+        let first = known().min().unwrap_or(0);
+        // An implicit above them, when it is further than one line from a modifier of one line: one of the two
+        // has more (a tablet's implicit has two).
+        let implicit = tiers.iter().filter(|t| t.tier.is_none()).map(|t| t.y).filter(|y| (50..=90).contains(&(first - y))).max();
+        let top = implicit.map_or(first - HALF, |y| (first - HALF).min(y - TWO_LINES)).clamp(title, tooltip.height);
         let bottom = (known().max().unwrap_or(0) + HALF).clamp(top, tooltip.height);
         let gap = 12;
         let width = right - left;
@@ -842,6 +847,9 @@ mod tests {
         let place = |y: i32| { let l = zones.back(line(y)); (l.x, l.y) };
         assert_eq!(place(20), (94, 20));
         assert_eq!(place(64), (94, 336));
+        // An implicit of one line is close to the first modifier, one of two lines (a tablet's) further: read whole.
+        let from = |implicit: i32| Zones::of(&image, &[Tier { y: implicit, tier: None }, Tier { y: 400, tier: Some(1) }], Some(1)).mods.0;
+        assert_eq!((from(358), from(343)), (336, 309));
     }
 
     #[test]
