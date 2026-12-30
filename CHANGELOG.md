@@ -36,6 +36,10 @@
 - A total and its only modifier ("total maximum Mana: 276" and "+276 to maximum Mana") are one condition: it is sent once instead of twice, with the same results. Both stay ticked, and the total says so. In Advanced Trading, that total is there, switched off.
 - Not in this version: a lighter search made for visitors. Nothing is left out of a search without telling you.
 
+**Alt colours: a sign when no tier is seen**
+
+- When a rare or magic item is seen without its tiers, maybe because the game hadn't shown them yet, a small sign says to release Alt and press it again. The screen is never read twice for one press.
+
 ## 0.3.58
 
 **New, on by default: your tier marks on the game's own tooltip, while Alt is held**

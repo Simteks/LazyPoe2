@@ -19,10 +19,11 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter};
-use windows::Win32::Foundation::{COLORREF, HWND, POINT, SIZE};
+use windows::Win32::Foundation::{COLORREF, HWND, POINT, RECT, SIZE};
 use windows::Win32::Graphics::Gdi::{
-    AC_SRC_ALPHA, AC_SRC_OVER, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION, CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS,
-    DeleteDC, DeleteObject, SelectObject,
+    AC_SRC_ALPHA, AC_SRC_OVER, ANTIALIASED_QUALITY, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION, CLIP_DEFAULT_PRECIS, CreateCompatibleDC,
+    CreateDIBSection, CreateFontW, DEFAULT_CHARSET, DIB_RGB_COLORS, DT_CALCRECT, DT_NOPREFIX, DT_SINGLELINE, DeleteDC, DeleteObject, DrawTextW, GdiFlush,
+    OUT_DEFAULT_PRECIS, SelectObject, SetBkMode, SetTextColor, TRANSPARENT,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT};
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -306,8 +307,11 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     let mouse = (start.0 - game.left, start.1 - game.top);
     let tooltip::Found { place, image: small, tiers, title_lines, seen } = match tooltip::find(&image, mouse, scale) {
         Ok(found) => found,
-        Err(why) => {
-            stop(&format!("{why}, mouse at {}, {}, delay {delay} ms: no item, or too early", mouse.0, mouse.1));
+        Err(missing) => {
+            stop(&format!("{}, mouse at {}, {}, delay {delay} ms: no item, or too early", missing.why, mouse.0, mouse.1));
+            if let Some(title) = missing.without_tiers {
+                ask_again(app, session, pressed, Rect { left: title.left + game.left, top: title.top + game.top, ..title }, game, scale);
+            }
             return keep(app, &image, "no-tooltip");
         }
     };
@@ -338,6 +342,108 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Pending { session, pressed, screen, place: on_screen, image: part, cursor, scale, delay });
     if let Err(e) = app.emit("tooltip-read", TooltipEvent { session, window, tooltip, language }) {
         stop(&format!("the window can't be told: {e}"));
+    }
+}
+
+/// A press that saw a rare or magic item without its tiers: maybe the screenshot came before the game showed them.
+/// Nothing is looked at again: a press reads the screen once at most.
+struct Early {
+    session: u64,
+    pressed: Instant,
+    /// The item's title, and the game, on screen.
+    title: Rect,
+    game: Rect,
+    scale: f32,
+}
+static EARLY: Mutex<Option<Early>> = Mutex::new(None);
+
+#[derive(Clone, Serialize)]
+struct EarlyEvent {
+    session: u64,
+    window: String,
+}
+
+/// Has the window say, in the user's language, that Alt may be pressed again.
+fn ask_again(app: &AppHandle, session: u64, pressed: Instant, title: Rect, game: Rect, scale: f32) {
+    *EARLY.lock().unwrap_or_else(|e| e.into_inner()) = Some(Early { session, pressed, title, game, scale });
+    let _ = app.emit("tooltip-early", EarlyEvent { session, window: overlay::current_label(app) });
+}
+
+/// Shows these words beside the item's title until the press is over.
+#[tauri::command]
+pub fn show_tooltip_early(session: u64, text: String) {
+    let early = EARLY.lock().unwrap_or_else(|e| e.into_inner()).take_if(|e| e.session == session);
+    let Some(Early { session, pressed, title, game, scale }) = early else { return };
+    std::thread::spawn(move || {
+        let shown = sign(&text, scale).and_then(|(width, height, picture)| {
+            let place = beside(title, (width, height), game);
+            in_window(place, &picture, || going_on(session), || note(session, pressed, "no tier seen: told to press Alt again"))
+        });
+        if let Err(e) = shown {
+            note(session, pressed, &format!("the sign can't be shown: {e}"));
+        }
+    });
+}
+
+/// Above the title, else at its left or its right, else under it: never over the item's name.
+fn beside(title: Rect, (width, height): (i32, i32), game: Rect) -> Rect {
+    let gap = 4;
+    let (right, left) = (game.left + game.width, title.left.max(game.left));
+    let (left, top) = if title.top - height - gap >= game.top {
+        (left.min(right - width), title.top - height - gap)
+    } else if title.left - width - gap >= game.left {
+        (title.left - width - gap, title.top.max(game.top))
+    } else if title.left + title.width + gap + width <= right {
+        (title.left + title.width + gap, title.top.max(game.top))
+    } else {
+        (left.min(right - width), title.top + title.height + gap)
+    };
+    Rect { left, top, width, height }
+}
+
+/// These words on a small dark plate: its size, and its picture as `in_window` wants it.
+fn sign(text: &str, scale: f32) -> windows::core::Result<(i32, i32, Vec<u8>)> {
+    let mut words: Vec<u16> = text.encode_utf16().collect();
+    let (side, over) = ((10.0 * scale) as i32, (5.0 * scale) as i32);
+    // SAFETY: plain GDI calls in a memory bitmap; its bits are copied out before it is released, as is every handle.
+    unsafe {
+        let memory = CreateCompatibleDC(None);
+        let font = CreateFontW(
+            -((18.0 * scale).round() as i32).max(12), 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, 0, w!("Segoe UI"),
+        );
+        let old_font = SelectObject(memory, font.into());
+        let mut area = RECT::default();
+        DrawTextW(memory, &mut words, &mut area, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+        let (width, height) = (area.right + side * 2, area.bottom + over * 2);
+        let info = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: width, biHeight: -height, biPlanes: 1, biBitCount: 32, biCompression: BI_RGB.0, ..Default::default() },
+            ..Default::default()
+        };
+        let mut bits = std::ptr::null_mut();
+        let made = CreateDIBSection(None, &info, DIB_RGB_COLORS, &mut bits, None, 0).map(|bitmap| {
+            let old = SelectObject(memory, bitmap.into());
+            SetBkMode(memory, TRANSPARENT);
+            SetTextColor(memory, COLORREF(0x00ff_ffff));
+            let mut area = RECT { left: side, top: over, right: width, bottom: height };
+            DrawTextW(memory, &mut words, &mut area, DT_SINGLELINE | DT_NOPREFIX);
+            let _ = GdiFlush();
+            let mut picture = std::slice::from_raw_parts(bits.cast::<u8>(), (width * height * 4) as usize).to_vec();
+            SelectObject(memory, old);
+            let _ = DeleteObject(bitmap.into());
+            // White letters on black: how white a pixel is mixes the letters' colour and the plate's.
+            for p in picture.chunks_exact_mut(4) {
+                let ink = p[1] as f32 / 255.0;
+                for (k, (letter, plate)) in [(170.0, 14.0), (222.0, 16.0), (255.0, 20.0)].into_iter().enumerate() {
+                    p[k] = ((letter * ink + plate * (1.0 - ink)) * 0.92) as u8;
+                }
+                p[3] = 235;
+            }
+            (width, height, picture)
+        });
+        SelectObject(memory, old_font);
+        let _ = DeleteObject(font.into());
+        let _ = DeleteDC(memory);
+        made
     }
 }
 
@@ -580,6 +686,40 @@ mod tests {
         assert!(after_wait.split("ocr::capture(").next().unwrap().trim_end().ends_with("let Ok(image) =") && after_wait.split("ocr::capture(").next().unwrap().contains("if !going_on(session)"));
         assert!(code.split("fn show(").nth(1).unwrap().split("in_window(").next().unwrap().contains("going_on(p.session)"));
         assert!(code.split("fn in_window(").nth(1).unwrap().split("ShowWindow(window").next().unwrap().trim_end().ends_with("let _ =") && code.contains("if drawn.is_ok() && still() {"));
+    }
+
+    /// The sign never goes over the item's name nor out of the game, and nothing is read again for it.
+    #[test]
+    fn the_sign_is_beside_the_title() {
+        let game = Rect { left: 100, top: 50, width: 2560, height: 1440 };
+        let at = |left: i32, top: i32, width: i32| {
+            let title = Rect { left, top, width, height: 82 };
+            let r = beside(title, (400, 34), game);
+            assert!(r.left >= game.left && r.left + r.width <= game.left + game.width && r.top >= game.top && r.top + r.height <= game.top + game.height, "{left} {top}");
+            assert!(r.left + r.width <= title.left || r.left >= title.left + title.width || r.top + r.height <= title.top || r.top >= title.top + title.height, "{left} {top}");
+            (r.left, r.top)
+        };
+        assert_eq!(at(1000, 400, 896), (1000, 362));
+        assert_eq!(at(1000, 47, 896), (596, 50)); // at the top of the screen, as most tall tooltips
+        assert_eq!(at(95, 47, 896), (995, 50));
+        assert_eq!(at(1760, 400, 905), (1760, 362));
+        assert_eq!(at(300, 47, 2200), (300, 133));
+        let code = code();
+        for part in ["fn ask_again(", "pub fn show_tooltip_early("] {
+            let body = code.split(part).nth(1).unwrap().split("\n}\n").next().unwrap();
+            assert!(["ocr::", "tooltip::", "loop", "while", "read("].iter().all(|never| !body.contains(never)), "{part}");
+        }
+    }
+
+    #[test]
+    fn the_sign_has_its_words_in_every_alphabet() {
+        for text in ["No tier seen", "Уровни не видны", "등급이 보이지 않습니다", "看不到階層"] {
+            let (width, height, picture) = sign(text, 1.0).unwrap();
+            assert!(width > 60 && height > 20 && picture.len() == (width * height * 4) as usize);
+            // Letters on the plate, never brighter than its alpha allows.
+            assert!(picture.chunks_exact(4).filter(|p| p[2] > 200).count() > 30, "{text}");
+            assert!(picture.chunks_exact(4).all(|p| p[..3].iter().all(|&c| c <= p[3])));
+        }
     }
 
     /// What could never be recognised costs no screenshot, and two presses never read together.

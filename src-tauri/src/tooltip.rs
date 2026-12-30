@@ -599,9 +599,43 @@ pub struct Found {
     pub seen: String,
 }
 
+/// Why there is no advanced tooltip to read.
+#[derive(Debug)]
+pub struct Missing {
+    pub why: String,
+    /// The title of a rare or magic item near the mouse, without any tier: maybe the game hadn't shown them yet.
+    pub without_tiers: Option<Rect>,
+}
+impl From<String> for Missing {
+    fn from(why: String) -> Missing {
+        Missing { why, without_tiers: None }
+    }
+}
+
+/// The band holds a rare item's name, or a magic one's, by the colour of its letters: the only items with tiers.
+/// (An unidentified one has none either: it can't be told apart here.)
+fn may_have_tiers(image: &Image, (l, t, r, _): Corner, title_lines: u8, s: f32) -> bool {
+    let px = |v: f32| (v * s).round() as i32;
+    let bottom = t + px(if title_lines == 1 { 44.0 } else { 74.0 });
+    let (mut rare, mut magic, mut bright) = (0, 0, 0);
+    for y in (t + px(12.0)).max(0)..bottom.min(image.height) {
+        // Without the ornaments at both ends.
+        for x in (l + px(100.0)).max(0)..(r - px(100.0)).min(image.width) {
+            let (red, green, blue) = rgb(image, x, y);
+            if red.max(green).max(blue) < 170 {
+                continue;
+            }
+            bright += 1;
+            rare += i32::from(red - green < 45 && green >= 160 && red - blue >= 70);
+            magic += i32::from(blue - red >= 70);
+        }
+    }
+    bright as f32 >= 150.0 * s * s && rare.max(magic) * 2 >= bright
+}
+
 /// The advanced tooltip near the cursor. Without one, or with two (an equipped item to compare with:
 /// which one is the hovered item's isn't known), says why.
-pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, String> {
+pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, Missing> {
     let away = |(l, t, r, b): Corner| (l - cursor.0).max(cursor.0 - r).max(0).max((t - cursor.1).max(cursor.1 - b));
     let mut bands = banded(image, s);
     let all = bands.len();
@@ -624,16 +658,18 @@ pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, String> 
     let size = |(l, t, r, b): Corner| (r - l) * (b - t);
     found.sort_by_key(|(frame, tiers)| std::cmp::Reverse((known(tiers), size(*frame))));
     if found.is_empty() {
-        return Err(format!("no tooltip with tiers ({seen})"));
+        let title = bands.iter().find(|&&(band, lines)| may_have_tiers(image, band, lines, s));
+        let without_tiers = title.map(|&((l, t, r, _), lines)| Rect { left: l, top: t, width: r - l, height: ((if lines == 1 { 52.0 } else { 82.0 }) * s) as i32 });
+        return Err(Missing { why: format!("no tooltip with tiers ({seen})"), without_tiers });
     }
     let (frame, tiers) = found.swap_remove(0);
     let (l, t, r, b) = frame;
     if found.iter().any(|((l2, t2, r2, b2), ..)| *l2 >= r || *r2 <= l || *t2 >= b || *b2 <= t) {
-        return Err(format!("several tooltips with tiers ({seen})"));
+        return Err(format!("several tooltips with tiers ({seen})").into());
     }
     let away = away(frame);
     if away as f32 > REACH * s {
-        return Err(format!("a tooltip too far from the mouse: {away} px ({seen})"));
+        return Err(format!("a tooltip too far from the mouse: {away} px ({seen})").into());
     }
     seen = format!("{seen}, {} tier(s)", known(&tiers));
     let title_lines = bands.iter().find(|(band, _)| (band.0, band.1, band.2) == (l, t, r)).map(|b| b.1);
@@ -839,6 +875,31 @@ mod tests {
         }
     }
 
+    /// Only a rare or a magic item can be told "read too early": the others never have tiers.
+    #[test]
+    fn a_title_without_tiers_is_told_apart_by_its_colour() {
+        // Letters of this colour in the title, as many as a short name has.
+        let named = |magic: bool, (r, g, b): (u8, u8, u8)| {
+            let mut image = with_band(330, 150, 835, magic);
+            for y in 165..185 {
+                for x in (600..900).step_by(5) {
+                    let i = ((y * image.width + x) * 4) as usize;
+                    image.pixels[i..i + 3].copy_from_slice(&[b, g, r]);
+                }
+            }
+            find(&image, (300, 400), 1.0).err().unwrap().without_tiers
+        };
+        let title = named(false, (255, 255, 119)).unwrap();
+        assert!((title.left - 325).abs() <= 3 && (title.top - 147).abs() <= 1 && title.height == 82);
+        assert_eq!(named(true, (136, 136, 255)).unwrap().height, 52);
+        // A unique, a currency, a normal item, a gem.
+        for other in [(175, 96, 37), (170, 158, 130), (200, 200, 200), (27, 162, 155)] {
+            assert!(named(false, other).is_none() && named(true, other).is_none(), "{other:?}");
+        }
+        // Too far from the mouse: another item's.
+        assert!(find(&with_band(330, 150, 835, false), (300, 400), 1.0).err().unwrap().without_tiers.is_none());
+    }
+
     #[test]
     fn only_the_title_and_the_modifiers_are_read_each_at_its_place() {
         let image = Image { width: 800, height: 600, pixels: vec![0; 800 * 600 * 4] };
@@ -908,7 +969,7 @@ mod tests {
                 let (read, _) = read(&image, tiers, title_lines, "en").unwrap();
                 serde_json::json!({ "x": place.left, "y": place.top, "width": place.width, "height": place.height, "scale": s, "search": search as u64, "ms": start.elapsed().as_millis() as u64, "seen": seen, "tooltip": read })
             });
-            println!("{name}: {banded:?} {}", read.as_ref().map_or_else(|why| why.clone(), |r| format!("{} {} ms, search {}", r["seen"], r["ms"], r["search"])));
+            println!("{name}: {banded:?} {}", read.as_ref().map_or_else(|m| format!("{} (without tiers: {:?})", m.why, m.without_tiers.map(|r| (r.left, r.top, r.width, r.height))), |r| format!("{} {} ms, search {}", r["seen"], r["ms"], r["search"])));
             out.insert(name, read.unwrap_or_default());
         }
         if let Ok(file) = std::env::var("TOOLTIP_OUT") {

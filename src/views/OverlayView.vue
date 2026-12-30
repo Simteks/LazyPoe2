@@ -657,6 +657,12 @@ onMounted(async () => {
       invoke("show_tooltip_marks", { session: payload.session, took: Math.round(performance.now() - start), ...marks }).catch((e) => debugLog(`Alt colours: ${e}`));
     }),
   );
+  // Its tiers weren't on screen yet: said in the user's language, nothing is read again.
+  unlisteners.push(
+    await listen<{ session: number; window: string }>("tooltip-early", ({ payload }) => {
+      if (forMe(payload.window)) invoke("show_tooltip_early", { session: payload.session, text: t("No tier seen: release Alt and press it again") }).catch(() => {});
+    }),
+  );
   unlisteners.push(
     await listen<ItemCopyEvent>("item-copy", async ({ payload }) => {
       if (!forMe(payload.window)) return;
