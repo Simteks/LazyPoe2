@@ -1,6 +1,12 @@
 # Changelog
 ## Unreleased
 
+**Fixed: with Alt held, magic items with a long name kept the game's colour**
+
+- A name that fills the title, like "Ranger's Engraved Bracers of the Polar Bear", lost its first and last letters: the item's base wasn't known, so nothing was coloured. The name is now read whole.
+- A bright place of the game right above a magic item's tooltip could pass for its title. The one with the item's name is now taken.
+- Checked on saved pictures, not in the game itself yet.
+
 **Ring guide (experimental): the next orb, its chance and the average cost left**
 
 - In **Advanced Crafting**, on a ring only, under Method 1 and the guided recipes, which don't change. Choose one to six modifiers and the worst tier you accept for each: it says the next orb and its omens, the chance that it works, the average cost left, and what follows if it fails. Copy the ring again after each orb: the advice follows.
