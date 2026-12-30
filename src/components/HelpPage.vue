@@ -53,6 +53,7 @@ const sections = computed<Section[]>(() => {
         "Your tier rules colour the modifiers: click a modifier to mark its tiers ★ good, ⚠ fair or ⛔ low, for every item or only this item type.",
         "Implicits too: click one to mark it. It has no tier, so its marks go by its value (13 and up ★ good, for example), or are one colour whatever the value. It has no gear score points until you type some; they are added to the score and to the potential, but an implicit never fills a slot nor counts in the average.",
         "Gear score potential: an unfinished item also shows the score it would have if its free slots were filled with modifiers as good, on average, as the ones it has. Its verdict and colour then follow the potential. It is an estimate, not a promise of what crafting will give. It needs at least 3 modifiers with points, and an item that can still be modified. The comparison, your saved gear and the price check's listings keep the score alone.",
+        "Options → Item check can show a percentage beside each modifier, off by default: its value divided by the best one possible on this base, all tiers together. When the item level is too low for the best tier, the best stays the same and the hover text gives what this level allows. With several values, it is their average. The gear score doesn't use it.",
       ].map((step) => t(step, { key: mod })),
     },
     {
@@ -185,6 +186,17 @@ const sections = computed<Section[]>(() => {
         "It reads the screen with Windows OCR, only when you press the key: a line may now and then be missed or misread.",
         "The game can be in English, French or Spanish. A line that could be two modifiers, or a name that isn't certain, gets no tier or price.",
       ].map((step) => t(step, { key: keyLabel(k?.screenRead), mod })),
+    },
+    {
+      icon: "map",
+      title: "Expedition",
+      key: s?.screenRead ? k?.screenRead : undefined,
+      steps: [
+        "Open Uncharted Waters on the Atlas and press {key}: each island rumour shows with its tier, its zone and its description, and the best one stands out. Each press reads the screen once and sends nothing to the game. It needs the screen read, in Options → Experimental.",
+        "Options → Expedition lists the rumours, the runes of the Remnants and the Sagas. Choose a tier in the coloured list, press Edit for the name and the texts, delete an entry or add your own. Reset puts one entry back, “Reset the whole section” all of them.",
+        "“Rumour not recognised” means that the line could be two rumours, or none: LazyPoe2 doesn't guess. A rumour you add or rename is recognised by its name: write it as the game does.",
+        "Seen on one real screenshot, in English. French and Spanish rumours were only tried on made-up pictures. Russian, Korean and Chinese ones aren't read.",
+      ].map((step) => t(step, { key: keyLabel(k?.screenRead) })),
     },
     {
       icon: "eye",

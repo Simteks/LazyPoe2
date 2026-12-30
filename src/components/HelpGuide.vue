@@ -39,6 +39,12 @@ const features = computed<Feature[]>(() => {
       text: "Each modifier's tier is worth points, added up with a verdict. An unfinished item also shows its potential: the score it would have with its free slots filled as well as the others. Points and verdicts are yours to change in Options → Item check.",
     },
     {
+      icon: "search",
+      name: "How close to the best roll",
+      noKey: true,
+      text: "Optional, off by default: beside each modifier, a small percentage tells how close its value is to the best one possible on that base, all tiers together. A poor T1 and a perfect T1 no longer look the same. Turn it on in Options → Item check.",
+    },
+    {
       icon: "coins",
       name: "Price check",
       key: keys?.tradeSearch,
@@ -73,6 +79,13 @@ const features = computed<Feature[]>(() => {
       name: "Map check",
       noKey: true,
       text: "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build.",
+    },
+    {
+      icon: "map",
+      name: "Expedition",
+      key: s?.screenRead ? keys?.screenRead : undefined,
+      noKey: !s?.screenRead,
+      text: "Uncharted Waters, on the Atlas: the tier, the zone and a short description of each island rumour, read on screen when you press the key. In Options → Expedition, the rumours, the runes of the Remnants and the Sagas: change every tier and text, delete some, add your own. Experimental: a rumour that isn't certain is said not to be recognised.",
     },
     !!s?.screenRead && {
       icon: "eye",

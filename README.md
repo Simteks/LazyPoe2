@@ -28,9 +28,29 @@
 > - **한국어** — 베타: AI가 번역했습니다. 개발자는 이 언어를 할 줄 모르므로 오류가 있을 가능성이 높습니다. 오류를 발견하면 꼭 알려 주세요!
 > - **繁體中文** — 測試版：由 AI 翻譯。開發者不會說這種語言，因此很可能有錯誤。發現錯誤請回報！
 
+## What's new
+
+**In 0.3.62**
+
+- 🏝️ **Expedition** — on the Atlas' Uncharted Waters, **Alt + B** shows each island rumour with its tier, its zone and a short description. The whole list can be changed in Options → Expedition.
+- 📏 **How close to the best roll** — a small percentage beside each modifier, compared with the best value possible on that base. Off by default: turn it on in Options → Item check.
+- 🎨 **Fixed: magic items with a long name** now take your colours too when you hold Alt.
+
+These were not tried in the game itself yet: if something looks wrong, please tell us on [Discord](https://discord.gg/97XVhFRtr5).
+
+**In recent versions**
+
+- **Your tier colours on the game's own tooltip**, while you hold Alt on an item (0.3.58), waystones and tablets included (0.3.60).
+- **One slider for every minimum value** in the price check (0.3.60).
+- **The gear score shows the potential** of an item that still has free slots (0.3.57).
+- **Wealth reads the other fixed stash tabs**: Essences, Runes, Ritual, Breach's Catalysts and more (0.3.57).
+- **Waystones are priced by their tier and stats** (0.3.56).
+
+Every change is in the [changelog](CHANGELOG.md).
+
 ## Screenshots
 
-Rendered by the actual Vue frontend of LazyPoe2 0.3.60 (0.3.61 changes nothing on these screens but the version number), with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
+Rendered by the actual Vue frontend of LazyPoe2 0.3.62, with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
 
 | Advanced Crafting | Saved crafts |
 |:---:|:---:|
@@ -43,6 +63,14 @@ Rendered by the actual Vue frontend of LazyPoe2 0.3.60 (0.3.61 changes nothing o
 | Guided recipes (experimental): the next step, why, and its price | Price check of a Lineage Support Gem |
 |:---:|:---:|
 | ![Guided recipe for a ring: the modifiers accepted, step 4 of 7 with its catalyst, why it is used, its price, and the same step without the catalyst](docs/guided-recipes-glass.png) | ![Price check of a Lineage Support Gem: its poe.ninja price and last 7 days at the top, then why the trade site has no listing](docs/price-lineage-gem-glass.png) |
+
+| Alt + B on Uncharted Waters: the island rumours | Options → Expedition: the list, yours to change |
+|:---:|:---:|
+| ![Three island rumours with their tier, zone and description, the best ones outlined in gold](docs/expedition-glass.png) | ![The Expedition options: each rumour with its tier in colour, its zone and its description, and buttons to edit or delete it](docs/expedition-options-glass.png) |
+
+| How close each modifier is to its best roll (off by default) |
+|:---:|
+| ![A crossbow's modifiers, each with a small percentage beside its points](docs/best-roll-glass.png) |
 
 | Amulet instilling: a passive skill, its three emotions and their total price |
 |:---:|
@@ -139,9 +167,11 @@ Chat commands are optional, and **nothing is on by default**; each has its own s
 
 **Maps and builds**
 
+- 🏝️ **Expedition** — on the Atlas' **Uncharted Waters**, **Alt + B** shows each island rumour with its tier, its zone and a short description; the best one stands out, and a line that isn't certain is said not to be recognised. Options → Expedition lists the 20 rumours, 33 Remnant runes and 4 Sagas: change every tier and text, delete some, add your own; one click puts an entry back. Your changes stay through updates and are in the settings backup. Rumours are read in English, French and Spanish; only English was seen on a real screenshot.
 - 🗺️ **Map check** — copy a waystone or tablet with **Alt + V** and it opens on its map check. Click a modifier to mark it ⛔ **brick** (you can't run the map with this build), ⚠ **dangerous** or ★ **wanted**: next time, the banner tells you at a glance ("Don't run this map", "1 dangerous modifier"…). The **Crafting** and **Price** tabs are one click away. Every waystone and tablet modifier is also listed in Options → Map check, with a search.
 - 🎯 **Item check** — decide which tiers you want on each modifier: ★ green (wanted), ⚠ orange (fair), ⛔ red (too low), each with a tier range ("T1 only", "T8–T9") or every tier. The overlay colours your item's modifiers and sums them up ("★ 2 good modifiers · ⛔ 1 low tier"). Click a modifier in the overlay to set its rule on the spot. **Implicits** can be marked too: they have no tier, so their marks go by the value ("+13 to Spirit and up is good"), or are one colour whatever the value.
 - 🏆 **Gear score** — every modifier's tier is worth points (100 for T1, 90 for T2, 80 for T3…, all yours to change, per modifier or per tier), added up at the top of the item with a verdict: **Bad**, **Good** or **Awesome gear**, with the names, colours and score ranges you choose. An unfinished item also shows its **potential**, the score it would have with its free slots filled just as well: its verdict follows it (an estimate, not a promise of what crafting gives). An implicit is worth nothing until you give it points, for any value or by range of values. The price check scores every listing in its verdict's colour (highlighted, normal or dimmed, your choice), and the overlay's title bar or border can take the verdict's colour.
+- 📏 **How close to the best roll** *(off by default, Options → Item check)* — a small percentage beside each modifier: its value compared with the best one possible on that base, all tiers together. +118 to maximum Life on boots that can have 159 shows 74%, so a poor T1 and a perfect T1 no longer look the same. Hover it for the detail ("118 of 159 possible"), and for the best roll this item's level allows. With several values, it is their average. The gear score doesn't change. No percentage when the best roll isn't known for sure (uniques, implicits, waystones, tablets, a value outside its tier's range…).
 - 👁 **Compare a listing with your item** — open a listing's item with the eye, then click **Compare with my item**: what you gain, lose or change by taking it, line by line, with the totals and both gear scores. A changed value is green when it is better, red when it is worse (less of a penalty is better too), and keeps its usual colour when that can't be known. No extra request to the trade site.
 - ↕ **Sort the listings by a line** — on a listing opened with the eye, click a modifier, or its damage, critical hit chance, attacks per second, evasion or energy shield: the trade site is searched again with the highest value first, then the lowest on a second click, then by price on a third. An arrow marks the line, and a note says when the listings aren't sorted by price. Only modifiers with a number and the lines named above can be clicked: implicit, rune, enchantment, fractured and desecrated lines, armour, quality and chaos damage can't, for now. Price check and Advanced Trading.
 - ⇄ **Compare with your gear** — copy your own item in game and click **This is my gear**: other items of that slot get a **Compare** button, side by side with yours (gear score, defences, damage, totals). A shortcut can open the comparison directly (none by default). Saved by hand only: reading what your character wears from the game would break GGG's rules.
@@ -193,6 +223,8 @@ Craft previews cover supported currencies, quality, sockets/augments, Flux and R
 The main window’s **What LazyPoe2 does** and **Detailed help** explain each workflow. Options provides search, collapsible/reorderable sections, shortcuts, profiles and backup.
 
 Wealth’s stash layouts and recognition data derive from [greesyB/Exiled-Exchange-2-stashvalue](https://github.com/greesyB/Exiled-Exchange-2-stashvalue); see [reader details and attribution](src/wealth/README.md).
+
+The Expedition tiers (island rumours, Remnant runes, Sagas) come from [ConquestCapped's Expedition tier list](https://conquestcapped.com/guides/path-of-exile-2/expedition-tier-list/); the descriptions are in our own words, the names and zones checked with the game's files.
 
 Mod data comes from [RePoE PoE2](https://repoe-fork.github.io/poe2/) (extracted from the game files), essences and mod spawn weights from [poe2db](https://poe2db.tw/) (read once a day by the data build, never by the app itself), French texts from [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)'s data (MIT licence, built from the game and the official trade site), Russian texts from RePoE and the official Russian trade site's public lists, cross-checked with Exiled Exchange 2 ([sources and counts](docs/russian-game-data.md)).
 

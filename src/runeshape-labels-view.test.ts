@@ -111,3 +111,22 @@ it.each(["fr", "es", "ru", "ko", "zh-Hant"])("says it in the application's langu
   expect(texts.size).toBe(1);
   expect([...texts][0]).not.toMatch(/economy/);
 });
+// The Atlas' Uncharted Waters names a priced item (its Logbook): its panel, never a price over it.
+it("opens the island rumours instead of labels, and labels the next Runeshape window as before", async () => {
+  prices.snapshot!.values["Vorana's Logbook"] = 4;
+  await open();
+  const logbook: ScreenLine = { text: "Vorana's Logbook", x: 190, y: 404, width: 239, height: 27 };
+  const read = (rumours: object | null, lines: ScreenLine[]) => { for (const f of [...app.listeners.get("screen-read")!]) f({ payload: { lines, error: null, window: "overlay", auto: false, session: 2, rumours } }); };
+  app.invoke.mockClear();
+  read({ rows: [["Stardrinker..."]], sides: [60, 520] }, [logbook]);
+  await flush();
+  const sent = app.invoke.mock.calls.map(([command]) => command);
+  expect(sent).not.toContain("show_labels");
+  expect(sent).toContain("show_overlay");
+  // Without the window's own texts, that line is priced as any other: the order of the two matters.
+  app.invoke.mockClear();
+  read(null, [logbook]);
+  await flush();
+  expect(app.invoke.mock.calls.map(([command]) => command)).toContain("show_labels");
+  expect(await labels(ROWS)).toEqual(expected("no economy quote"));
+});

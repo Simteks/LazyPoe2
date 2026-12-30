@@ -32,7 +32,7 @@ type Directions = number[];
 /** A gain written as such, one amount: what the stat gives is the amount itself. */
 const GAIN = /#%? (?:increased|more|faster|further|to) |\bpenetrates? #% |\brecouped as |^(?:recover|gain|regenerate|leech) #/;
 /** Trade-offs and prices: more of them isn't surely better. */
-const TRADE_OFF = /\b(?:taken (?:as|from)|converted|removes|instead|used|costs?(?! efficiency))\b/;
+export const TRADE_OFF = /\b(?:taken (?:as|from)|converted|removes|instead|used|costs?(?! efficiency))\b/;
 const ADDED = /^adds # to # \w+ damage(?: to attacks)?$/;
 const isGain = (key: string) => ADDED.test(key) || (key.split("#").length === 2 && GAIN.test(key) && !TRADE_OFF.test(key));
 

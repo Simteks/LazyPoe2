@@ -2,6 +2,7 @@ mod alt_marks;
 mod backup;
 mod chat_command;
 mod crash;
+mod expedition;
 mod game_exit;
 mod debug;
 mod diagnostics;
@@ -209,6 +210,8 @@ struct ScreenReadEvent {
     window: String,
     /// Read again by itself (the page under the price labels changed), not by the key.
     auto: bool,
+    /// The Atlas' "Uncharted Waters" window is on screen: its rumours.
+    rumours: Option<expedition::Rumours>,
 }
 
 /// The image of a screen read, before its text: the stash part of it waits in `screen_read_stash`,
@@ -277,20 +280,22 @@ fn screen_read(app: &AppHandle) {
             {
                 let _ = app.emit("screen-stash", ScreenStashEvent { session, window: overlay::current_label(&app), stash });
             }
-            ocr::read_both(&image, "en", scale, (game.left, game.top))
+            let lines = ocr::read_both(&image, "en", scale, (game.left, game.top))?;
+            let rumours = expedition::rumours(&image, &lines, (game.left, game.top));
+            Ok((lines, rumours))
         });
         drop(busy);
         let window = overlay::current_label(&app);
         let event = match read {
-            Ok(lines) => {
+            Ok((lines, rumours)) => {
                 // The count only: the text read stays out of the log.
                 log::line(format!("Screen read: {} lines read in {} ms.", lines.len(), start.elapsed().as_millis()));
-                ScreenReadEvent { session, lines, error: None, window, auto }
+                ScreenReadEvent { session, lines, error: None, window, auto, rumours }
             }
             Err(error) => {
                 debug::line(format!("[ocr] failed: {error}"));
                 log::line(format!("Screen read: {error}"));
-                ScreenReadEvent { session, lines: Vec::new(), error: Some(error), window, auto }
+                ScreenReadEvent { session, lines: Vec::new(), error: Some(error), window, auto, rumours: None }
             }
         };
         if labels::session_current(session) && win::is_game_focused() && settings::current(&app).screen_read {

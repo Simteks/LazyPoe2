@@ -698,7 +698,8 @@ fn may_have_tiers(image: &Image, (l, t, r, _): Corner, title_lines: u8, s: f32) 
             }
             bright += 1;
             rare += i32::from(red - green < 45 && green >= 160 && red - blue >= 70);
-            magic += i32::from(blue - red >= 70);
+            // Paler, nearly white, while the game highlights the tooltip.
+            magic += i32::from(blue - red >= 48);
         }
     }
     // A few letters on a dark band: the gold plate of a panel's title ("Inventory") is bright all over.
@@ -725,10 +726,12 @@ pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, Missing>
         seen = format!("{seen}, {} frame(s)", frames.len());
         found = with_tiers(image, frames, s);
     }
-    // Lines of the stash can pass for the side of a frame: of two that overlap, the fullest, then the largest.
+    // Lines of the stash can pass for the side of a frame, and a bright place above a tooltip for its title: of two
+    // that overlap, the fullest, then the one with a rare or magic item's name, then the largest.
+    let named = |frame: &Corner| bands.iter().any(|&(band, lines)| (band.0, band.1, band.2) == (frame.0, frame.1, frame.2) && may_have_tiers(image, band, lines, s));
     let known = |tiers: &[Tier]| tiers.iter().filter(|t| t.tier.is_some()).count();
     let size = |(l, t, r, b): Corner| (r - l) * (b - t);
-    found.sort_by_key(|(frame, tiers)| std::cmp::Reverse((known(tiers), size(*frame))));
+    found.sort_by_key(|(frame, tiers)| std::cmp::Reverse((known(tiers), named(frame), size(*frame))));
     if found.is_empty() {
         let title = bands.iter().max_by_key(|((l, _, r, _), _)| r - l).filter(|&&(band, lines)| may_have_tiers(image, band, lines, s));
         let without_tiers = title.map(|&((l, t, r, _), lines)| Rect { left: l, top: t, width: r - l, height: ((if lines == 1 { 52.0 } else { 82.0 }) * s) as i32 });
@@ -792,7 +795,9 @@ struct Zones {
 
 impl Zones {
     fn of(tooltip: &Image, tiers: &[Tier], title_lines: Option<u8>) -> Zones {
-        let (left, right) = (84.min(tooltip.width / 4), (tooltip.width - 58).max(tooltip.width / 2));
+        let sides = (84.min(tooltip.width / 4), (tooltip.width - 58).max(tooltip.width / 2));
+        // A magic item's name can fill its band, as far as the ornaments at both ends.
+        let (left, right) = if title_lines == Some(1) { (sides.0.min(44), sides.1.max(tooltip.width - 44)) } else { sides };
         let title = match title_lines {
             Some(1) => 52,
             Some(_) => 82,
@@ -813,7 +818,14 @@ impl Zones {
         let width = right - left;
         let mut image = crop(tooltip, (left, 0, right, title), 1.0);
         image.pixels.extend([0, 0, 0, 255].repeat((width * gap) as usize));
-        image.pixels.extend(crop(tooltip, (left, top, right, bottom), 1.0).pixels);
+        let mut mods = crop(tooltip, (left, top, right, bottom), 1.0);
+        // Still without the columns beside them.
+        for row in mods.pixels.chunks_exact_mut((width * 4) as usize) {
+            for (_, p) in (left..).zip(row.chunks_exact_mut(4)).filter(|(x, _)| !(sides.0..sides.1).contains(x)) {
+                p.copy_from_slice(&[0, 0, 0, 255]);
+            }
+        }
+        image.pixels.extend(mods.pixels);
         image.height = title + gap + bottom - top;
         Zones { image, left, mods: (top, title + gap) }
     }
@@ -969,6 +981,7 @@ mod tests {
         let title = named(false, (255, 255, 119)).unwrap();
         assert!((title.left - 325).abs() <= 3 && (title.top - 147).abs() <= 1 && title.height == 82);
         assert_eq!(named(true, (136, 136, 255)).unwrap().height, 52);
+        assert_eq!(named(true, (190, 235, 255)).unwrap().height, 52);
         // A unique, a currency, a normal item, a gem.
         for other in [(175, 96, 37), (170, 158, 130), (200, 200, 200), (27, 162, 155)] {
             assert!(named(false, other).is_none() && named(true, other).is_none(), "{other:?}");
@@ -990,15 +1003,63 @@ mod tests {
     fn only_the_title_and_the_modifiers_are_read_each_at_its_place() {
         let image = Image { width: 800, height: 600, pixels: vec![0; 800 * 600 * 4] };
         let zones = Zones::of(&image, &[Tier { y: 300, tier: None, league: false }, Tier { y: 400, tier: Some(2), league: false }, Tier { y: 430, tier: Some(1), league: false }], Some(1));
-        assert_eq!((zones.image.width, zones.image.height), (800 - 84 - 58, 52 + 12 + 158));
+        assert_eq!((zones.image.width, zones.image.height), (800 - 44 - 44, 52 + 12 + 158));
         assert_eq!(zones.image.pixels.len(), (zones.image.width * zones.image.height * 4) as usize);
         let line = |y: i32| Line { text: String::new(), x: 10, y, width: 50, height: 18 };
         let place = |y: i32| { let l = zones.back(line(y)); (l.x, l.y) };
-        assert_eq!(place(20), (94, 20));
-        assert_eq!(place(64), (94, 336));
+        assert_eq!(place(20), (54, 20));
+        assert_eq!(place(64), (54, 336));
         // An implicit of one line is close to the first modifier, one of two lines (a tablet's) further: read whole.
         let from = |implicit: i32| Zones::of(&image, &[Tier { y: implicit, tier: None, league: false }, Tier { y: 400, tier: Some(1), league: false }], Some(1)).mods.0;
         assert_eq!((from(358), from(343)), (336, 309));
+    }
+
+    /// "Ranger's Engraved Bracers of the Polar Bear" fills its band: without its first letters, its base isn't known.
+    #[test]
+    fn a_long_magic_name_is_read_whole_without_the_columns_beside_the_modifiers() {
+        let image = Image { width: 729, height: 260, pixels: vec![255; 729 * 260 * 4] };
+        let tiers = [Tier { y: 189, tier: Some(2), league: false }, Tier { y: 219, tier: Some(3), league: false }];
+        let zones = Zones::of(&image, &tiers, Some(1));
+        let lit = |x: i32, y: i32| rgb(&zones.image, x - zones.left, y).0 == 255;
+        // Its letters go from 49 to 683.
+        assert!(lit(48, 30) && lit(684, 30));
+        assert!(!lit(83, zones.mods.1 + 5) && lit(84, zones.mods.1 + 5) && lit(670, zones.mods.1 + 5) && !lit(671, zones.mods.1 + 5));
+        assert_eq!(zones.image.width, 729 - 44 - 44);
+        // A rare item's name, in two lines: as before.
+        assert_eq!(Zones::of(&image, &tiers, Some(2)).left, 84);
+    }
+
+    /// The bright game above a magic item's tooltip, down to its first line, passes for a title of two lines.
+    #[test]
+    fn a_bright_place_above_a_magic_title_is_not_the_title() {
+        let mut image = with_band(330, 300, 835, true);
+        let mut paint = |(l, t, r, b): Corner, step: usize, (red, green, blue): (u8, u8, u8)| {
+            for y in t..b {
+                for x in (l..r).step_by(step) {
+                    let i = ((y * image.width + x) * 4) as usize;
+                    image.pixels[i..i + 3].copy_from_slice(&[blue, green, red]);
+                }
+            }
+        };
+        // A bright row of the game, then the line over the title and the dark under it.
+        paint((330, 215, 1165, 216), 1, (250, 225, 195));
+        paint((330, 301, 1165, 304), 1, (8, 8, 8));
+        paint((600, 315, 900, 335), 5, (190, 235, 255));
+        // A tier's label: "T1", by the game's own shape of the digit.
+        let one = &DIGITS[1];
+        let (right, foot) = (1165 + 5 - 14, 460);
+        for y in 0..12 {
+            for x in 0..8 {
+                let v = one.grey[(y * 8 + x) as usize];
+                paint((right - 8 + x, foot - 12 + y, right - 7 + x, foot - 11 + y), 1, (v, v, v));
+            }
+        }
+        paint((right - 20, foot - 12, right - 10, foot - 10), 1, (230, 230, 230));
+        paint((right - 16, foot - 12, right - 14, foot), 1, (230, 230, 230));
+        let bands = banded(&image, 1.0);
+        assert_eq!(bands.iter().map(|b| b.1).collect::<Vec<_>>(), [2, 1], "{bands:?}");
+        let found = find(&image, (300, 500), 1.0).unwrap();
+        assert_eq!((found.title_lines, found.tiers.len()), (Some(1), 1));
     }
 
     #[test]

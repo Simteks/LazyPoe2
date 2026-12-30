@@ -53,6 +53,7 @@ import { clashingMods } from "../item/craft-catalogue";
 import { priceLabel, prices, valueLabel } from "../prices";
 import { defaultScope, gradeColourOf, goesByValue, implicitType, itemMarks, itemScore, markLabels, modTypes, ruleFor, shownScore, withRule, type ItemRules, type RuleMode, type RuleRanges } from "../item/item-rules";
 import { implicitLines } from "../item/implicits";
+import { modShares, type ValueShare } from "../item/mod-share";
 import TierMarks from "./TierMarks.vue";
 import ValueMarks from "./ValueMarks.vue";
 import { debugLog, debugState } from "../debug";
@@ -75,6 +76,8 @@ const props = withDefaults(
     rules?: ItemRules;
     /** Gear score verdicts (undefined: the score isn't shown). */
     scoreLevels?: { min: number | null; max?: number | null; label: string; color?: string }[];
+    /** Each modifier's share of the best roll possible on this base, beside its points. */
+    showShares?: boolean;
     /** The user's own gear, saved by hand (slot → item text), to compare with. */
     myGear?: Record<string, string>;
     /** Weapon sets: only the set in use is compared with ("swap"), or both. */
@@ -87,7 +90,7 @@ const props = withDefaults(
     /** Opened by the compare shortcut: the comparison is shown at once. */
     compareNow?: boolean;
   }>(),
-  { columns: 1, currencyBar: false, defaultCurrencies: () => BASIC_CURRENCIES, hidden: () => [], showChances: false },
+  { columns: 1, currencyBar: false, defaultCurrencies: () => BASIC_CURRENCIES, hidden: () => [], showChances: false, showShares: false },
 );
 /** Emitted when the content height may change (another currency picked). */
 const emit = defineEmits<{
@@ -241,6 +244,23 @@ const ruleTitle = (index: number) => {
 };
 /** An implicit's marks go by its value when this item shows what it can roll, or when its rule already does. */
 const byValue = (row: number) => !!implicits.value[row]?.range || goesByValue(editedRule.value?.values);
+
+/** How close each modifier is to the best roll possible on this base (option, off by default). */
+const shares = computed(() => (props.showShares ? modShares(props.item, data) : []));
+function valueText(v: ValueShare): string {
+  const params = { value: v.value, best: v.best };
+  const text = v.lowerBetter ? t("{value}, the best possible being {best} (lower is better)", params) : t("{value} of {best} possible", params);
+  return v.reachable === undefined || v.reachable === v.best ? text : `${text} (${t("item level {level}: {reachable} at best", { level: props.item.itemLevel!, reachable: v.reachable })})`;
+}
+function shareTitle(index: number): string {
+  const { lines } = shares.value[index]!;
+  const count = lines.reduce((n, l) => n + l.values.length, 0);
+  return [
+    t("How close it is to the best roll possible on this base, all tiers together:"),
+    ...lines.flatMap((l) => [...(count > 1 ? [l.text] : []), ...l.values.map((v) => (count > 1 ? `  ${valueText(v)}` : valueText(v)))]),
+    ...(count > 1 ? [t("Average of the {n} values.", { n: count })] : []),
+  ].join("\n");
+}
 
 /** poe.ninja name of a picked currency at its grade ("Greater Chaos Orb", a bone's own name). */
 function priceName(p: { currency: { name: string }; grade: Grade; outcome: CurrencyOutcome }): string {
@@ -920,6 +940,7 @@ onUnmounted(() => headObserver.disconnect());
               ><GameTerms :text="line" /><span v-if="j === 0 && isFractured(mod)" class="fractured-badge">◈ {{ t("Fractured") }}</span></span
             ></span
           >
+          <span v-if="shares[index]" class="share" :title="shareTitle(index)">{{ shares[index]!.percent }}%</span>
           <span v-if="score?.parts[index] != null" class="pts" :title="t('Gear score points of this tier')">{{ t("{n} pts", { n: score.parts[index]! }) }}</span>
         </li>
         <li v-if="rules && editing === index" class="rule-edit">
@@ -1114,6 +1135,9 @@ p.grades { gap: 0.1em 0.8em; font-weight: 700; font-size: 0.93em; }
 /* A modifier's gear score points: at the far right, apart from its stats. */
 .pts { margin-left: auto; padding-left: 0.8em; flex: none; color: var(--text2); font-size: calc(var(--u) * 0.82); font-weight: 600; white-space: nowrap; }
 .pts::before { content: "◆ "; color: var(--muted); }
+/* Beside them, quieter: how close the modifier is to its best roll. */
+.share { margin-left: auto; padding-left: 0.8em; flex: none; color: var(--muted); font-size: calc(var(--u) * 0.82); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: help; }
+.share + .pts { margin-left: 0; }
 /* Item check: the profile's rule on the modifier (before removable/fractured, which win). Its mark
    is drawn too, so it never relies on the colour alone. */
 .g-good, .current li.g-good .mod-lines { color: var(--good); }

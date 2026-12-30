@@ -179,11 +179,15 @@ export interface Settings {
   showChances: boolean;
   /** Map check: waystone and tablet modifiers marked dangerous or wanted, by profile (build). */
   mapCheck: MapCheck;
+  /** Expedition tiers and descriptions the user changed, added or deleted, by entry (expedition.ts). */
+  expedition: import("./item/expedition").ExpeditionEdits;
   /** Item check: modifiers coloured by the build profile's tier rules. */
   itemCheck: {
     enabled: boolean;
     /** The item's gear score and verdict above its modifiers (when a rule has points). */
     showScore: boolean;
+    /** Each modifier's share of the best roll possible on its base, beside its points; off by default. */
+    showShares?: boolean;
     /** "This is my gear" and "Compare" buttons on equipment. */
     compare: boolean;
     /** Verdicts, worst first: a score from `min` to `max` (null: no limit) gets this label. */
