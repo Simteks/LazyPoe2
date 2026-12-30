@@ -233,6 +233,12 @@ describe("waystones and tablets, by the map check's marks", () => {
     expect(colours(waystone(), { danger: [bonus, chance] })).toEqual([[1, 2, DANGER]]);
   });
 
+  it("its two lines in the other order, as the game shows some: each keeps its own mark", () => {
+    const read = tooltip("Waystone (Tier 15)", [one("Monsters have 78(70-79)% increased Ailment Threshold\nMonsters have 60(60-69)% increased Stun Threshold", 1)]);
+    expect(colours(read, { danger: ["monsters have #% increased ailment threshold"] })).toEqual([[0, 1, DANGER]]);
+    expect(colours(read, { danger: ["monsters have #% increased stun threshold"] })).toEqual([[1, 1, DANGER]]);
+  });
+
   it("nothing with the map check off, whatever the item check's rules", () => {
     expect(colours(waystone(), undefined)).toEqual([]);
     expect(tooltipMarks(waystone(), mods, rule(RESISTANCES, { good: [1] }), COLORS, profile({})).lines).toEqual([]);

@@ -130,6 +130,12 @@ function rolledOne(text: string): string | undefined {
   return found && text.replace(...found);
 }
 
+/** The game doesn't always show a waystone's lines in the data's order ("Ailment Threshold", then "Stun Threshold"). */
+function otherOrders(text: string): string[] {
+  const orders = (lines: string[]): string[][] => (lines.length < 2 ? [lines] : lines.flatMap((l, i) => orders(lines.filter((_, k) => k !== i)).map((rest) => [l, ...rest])));
+  return orders(text.split("\n")).map((lines) => lines.join("\n")).filter((t) => t !== text);
+}
+
 const pools = new WeakMap<ModData, { stamp: string; byKind: Map<string, Wanted[]>; made: Map<string, Wanted> }>();
 /** Bases with the same tags have the same modifiers. */
 const kindOf = (base: BaseDef) => `${base.domain} ${base.tags.join()}`;
@@ -160,6 +166,7 @@ function poolOf(baseName: string, data: ModData): Wanted[] {
       family.sort((a, b) => b.level - a.level);
       family.forEach((def, i) => {
         list.push(want(def, i + 1, def.text));
+        if (isMap(base)) for (const text of otherOrders(def.text)) list.push(want(def, i + 1, text));
         if (def.was) list.push(want(def, i + 1, def.was));
         const one = base.domain === "tablet" ? rolledOne(def.text) : undefined;
         if (one) list.push(want(def, i + 1, one));
