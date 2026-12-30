@@ -7,15 +7,6 @@
 - A bright place of the game right above a magic item's tooltip could pass for its title. The one with the item's name is now taken.
 - Checked on saved pictures, not in the game itself yet.
 
-**Ring guide (experimental): the next orb, its chance and the average cost left**
-
-- In **Advanced Crafting**, on a ring only, under Method 1 and the guided recipes, which don't change. Choose one to six modifiers and the worst tier you accept for each: it says the next orb and its omens, the chance that it works, the average cost left, and what follows if it fails. Copy the ring again after each orb: the advice follows.
-- It compares every orb with a known price and picks the one with the lowest average cost for the whole craft. Give the price of another ring like yours, and it also says when to start again.
-- Every cost is an estimate, at poe.ninja's prices and with poe2db's weights. An orb without a price is left out and named. A goal that can't be reached, a ring that can't be changed or a modifier that can't be read gives a message, never a figure.
-- Not used, because their rules or chances aren't known for sure: Omen of Whittling, bones, Orb of Alchemy, Perfect and Corrupted Essences, Alloys, catalysts, Reforging. Increased Cast Speed has no known weight: the chances leave it out, and the guide says so.
-- Tried on 17 goals with a separate simulator, thousands of crafts each: the cost announced was within 2% of the average cost simulated. Not tried in the game yet.
-- Inspired by [PoE Crafting Blueprint](https://github.com/purplecofe/poe-crafting-blueprint) by purplecofe (GPL-3.0); the code is LazyPoe2's own.
-
 **Item check: how close each modifier is to its best roll**
 
 - New option in **Options → Item check**, off by default: a small percentage beside each prefix and suffix, its value divided by the best one possible on that base, all tiers together. +118 to maximum Life on boots that can have 159 is 74%. Hover it for the detail.

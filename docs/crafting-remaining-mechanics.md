@@ -68,18 +68,3 @@ Les notes officielles 1.0.0 n'ont pas pu être lues (page vide).
 | Seuils de vente et rentabilité du post | Avis de l'auteur : absents de l'app. |
 
 Données RePoE1.0.0.5.3 et descriptions publiques, sources détaillées dans les rapports de lots et bilan final. Pas de poids inventés ni action jeu réelle.
-
-## Guide des anneaux : coût moyen le plus bas (expérimental, 30 décembre 2026)
-
-`src/item/ring-guide-solver.ts` (calcul seul), `ring-guide.ts` (règles, poids, prix, conseil), `ring-guide.worker.ts` et `ring-guide-client.ts` (calcul en arrière-plan, gardé pour la copie suivante), vue `CraftRingGuide.vue`. Idée reprise de PoE Crafting Blueprint (purplecofe, GPL-3.0), code réécrit.
-
-Un état : rareté, chaque mod voulu (absent, au tier accepté, trop bas), nombre d'autres préfixes et suffixes, mod Fractured. Les autres mods sont seulement comptés (poids moyen) pour le coût ; la chance affichée du prochain orbe part des vrais mods de l'anneau.
-
-| Règle | Choix |
-| --- | --- |
-| Tirage d'un mod | Poids de poe2db, préfixes et suffixes ouverts ensemble, comme `chances.ts`. Mod retiré par un Chaos Orb : peut revenir. |
-| Mod retiré | Chaque mod non Fractured a la même chance. |
-| Omen of Whittling, os, Orb of Alchemy, essences Perfect et Corrupted, alliages, catalyseurs, reforge | Jamais conseillés : égalité, poids ou répartition non établis. |
-| Vitesse d'incantation | Poids inconnu : ne peut pas être voulue, absente des chances, dit à l'écran. |
-| Mod Desecrated déjà présent | Compté comme un autre mod ; Fracturing Orb écarté pour cet anneau. |
-| Autre anneau | Seulement au prix donné par le joueur : LazyPoe2 ne connaît pas le prix des bases. |

@@ -49,8 +49,6 @@ const riskOf = (a: PlanAction<Slot>) =>
         <button type="button" class="apply" @click="emit('open', plan.action)">{{ t("Open this step") }}</button>
       </p>
       <p v-if="plan.chance !== undefined">{{ t("Chance: {chance}", { chance: formatChance(plan.chance) }) }}</p>
-      <!-- Its own figures. -->
-      <slot />
       <p v-if="riskOf(plan.action)" class="bad">{{ riskOf(plan.action) }}</p>
       <p v-if="plan.action.unconfirmed" class="warn">{{ tell(plan.action.unconfirmed) }}</p>
       <template v-if="marks?.length">
@@ -58,7 +56,6 @@ const riskOf = (a: PlanAction<Slot>) =>
         <ul><li v-for="(m, i) in marks" :key="i">✕ {{ m }}</li></ul>
       </template>
     </template>
-    <slot v-if="!plan.action" />
     <p v-for="(w, i) in plan.why" :key="i"><strong v-if="!i && plan.action">{{ t("Why:") }}</strong> {{ tell(w) }}</p>
     <p v-if="plan.expected"><strong>{{ t("What you want:") }}</strong> {{ tell(plan.expected) }}</p>
     <p v-if="plan.failed"><strong>{{ t("If not:") }}</strong> {{ tell(plan.failed) }}</p>
