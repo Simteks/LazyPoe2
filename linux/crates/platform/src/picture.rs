@@ -45,7 +45,9 @@ fn on_main<R: Send + 'static>(f: impl FnOnce() -> Result<R, String> + Send + 'st
     let (tx, rx) = mpsc::channel();
     let mut f = Some(f);
     // Not `MainContext::invoke`: between two turns of GTK's loop, it would run it on this thread.
-    glib::source::idle_add_full(glib::Priority::HIGH, move || {
+    // Not `Priority::HIGH`: it would run while GTK's Wayland source, of default priority, is about to
+    // read, and showing a layer surface then waits for that read for ever.
+    glib::source::idle_add_full(glib::Priority::DEFAULT, move || {
         if let Some(f) = f.take() {
             let _ = tx.send(f());
         }
@@ -175,5 +177,32 @@ mod tests {
             std::thread::sleep(Duration::from_millis(2));
         }
         used.join().unwrap();
+    }
+
+    /// On Plasma Wayland (`LAZYPOE2_BACKEND=kde`): `cargo test layer_picture -- --ignored`. GTK's own
+    /// loop must run, asleep between two calls, as in the app.
+    #[test]
+    #[ignore]
+    fn a_layer_picture_shown_from_another_thread_leaves_gtk_running() {
+        crate::prepare();
+        assert!(native_wayland(), "not in KDE mode");
+        gtk::init().unwrap();
+        std::thread::spawn(|| {
+            let once = || -> Result<(), String> {
+                let id = create(Rect { left: 40, top: 40, width: 60, height: 40 })?;
+                draw(id, [61u8, 197, 255, 255].repeat(60 * 40))?;
+                std::thread::sleep(Duration::from_millis(30));
+                show(id)?;
+                std::thread::sleep(Duration::from_millis(30));
+                if is_visible(id) && destroy(id) { Ok(()) } else { Err("not shown, or not taken away".into()) }
+            };
+            if let Err(e) = (0..20).try_for_each(|_| once()) {
+                // GTK's thread may be stuck: it can't fail the test itself.
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+            glib::idle_add_once(gtk::main_quit);
+        });
+        gtk::main();
     }
 }
