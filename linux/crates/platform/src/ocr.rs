@@ -28,6 +28,8 @@ const MAX_WIDTH: f32 = 3840.0;
 /// The height of the lines the reader takes, and how many it reads at once.
 const LINE_HEIGHT: usize = 48;
 const BATCH: usize = 8;
+/// The pixels of an image that may stay in memory once read: a tooltip, not a screen.
+const SMALL: usize = 1_500_000;
 
 /// A line of text and its box, in the image's pixels.
 #[derive(Clone, Debug, PartialEq)]
@@ -77,20 +79,28 @@ fn in_game(c: char) -> bool {
     c.is_ascii_graphic() || ('À'..='ÿ').contains(&c) || "œŒ’–—¿¡".contains(c)
 }
 
-/// The lines of text in a BGRA image, from top to bottom. The last image's are kept: the screen
-/// read asks for the same one twice.
+/// An image read, with its width and its lines.
+type Known = (i32, Vec<u8>, Vec<Line>);
+
+/// The lines of text in a BGRA image, from top to bottom. The last two images' are kept: the screen
+/// read asks for the same one twice, a tooltip's for two images, one of them three times.
 pub fn read(bgra: &[u8], width: i32, height: i32) -> Result<Vec<Line>, String> {
-    static LAST: Mutex<Option<(i32, Vec<u8>, Vec<Line>)>> = Mutex::new(None);
+    static LAST: Mutex<Vec<Known>> = Mutex::new(Vec::new());
     let (w, h) = (width.max(0) as usize, height.max(0) as usize);
     if w == 0 || h == 0 || bgra.len() != w * h * 4 {
         return Err("the image isn't the size it says".into());
     }
     let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some((_, _, lines)) = last.take_if(|(last_width, pixels, _)| *last_width == width && pixels == bgra) {
-        return Ok(lines);
+    if let Some(i) = last.iter().position(|(known, pixels, _)| *known == width && pixels == bgra) {
+        // A whole screen is a lot of memory, and isn't asked for a third time.
+        return Ok(if w * h > SMALL { last.remove(i).2 } else { last[i].2.clone() });
     }
     let lines = read_lines(&Image { pixels: bgra, width: w, height: h }, models()?)?;
-    *last = Some((width, bgra.to_vec(), lines.clone()));
+    last.retain(|(_, pixels, _)| pixels.len() <= SMALL * 4);
+    if last.len() >= 2 {
+        last.remove(0);
+    }
+    last.push((width, bgra.to_vec(), lines.clone()));
     Ok(lines)
 }
 

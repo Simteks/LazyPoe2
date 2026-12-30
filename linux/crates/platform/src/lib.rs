@@ -25,6 +25,7 @@ pub mod picture;
 mod screenshot;
 pub mod secret;
 pub mod system;
+pub mod text;
 mod uinput;
 pub mod windows;
 mod x11;
