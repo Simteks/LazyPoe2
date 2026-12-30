@@ -8,6 +8,11 @@
 - Lines the game marks "CoW" instead of a tier (fractured and Reforging modifiers) take your colour when their text and range are those of one tier of one modifier of this base. Otherwise they stay as they are. The "CoW" label itself never turns gold.
 - Tier labels over a bright background are read more often.
 
+**Fixed: Alt + B left the "Skill Level 20: …" rewards of the Runeshape Combinations window without a label**
+
+- They now say "no economy quote", as the other gems do, or show their price when poe.ninja has one for that very gem at that very level. Never the price of a rune with the same name, nor of another level.
+- "no economy quote" is now translated in every language of the application.
+
 ## 0.3.60
 
 **Price check: one slider for every minimum**

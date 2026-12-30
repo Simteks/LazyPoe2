@@ -27,7 +27,7 @@ import { editMapCheck, mapProfile, profileRules, saveProfileRules } from "../pro
 import type { MapCheck } from "../settings";
 import { readCurrency } from "../wealth/reader";
 import { shortPrice, stashLabels, type Stash } from "../wealth/stash-labels";
-import { noteAnchor, rewardRows, unpricedRewards, type ScreenLine } from "../item/screen-read";
+import { gemReward, noteAnchor, rewardRows, unpricedRewards, type ScreenLine } from "../item/screen-read";
 import { inTooltip, wellNotes } from "../item/screen-base";
 import { hasModPool, readTiers, screenItem, type TierMatch } from "../item/screen-families";
 import { matchPriced } from "../item/screen-language";
@@ -779,7 +779,7 @@ async function showPriceLabels(lines: ScreenLine[], again = false, session?: num
   const tags: PriceTag[] = [
     ...found.map((m) => ({ x: m.x + m.width, y: m.y, height: m.height, text: priceLabel(m.name, units, m.count) || "?", muted: false, key: m.name, value: values[m.name] === undefined ? undefined : values[m.name] * m.count })),
     // Rewards poe.ninja has no price for (named skill and support gems…): said so, greyed.
-    ...unpriced.map((l) => ({ x: l.x + l.width, y: l.y, height: l.height, text: /^(skill|support)\s*[:;]/i.test(l.text.trim()) ? "no economy quote" : t("no price"), muted: true, key: l.text })),
+    ...unpriced.map((l) => ({ x: l.x + l.width, y: l.y, height: l.height, text: gemReward(l.text) ? t("no economy quote") : t("no price"), muted: true, key: l.text })),
   ];
   // Read again on the same page (most lines found again): a line this read missed keeps its
   // label, so it doesn't blink on and off from one read to the next.

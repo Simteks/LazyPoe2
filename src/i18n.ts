@@ -316,6 +316,7 @@ const FR: Record<string, string> = {
   "No rarity filter: magic and rare items alike": "Pas de filtre de rareté : objets magiques et rares confondus",
   "The item's own rarity (a magic item: magic items only)": "La rareté de l'objet (un objet magique : seulement les objets magiques)",
   "no price": "pas de prix",
+  "no economy quote": "pas de cotation",
   "no key": "aucune touche",
   "Shortcuts, build profiles, item and map rules, prices, backup of your settings.": "Raccourcis, profils de build, règles des objets et des cartes, prix, sauvegarde de vos réglages.",
   "How the overlay closes": "Comment l'overlay se ferme",

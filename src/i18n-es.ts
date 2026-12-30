@@ -119,6 +119,7 @@ export const ES: Record<string, string> = {
   "Any rarity (no filter)": "Cualquier rareza (sin filtro)",
   "Only items of this rarity, as on the trade site": "Solo objetos de esta rareza, como en el sitio de comercio",
   "no price": "sin precio",
+  "no economy quote": "sin cotización",
   "Show the price of ticked currencies (poe.ninja)": "Mostrar el precio de los objetos monetarios marcados (poe.ninja)",
   "Current league (softcore)": "Liga actual (softcore)",
   "Current league: {league}": "Liga actual: {league}",

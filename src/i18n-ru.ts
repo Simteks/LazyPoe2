@@ -135,6 +135,7 @@ export const RU: Record<string, string> = {
   "Only items of this rarity, as on the trade site":
     "Только предметы этой редкости, как на торговом сайте",
   "no price": "нет цены",
+  "no economy quote": "нет котировки",
   "Show the price of ticked currencies (poe.ninja)":
     "Показывать цену отмеченной валюты (poe.ninja)",
   "Current league (softcore)": "Текущая лига (обычная)",

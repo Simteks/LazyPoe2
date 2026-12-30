@@ -130,6 +130,7 @@ export const KO: Record<string, string> = {
   "Any rarity (no filter)": "모든 희귀도 (필터 없음)",
   "Only items of this rarity, as on the trade site": "거래소와 같이 이 희귀도의 아이템만",
   "no price": "가격 없음",
+  "no economy quote": "시세 없음",
   "Show the price of ticked currencies (poe.ninja)": "선택한 화폐의 가격 표시 (poe.ninja)",
   "Current league (softcore)": "현재 리그 (소프트코어)",
   "Current league: {league}": "현재 리그: {league}",

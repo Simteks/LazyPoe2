@@ -129,6 +129,7 @@ export const ZH_HANT: Record<string, string> = {
   "Any rarity (no filter)": "任何稀有度（不篩選）",
   "Only items of this rarity, as on the trade site": "僅限此稀有度的物品，與交易網站相同",
   "no price": "無價格",
+  "no economy quote": "無報價",
   "Show the price of ticked currencies (poe.ninja)": "顯示已勾選通貨的價格（poe.ninja）",
   "Current league (softcore)": "目前聯盟（軟核）",
   "Current league: {league}": "目前聯盟：{league}",
