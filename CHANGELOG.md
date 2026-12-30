@@ -1,5 +1,5 @@
 # Changelog
-## Unreleased
+## 0.3.62
 
 **Fixed: with Alt held, magic items with a long name kept the game's colour**
 

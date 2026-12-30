@@ -28,9 +28,29 @@
 > - **한국어** — 베타: AI가 번역했습니다. 개발자는 이 언어를 할 줄 모르므로 오류가 있을 가능성이 높습니다. 오류를 발견하면 꼭 알려 주세요!
 > - **繁體中文** — 測試版：由 AI 翻譯。開發者不會說這種語言，因此很可能有錯誤。發現錯誤請回報！
 
+## What's new
+
+**In 0.3.62**
+
+- 🏝️ **Expedition** — on the Atlas' Uncharted Waters, **Alt + B** shows each island rumour with its tier, its zone and a short description. The whole list can be changed in Options → Expedition.
+- 📏 **How close to the best roll** — a small percentage beside each modifier, compared with the best value possible on that base. Off by default: turn it on in Options → Item check.
+- 🎨 **Fixed: magic items with a long name** now take your colours too when you hold Alt.
+
+These were not tried in the game itself yet: if something looks wrong, please tell us on [Discord](https://discord.gg/97XVhFRtr5).
+
+**In recent versions**
+
+- **Your tier colours on the game's own tooltip**, while you hold Alt on an item (0.3.58), waystones and tablets included (0.3.60).
+- **One slider for every minimum value** in the price check (0.3.60).
+- **The gear score shows the potential** of an item that still has free slots (0.3.57).
+- **Wealth reads the other fixed stash tabs**: Essences, Runes, Ritual, Breach's Catalysts and more (0.3.57).
+- **Waystones are priced by their tier and stats** (0.3.56).
+
+Every change is in the [changelog](CHANGELOG.md).
+
 ## Screenshots
 
-Rendered by the actual Vue frontend of LazyPoe2 0.3.60 (0.3.61 changes nothing on these screens but the version number), with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
+Rendered by the actual Vue frontend of LazyPoe2 0.3.62, with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
 
 | Advanced Crafting | Saved crafts |
 |:---:|:---:|
@@ -43,6 +63,14 @@ Rendered by the actual Vue frontend of LazyPoe2 0.3.60 (0.3.61 changes nothing o
 | Guided recipes (experimental): the next step, why, and its price | Price check of a Lineage Support Gem |
 |:---:|:---:|
 | ![Guided recipe for a ring: the modifiers accepted, step 4 of 7 with its catalyst, why it is used, its price, and the same step without the catalyst](docs/guided-recipes-glass.png) | ![Price check of a Lineage Support Gem: its poe.ninja price and last 7 days at the top, then why the trade site has no listing](docs/price-lineage-gem-glass.png) |
+
+| Alt + B on Uncharted Waters: the island rumours | Options → Expedition: the list, yours to change |
+|:---:|:---:|
+| ![Three island rumours with their tier, zone and description, the best ones outlined in gold](docs/expedition-glass.png) | ![The Expedition options: each rumour with its tier in colour, its zone and its description, and buttons to edit or delete it](docs/expedition-options-glass.png) |
+
+| How close each modifier is to its best roll (off by default) |
+|:---:|
+| ![A crossbow's modifiers, each with a small percentage beside its points](docs/best-roll-glass.png) |
 
 | Amulet instilling: a passive skill, its three emotions and their total price |
 |:---:|
