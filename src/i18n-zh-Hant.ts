@@ -1187,7 +1187,7 @@ export const ZH_HANT: Record<string, string> = {
   "Good stats": "良好數值",
   "Best stats": "最佳數值",
   "Brick": "無法進行",
-  "The colours of your tier marks on the game's tooltip (Options → Item check)": "遊戲物品說明上階層標記的顏色（選項 → 物品檢查）",
+  "The colours set at first: those of your tier marks on the game's tooltip (Options → Item check), and an orange closer to red for dangerous": "最初的顏色：與遊戲物品說明上階層標記相同（選項 → 物品檢查），危險則為更接近紅色的橘色",
   "Good and best limits: from an idea and code by Crystilac.": "「良好」與「最佳」界限：來自 Crystilac 的構想與程式碼。",
   "From this value (empty or 0: never)": "從此數值起（留空或 0：永不）",
   "Brick for this profile.": "此設定組無法進行。",

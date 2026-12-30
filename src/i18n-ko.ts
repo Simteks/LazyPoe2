@@ -1219,7 +1219,7 @@ export const KO: Record<string, string> = {
   "Good stats": "좋은 수치",
   "Best stats": "최고 수치",
   "Brick": "불가",
-  "The colours of your tier marks on the game's tooltip (Options → Item check)": "게임의 아이템 설명에 쓰는 등급 표시 색상 (옵션 → 아이템 확인)",
+  "The colours set at first: those of your tier marks on the game's tooltip (Options → Item check), and an orange closer to red for dangerous": "처음 색상: 게임의 아이템 설명에 쓰는 등급 표시 색상 (옵션 → 아이템 확인), 위험은 빨강에 더 가까운 주황",
   "Good and best limits: from an idea and code by Crystilac.": "‘좋음’과 ‘최고’ 기준: Crystilac의 아이디어와 코드를 바탕으로 했습니다.",
   "From this value (empty or 0: never)": "이 값부터 (비우거나 0이면 사용 안 함)",
   "Brick for this profile.": "이 프로필에서 불가.",

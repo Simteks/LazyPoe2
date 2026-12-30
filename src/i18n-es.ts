@@ -1034,7 +1034,7 @@ export const ES: Record<string, string> = {
   "Good stats": "Estadísticas buenas",
   "Best stats": "Estadísticas excelentes",
   "Brick": "Injugable",
-  "The colours of your tier marks on the game's tooltip (Options → Item check)": "Los colores de sus marcas de grado en la ficha del juego (Opciones → Revisión de objetos)",
+  "The colours set at first: those of your tier marks on the game's tooltip (Options → Item check), and an orange closer to red for dangerous": "Los colores iniciales: los de sus marcas de grado en la ficha del juego (Opciones → Revisión de objetos), y un naranja más cercano al rojo para peligroso",
   "Good and best limits: from an idea and code by Crystilac.": "Límites «bueno» y «excelente»: a partir de una idea y código de Crystilac.",
   "From this value (empty or 0: never)": "Desde este valor (vacío o 0: nunca)",
   "Brick for this profile.": "Injugable para este perfil.",

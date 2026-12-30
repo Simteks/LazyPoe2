@@ -95,14 +95,20 @@ export function summaryStat({ label, value }: { label: string; value: string }, 
   return { key, value: number, mark: profile && statMark(number, marksOf(profile, key)) };
 }
 
-/** The colour of each mark, in the map check and with Alt: the one chosen for it, else that of the tier marks on the game's tooltip. */
+/** Dangerous here, until it is chosen: good is a yellow orange, too close to the tier marks' orange on the game's
+ *  tooltip, where there is no sign beside the text. Halfway to brick's red. */
+const TIER_FAIR = "#f0a65a";
+const STAT_DANGER = "#fb7a1e";
+
+/** The colour of each mark, in the map check and with Alt: the one chosen for it, else from the tier marks on the
+ *  game's tooltip: the best in their green, good in the yellow orange of the tier labels. */
 export function statColors(settings: Pick<Settings, "mapCheck" | "tooltipMarks"> | null | undefined): Required<StatColors> {
   const own = settings?.mapCheck?.stats?.colors;
   const marks = settings?.tooltipMarks;
   return {
-    good: own?.good || marks?.good || "#8fd6a8",
-    best: own?.best || marks?.tierColor || "#ffc53d",
-    danger: own?.danger || marks?.fair || "#f0a65a",
+    good: own?.good || marks?.tierColor || "#ffc53d",
+    best: own?.best || marks?.good || "#8fd6a8",
+    danger: own?.danger || (marks?.fair && marks.fair !== TIER_FAIR ? marks.fair : STAT_DANGER),
     brick: own?.brick || marks?.low || "#ff7a6b",
   };
 }

@@ -874,7 +874,7 @@ const FR: Record<string, string> = {
   "Good stats": "Bonnes stats",
   "Best stats": "Excellentes stats",
   "Brick": "Brick",
-  "The colours of your tier marks on the game's tooltip (Options → Item check)": "Les couleurs de vos marques de tiers sur la fiche du jeu (Options → Vérif. des objets)",
+  "The colours set at first: those of your tier marks on the game's tooltip (Options → Item check), and an orange closer to red for dangerous": "Les couleurs du départ : celles de vos marques de tiers sur la fiche du jeu (Options → Vérif. des objets), et un orange plus proche du rouge pour dangereux",
   "Good and best limits: from an idea and code by Crystilac.": "Limites « bon » et « excellent » : d'après une idée et du code de Crystilac.",
   "From this value (empty or 0: never)": "À partir de cette valeur (vide ou 0 : jamais)",
   "Brick for this profile.": "Brick pour ce profil.",

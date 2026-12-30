@@ -5,7 +5,6 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { modData } from "../mod-data";
 import { t } from "../i18n";
-import { tintOf } from "../see-through";
 import { knownStat } from "../item/french";
 import type { ParsedItem } from "../item/parser";
 import type { MapCheck, StatColors, StatMarks } from "../settings";
@@ -76,7 +75,7 @@ onMounted(() => nextTick(() => emit("layout")));
 
     <div v-if="summary.length" class="pane summary">
       <template v-for="s in summary" :key="s.label">
-        <button v-if="s.key" type="button" class="stat" :class="{ marked: s.mark, open: open === s.key }" :style="s.mark && { '--mark': colors[s.mark], ...tintOf(colors[s.mark]) }" :title="s.title" :data-tip-above="open === s.key ? '' : undefined" :aria-expanded="open === s.key" @click="toggle(s.key)">
+        <button v-if="s.key" type="button" class="stat" :class="{ marked: s.mark, open: open === s.key }" :style="s.mark && { '--mark': colors[s.mark] }" :title="s.title" :data-tip-above="open === s.key ? '' : undefined" :aria-expanded="open === s.key" @click="toggle(s.key)">
           <span class="icon">{{ s.mark ? STAT_ICONS[s.mark] : "" }}</span><span class="label">{{ s.label }}</span><span class="value">{{ s.value }}</span>
         </button>
         <div v-else class="stat"><span class="icon"></span><span class="label">{{ s.label }}</span><span class="value">{{ s.value }}</span></div>
@@ -124,7 +123,8 @@ h2 { font-size: calc(var(--u) * 1.3); }
 .stat .value { padding-left: 0.4em; color: var(--text); font-weight: 600; }
 button.stat:hover:not(:disabled), button.stat.open { background: var(--btn); }
 /* In the colour chosen in the options, as on the game's tooltip. */
-.stat.marked { background: rgba(var(--tint-r), var(--tint-g), var(--tint-b), 0.14); }
+.stat.marked { position: relative; isolation: isolate; }
+.stat.marked::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--mark); opacity: 0.14; }
 .stat.marked :is(.label, .value, .icon) { color: var(--mark); font-weight: 600; }
 .stat-menu { grid-column: 1 / -1; display: grid; gap: 0.45em; margin: 0.1em 0 0.35em; padding: 0.45em 0.7em; border-radius: 5px; background: var(--raised); }
 .from { margin: 0; color: var(--muted); font-size: calc(var(--u) * 0.85); }

@@ -58,8 +58,13 @@ describe("a waystone's stats by the profile's marks", () => {
 
   it("follows the tier marks' colours until one is chosen", () => {
     const settings = (colors?: StatColors) => ({ tooltipMarks: { enabled: true, delayMs: 50, ...TOOLTIP }, mapCheck: { enabled: true, active: 0, profiles: [], stats: { enabled: true, colors } } });
-    expect(statColors(settings())).toEqual({ good: "#00ff00", best: "#ffc53d", danger: "#ffaa00", brick: "#ff0000" });
-    expect(statColors(settings({ brick: "#123456" }))).toEqual({ good: "#00ff00", best: "#ffc53d", danger: "#ffaa00", brick: "#123456" });
+    expect(statColors(settings())).toEqual({ good: "#ffc53d", best: "#00ff00", danger: "#ffaa00", brick: "#ff0000" });
+    expect(statColors(settings({ brick: "#123456" }))).toEqual({ good: "#ffc53d", best: "#00ff00", danger: "#ffaa00", brick: "#123456" });
+    // A colour the player chose stays, for good and best too.
+    expect(statColors(settings({ good: "#8fd6a8", best: "#ffc53d" }))).toMatchObject({ good: "#8fd6a8", best: "#ffc53d" });
+    // At first: best in green, good in yellow orange, and dangerous far enough from it and from brick.
+    expect(statColors(null)).toEqual({ good: "#ffc53d", best: "#8fd6a8", danger: "#fb7a1e", brick: "#ff7a6b" });
+    expect(statColors({ ...settings(), tooltipMarks: { ...settings().tooltipMarks, fair: "#f0a65a" } } as never).danger).toBe("#fb7a1e");
   });
 });
 

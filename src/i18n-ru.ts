@@ -1307,7 +1307,7 @@ export const RU: Record<string, string> = {
   "Good stats": "Хорошие показатели",
   "Best stats": "Отличные показатели",
   "Brick": "Непроходимо",
-  "The colours of your tier marks on the game's tooltip (Options → Item check)": "Цвета ваших отметок тиров в описании предмета в игре (Настройки → Проверка предмета)",
+  "The colours set at first: those of your tier marks on the game's tooltip (Options → Item check), and an orange closer to red for dangerous": "Исходные цвета: как у ваших отметок тиров в описании предмета в игре (Настройки → Проверка предмета), а для «опасно» — оранжевый ближе к красному",
   "Good and best limits: from an idea and code by Crystilac.": "Пределы «хорошо» и «отлично»: по идее и коду Crystilac.",
   "From this value (empty or 0: never)": "От этого значения (пусто или 0: никогда)",
   "Brick for this profile.": "Непроходимо для этого профиля.",

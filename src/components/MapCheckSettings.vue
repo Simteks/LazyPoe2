@@ -122,7 +122,7 @@ onUnmounted(() => unlisten?.());
         <div class="colors">
           <span class="name">{{ t("Colours, for every profile") }}</span>
           <label v-for="c in COLUMNS" :key="c.mark"><input type="color" :value="colours[c.mark]" @change="setColour(c.mark, $event)" /> {{ STAT_ICONS[c.mark] }} {{ t(COLOUR_NAMES[c.mark]) }}</label>
-          <button type="button" :disabled="!Object.keys(check.stats?.colors ?? {}).length" :title="t('The colours of your tier marks on the game\'s tooltip (Options → Item check)')" @click="save(withStats(check, { colors: {} }))">{{ t("Default colours") }}</button>
+          <button type="button" :disabled="!Object.keys(check.stats?.colors ?? {}).length" :title="t('The colours set at first: those of your tier marks on the game\'s tooltip (Options → Item check), and an orange closer to red for dangerous')" @click="save(withStats(check, { colors: {} }))">{{ t("Default colours") }}</button>
         </div>
         <p class="help">{{ t("Good and best limits: from an idea and code by Crystilac.") }}</p>
       </div>
