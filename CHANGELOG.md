@@ -1,6 +1,14 @@
 # Changelog
 ## Unreleased
 
+**Price check: one slider for every minimum**
+
+- **Minimum values**, under Similar, Exact and Base only, sets what the modifiers, totals, defences and DPS are searched from, from 50 to 100% of the item's values. The ticks don't change, and a row ticked afterwards uses the same share.
+- It starts from the share chosen in Options → Price check. Similar puts it back there, Exact puts it at 100%. It is for the item shown only: your options don't change.
+- A minimum or maximum you set yourself on a row stays, until you press Similar, Exact or Base only. Values under 10, a waystone's tier, sockets and quality are searched as they are, as before.
+- Moving it searches nothing: press Search prices.
+- Fixed: some shares were one too low (57% of 100 was searched from 56).
+
 **Alt held on an item: the colours in every language of the game LazyPoe2 knows**
 
 - French, Spanish, Russian, Korean and Traditional Chinese, on gear, waystones and tablets. Your marks stay as they are saved: nothing to set again. In English, nothing changes.
