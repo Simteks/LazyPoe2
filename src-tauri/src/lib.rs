@@ -402,6 +402,7 @@ pub fn run() {
             hot_corner::start(handle.clone());
             let watch = handle.clone();
             std::thread::spawn(move || hotkeys::watch_show_window_key(watch));
+            alt_marks::get_ready(&handle);
             std::thread::spawn(move || hotkeys::sync_keyboard_shortcuts(handle));
             Ok(())
         })

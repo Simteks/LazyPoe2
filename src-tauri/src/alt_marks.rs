@@ -6,7 +6,8 @@
 //! drawing. Held down, Alt never reads twice; pressed elsewhere and held into the game, it does nothing.
 //!
 //! The colours are drawn in a window the mouse goes through, taken away as soon as Alt is released,
-//! another key or a button is pressed, the mouse leaves the item and its tooltip, or the game is left.
+//! another key or a button is pressed, or the game is left. The mouse may go anywhere: held, Alt keeps
+//! the game's tooltip on screen.
 //!
 //! While the trial is on, each press writes its steps and why it stopped in the log (never which key), and
 //! a screenshot where nothing was recognised is kept on this computer, five at most (see `keep`).
@@ -34,15 +35,13 @@ use crate::win::{self, Rect};
 use crate::{labels, log, overlay, settings, tooltip};
 
 /// Between the press and the screenshot: the time the game takes to show the advanced tooltip, and
-/// a shortcut (Alt + V) to be typed whole, which cancels the read.
-const WAIT: Duration = Duration::from_millis(250);
+/// a shortcut (Alt + V) to be typed whole, which cancels the read. The user's setting, within these:
+/// too early, there is no tier on screen yet and nothing is coloured.
+const DELAYS: std::ops::RangeInclusive<u32> = 50..=500;
+fn wait(delay_ms: u32) -> Duration {
+    Duration::from_millis(delay_ms.clamp(*DELAYS.start(), *DELAYS.end()).into())
+}
 const POLL: Duration = Duration::from_millis(10);
-/// How long the mouse must have been on the same item by then: just moved to another one, the tooltip
-/// on screen could still be the one before's.
-const STILL: Duration = Duration::from_millis(120);
-/// How far the mouse may move over the item it was on, in pixels of a 1440 px high game: a third of a
-/// stash cell. Further could be another item, whose tooltip takes the place of the one read.
-const ITEM_REACH: f32 = 24.0;
 
 /// Alt is down (left Alt: AltGr is a Ctrl + Alt).
 static ALT_DOWN: AtomicBool = AtomicBool::new(false);
@@ -77,6 +76,7 @@ struct Pending {
     image: Image,
     cursor: (i32, i32),
     scale: f32,
+    delay: u128,
 }
 static PENDING: Mutex<Option<Pending>> = Mutex::new(None);
 
@@ -132,11 +132,12 @@ pub fn alt_down(app: &AppHandle) {
     let app = app.clone();
     // Nothing more here: Alt goes on to the game at once.
     std::thread::spawn(move || {
-        if !settings::current(&app).tooltip_marks.enabled {
+        let marks = settings::current(&app).tooltip_marks;
+        if !marks.enabled {
             return;
         }
         if started {
-            read(&app, session, pressed);
+            read(&app, session, pressed, wait(marks.delay_ms));
         } else {
             note(session, pressed, if other { "Alt pressed with Ctrl, Shift or Windows: nothing to do" } else { "Alt pressed, the game isn't in front: nothing to do" });
         }
@@ -157,16 +158,30 @@ pub fn cancel(why: End) -> bool {
     SHOWN.load(Ordering::SeqCst)
 }
 
-fn read(app: &AppHandle, session: u64, pressed: Instant) {
+/// With the trial on, loads what the first press would wait for, once: text recognition, with a made-up
+/// picture, and a window never shown. A little after the start, which it doesn't slow down.
+pub fn get_ready(app: &AppHandle) {
+    static DONE: AtomicBool = AtomicBool::new(false);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        if !settings::current(&app).tooltip_marks.enabled || DONE.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        std::thread::sleep(Duration::from_secs(4));
+        let start = Instant::now();
+        tooltip::get_ready();
+        let _ = in_window(Rect { left: 0, top: 0, width: 8, height: 8 }, &[0; 8 * 8 * 4], || false, || {});
+        log::line(format!("[alt] ready for the first press, in {} ms", start.elapsed().as_millis()));
+    });
+}
+
+fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     let stop = |why: &str| note(session, pressed, &format!("stopped, {why}"));
     note(session, pressed, "Alt pressed in the game");
-    let (mut place, mut since) = (win::cursor_pos(), pressed);
-    while pressed.elapsed() < WAIT || since.elapsed() < STILL {
-        std::thread::sleep(POLL);
-        let now = win::cursor_pos();
-        if ((now.0 - place.0) as f32).hypot((now.1 - place.1) as f32) > ITEM_REACH {
-            (place, since) = (now, Instant::now());
-        }
+    // The item is the one under the mouse now: the game keeps its tooltip wherever the mouse goes next.
+    let start = win::cursor_pos();
+    while pressed.elapsed() < delay {
+        std::thread::sleep(POLL.min(delay.saturating_sub(pressed.elapsed())));
         if let Some(why) = over(session) {
             return stop(&format!("{why}, before the screenshot"));
         }
@@ -183,12 +198,13 @@ fn read(app: &AppHandle, session: u64, pressed: Instant) {
     }
     // The one screenshot of this press.
     let Ok(image) = ocr::capture(game) else { return stop("the screenshot failed") };
-    note(session, pressed, &format!("screenshot of the game, {}x{}", game.width, game.height));
-    let mouse = (cursor.0 - game.left, cursor.1 - game.top);
+    let delay = delay.as_millis();
+    note(session, pressed, &format!("screenshot of the game, {}x{}, after a delay of {delay} ms", game.width, game.height));
+    let mouse = (start.0 - game.left, start.1 - game.top);
     let tooltip::Found { place, image: small, tiers, title_lines, seen } = match tooltip::find(&image, mouse, scale) {
         Ok(found) => found,
         Err(why) => {
-            stop(&format!("{why}, mouse at {}, {}", mouse.0, mouse.1));
+            stop(&format!("{why}, mouse at {}, {}, delay {delay} ms: no item, or too early", mouse.0, mouse.1));
             return keep(app, &image, "no-tooltip");
         }
     };
@@ -201,17 +217,17 @@ fn read(app: &AppHandle, session: u64, pressed: Instant) {
     if let Some(why) = over(session) {
         return stop(&format!("{why}, before the text is read"));
     }
-    let tooltip = match tooltip::read(&small, tiers, title_lines) {
-        Ok(tooltip) => tooltip,
+    let (tooltip, again) = match tooltip::read(&small, tiers, title_lines) {
+        Ok(read) => read,
         Err(e) => return stop(&format!("the text can't be read: {e}")),
     };
     if let Some(why) = over(session) {
         return stop(&format!("{why}, once the text is read"));
     }
     let window = overlay::current_label(app);
-    note(session, pressed, &format!("text read ({} lines), sent to the {window} window", tooltip.reads.first().map_or(0, Vec::len)));
+    note(session, pressed, &format!("text {} ({} lines), sent to the {window} window", if again { "known from an earlier press" } else { "read" }, tooltip.reads.first().map_or(0, Vec::len)));
     let part = tooltip::part(&image, place);
-    *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Pending { session, pressed, screen: image, place: on_screen, image: part, cursor, scale });
+    *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Pending { session, pressed, screen: image, place: on_screen, image: part, cursor, scale, delay });
     if let Err(e) = app.emit("tooltip-read", TooltipEvent { session, window, tooltip }) {
         stop(&format!("the window can't be told: {e}"));
     }
@@ -270,21 +286,22 @@ pub struct MarkedLabel {
 
 /// Draws the colours decided by tooltip-marks.ts over the tooltip read, unless its press is over.
 /// `known`: the modifiers recognised for certain; `missed`: the tiers of the others; `base`: whether
-/// the item's base was recognised.
+/// the item's base was recognised; `took`: how long deciding took there, in milliseconds.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
-pub fn show_tooltip_marks(app: AppHandle, session: u64, base: bool, known: usize, missed: Vec<u32>, lines: Vec<MarkedLine>, labels: Vec<MarkedLabel>) {
+pub fn show_tooltip_marks(app: AppHandle, session: u64, base: bool, known: usize, missed: Vec<u32>, took: u32, lines: Vec<MarkedLine>, labels: Vec<MarkedLabel>) {
     let pending = PENDING.lock().unwrap_or_else(|e| e.into_inner()).take_if(|p| p.session == session);
     let Some(mut pending) = pending else { return };
     std::thread::spawn(move || {
         let say = |text: &str| note(session, pending.pressed, text);
         let found = if base { "base recognised" } else { "base not recognised" };
-        say(&format!("{found}, {known} modifier(s) recognised, {} line(s) and {} tier label(s) to colour", lines.len(), labels.len()));
+        say(&format!("{found}, {known} modifier(s) recognised, {} line(s) and {} tier label(s) to colour (decided in {took} ms)", lines.len(), labels.len()));
         if known == 0 {
             return keep(&app, &pending.screen, "nothing-recognised");
         }
         if !missed.is_empty() {
             let tiers: Vec<_> = missed.iter().map(|t| format!("T{t}")).collect();
-            say(&format!("not recognised, from the top: {}", tiers.join(", ")));
+            say(&format!("not recognised, from the top: {} (delay {} ms)", tiers.join(", "), pending.delay));
             // Beside the colours, not before: it takes a moment.
             let app = app.clone();
             let screen = Image { width: pending.screen.width, height: pending.screen.height, pixels: std::mem::take(&mut pending.screen.pixels) };
@@ -348,26 +365,11 @@ fn paint(p: &Pending, lines: &[MarkedLine], labels: &[MarkedLabel]) -> Vec<u8> {
     out
 }
 
-/// The mouse is still on the item it was on at the press, in the tooltip, or between the two.
-fn still_there(mouse: (i32, i32), start: (i32, i32), tooltip: Rect, scale: f32) -> bool {
-    let inside = |(x, y): (i32, i32)| x >= tooltip.left && y >= tooltip.top && x < tooltip.left + tooltip.width && y < tooltip.top + tooltip.height;
-    if inside(mouse) {
-        return true;
-    }
-    // The closest point of the tooltip, and the straight way to it.
-    let door = (start.0.clamp(tooltip.left, tooltip.left + tooltip.width), start.1.clamp(tooltip.top, tooltip.top + tooltip.height));
-    let (vx, vy) = ((door.0 - start.0) as f32, (door.1 - start.1) as f32);
-    let (mx, my) = ((mouse.0 - start.0) as f32, (mouse.1 - start.1) as f32);
-    let length = vx * vx + vy * vy;
-    let along = if length > 0.0 { ((mx * vx + my * vy) / length).clamp(0.0, 1.0) } else { 0.0 };
-    (mx - along * vx).hypot(my - along * vy) <= ITEM_REACH * scale
-}
-
 /// Shows the picture over the tooltip and takes it away when it must go. On its own thread: the
 /// window belongs to it.
 fn show(p: &Pending, picture: Vec<u8>) {
-    let still = || going_on(p.session) && still_there(win::cursor_pos(), p.cursor, p.place, p.scale);
-    let why = || over(p.session).unwrap_or("the mouse left the item");
+    let still = || going_on(p.session);
+    let why = || over(p.session).unwrap_or("the press is over");
     match in_window(p.place, &picture, still, || note(p.session, p.pressed, "colours shown")) {
         Ok(true) => note(p.session, p.pressed, &format!("colours hidden, {}", why())),
         Ok(false) => note(p.session, p.pressed, &format!("stopped, {}, before the colours", why())),
@@ -444,8 +446,6 @@ fn stay(window: HWND, still: impl Fn() -> bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    const HERE: Rect = Rect { left: 1000, top: 200, width: 800, height: 400 };
 
     /// The code without its tests, whatever its line endings.
     fn shipped(file: &str) -> String {
@@ -537,18 +537,38 @@ mod tests {
         assert!(!may_go_on(true, true, false)); // Alt + Tab
     }
 
+    /// The game keeps its tooltip as long as Alt is held, wherever the mouse goes: so do the colours, and
+    /// moving the mouse doesn't end a read either.
     #[test]
-    fn the_mouse_may_go_from_the_item_to_its_tooltip_only() {
-        let item = (900, 400);
-        for ok in [(900, 400), (915, 410), (950, 405), (1000, 400), (1500, 580), (1799, 201)] {
-            assert!(still_there(ok, item, HERE, 1.0), "{ok:?}");
+    fn the_mouse_may_go_anywhere_while_alt_is_held() {
+        let code = code();
+        // Where the mouse is only tells which tooltip is the item's, and where the game's cursor is drawn.
+        assert_eq!(code.matches("cursor_pos()").count(), 2);
+        for part in ["fn may_go_on(", "fn going_on(", "fn over(", "fn show(", "fn stay("] {
+            let body = code.split(part).nth(1).unwrap().split("\n}\n").next().unwrap();
+            assert!(!body.contains("cursor"), "{part}");
         }
-        for away in [(860, 400), (900, 450), (950, 440), (1900, 400), (1500, 700)] {
-            assert!(!still_there(away, item, HERE, 1.0), "{away:?}");
+    }
+
+    /// Everything else that may change or close the tooltip ends the press.
+    #[test]
+    fn a_key_a_click_the_wheel_or_alt_released_end_the_press() {
+        let hooks = shipped(include_str!("hotkeys.rs"));
+        for end in ["alt_marks::alt_up()", "End::Key)", "End::Mouse)"] {
+            assert!(hooks.contains(end), "{end}");
         }
-        // The item under its own tooltip.
-        assert!(still_there((1100, 300), (1100, 300), HERE, 1.0));
-        assert!(!still_there((900, 300), (1100, 300), HERE, 1.0));
+        for end in [End::Released, End::Key, End::Mouse, End::ScreenRead] {
+            let session = SESSION.load(Ordering::SeqCst);
+            cancel(end);
+            assert!(!may_go_on(current(session), true, true));
+        }
+    }
+
+    #[test]
+    fn the_delay_is_the_users_within_limits() {
+        assert_eq!([0, 50, 120, 250, 500, 9000].map(|ms| wait(ms).as_millis()), [50, 50, 120, 250, 500, 500]);
+        // Read from the settings at each press: a change needs no restart.
+        assert!(code().split("fn alt_down(").nth(1).unwrap().split("\n}\n").next().unwrap().contains("wait(marks.delay_ms)"));
     }
 
     #[test]
@@ -559,7 +579,7 @@ mod tests {
             let i = (y * 300 + x) * 4;
             image.pixels[i..i + 3].fill(230);
         }
-        let p = Pending { session: 0, pressed: Instant::now(), screen: Image { width: 0, height: 0, pixels: Vec::new() }, place: Rect { left: 0, top: 0, width: 300, height: 60 }, image, cursor: (-500, 0), scale: 1.0 };
+        let p = Pending { session: 0, pressed: Instant::now(), screen: Image { width: 0, height: 0, pixels: Vec::new() }, place: Rect { left: 0, top: 0, width: 300, height: 60 }, image, cursor: (-500, 0), scale: 1.0, delay: 0 };
         let alpha = |out: &[u8], x: usize, y: usize| out[(y * 300 + x) * 4 + 3];
         let out = paint(&p, &[MarkedLine { top: 5.0, bottom: 35.0, color: "#00ff00".into() }], &[]);
         assert_eq!(alpha(&out, 150, 20), 255);
@@ -614,9 +634,33 @@ mod tests {
             let image = ocr::load(&std::fs::read(format!("{folder}/{name}.png")).unwrap()).unwrap();
             let n = |k: &str| m["place"][k].as_i64().unwrap() as i32;
             let place = Rect { left: n("x"), top: n("y"), width: n("width"), height: n("height") };
-            let p = Pending { session: 0, pressed: Instant::now(), screen: Image { width: 0, height: 0, pixels: Vec::new() }, place, image: tooltip::part(&image, place), cursor: (n("cx"), n("cy")), scale: m["scale"].as_f64().unwrap() as f32 };
+            let p = Pending { session: 0, pressed: Instant::now(), screen: Image { width: 0, height: 0, pixels: Vec::new() }, place, image: tooltip::part(&image, place), cursor: (n("cx"), n("cy")), scale: m["scale"].as_f64().unwrap() as f32, delay: 0 };
             let out = paint(&p, &serde_json::from_value::<Vec<_>>(m["lines"].clone()).unwrap(), &serde_json::from_value::<Vec<_>>(m["labels"].clone()).unwrap());
             std::fs::write(format!("{}/{name}.bgra", std::env::var("MARKS_OUT").unwrap()), out).unwrap();
+        }
+    }
+
+    /// How long the screenshot, the painting and the window take: `cargo test --release times_the_drawing -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn times_the_drawing() {
+        let place = Rect { left: 40, top: 40, width: 1050, height: 640 };
+        let ms = |start: Instant| (start.elapsed().as_secs_f32() * 10000.0).round() / 10.0;
+        for turn in 0..8 {
+            let start = Instant::now();
+            let screen = ocr::capture(Rect { left: 0, top: 0, width: 2560, height: 1440 }).unwrap();
+            let captured = ms(start);
+            let start = Instant::now();
+            let p = Pending { session: 0, pressed: start, place, image: tooltip::part(&screen, place), screen, cursor: (0, 0), scale: 1.0, delay: 0 };
+            let part = ms(start);
+            let line = |top: f32| MarkedLine { top, bottom: top + 29.6, color: "#00ff00".into() };
+            let start = Instant::now();
+            let picture = paint(&p, &[line(300.0), line(330.0), line(360.0)], &[]);
+            let painted = ms(start);
+            let start = Instant::now();
+            let shown = std::cell::Cell::new(0.0);
+            let _ = in_window(place, &picture, || shown.get() == 0.0, || shown.set(ms(start)));
+            println!("{turn}: screenshot {captured} ms, part {part}, painting {painted}, window {}", shown.get());
         }
     }
 }

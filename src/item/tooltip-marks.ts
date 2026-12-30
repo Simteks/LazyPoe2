@@ -10,8 +10,8 @@ import baseImplicits from "../data/base-implicits.json";
 import { classLabel, knownStat, statKey } from "./french";
 import { gradeOf, implicitGrade, ruleFor, ruleKey, type Grade, type ItemRules } from "./item-rules";
 import type { ParsedItem } from "./parser";
-import { canSpawn, type ModData, type ModDef } from "./possible-mods";
-import { similarity, type ScreenLine } from "./screen-read";
+import { canSpawn, type BaseDef, type ModData, type ModDef } from "./possible-mods";
+import { charCounts, similarity, similarityBound, type ScreenLine } from "./screen-read";
 
 export interface ReadTooltip {
   width: number;
@@ -100,15 +100,18 @@ const sameNumbers = (shown: Shown[], known: Wanted["numbers"]) =>
     return "range" in k ? s.range === k.range && s.value >= k.from && s.value <= k.to : s.range === undefined && s.value === k.value;
   });
 
-const pools = new WeakMap<ModData, { stamp: string; byBase: Map<string, Wanted[]> }>();
+const pools = new WeakMap<ModData, { stamp: string; byKind: Map<string, Wanted[]>; made: Map<string, Wanted> }>();
+/** Bases with the same tags have the same modifiers. */
+const kindOf = (base: BaseDef) => `${base.domain} ${base.tags.join()}`;
 /** Every tier of every modifier this base can have, numbered as the game does. */
 function poolOf(baseName: string, data: ModData): Wanted[] {
   let kept = pools.get(data);
   // The same object gets newer data.
-  if (!kept || kept.stamp !== data.generatedAt) pools.set(data, (kept = { stamp: data.generatedAt, byBase: new Map() }));
-  const known = kept.byBase.get(baseName);
-  if (known) return known;
+  if (!kept || kept.stamp !== data.generatedAt) pools.set(data, (kept = { stamp: data.generatedAt, byKind: new Map(), made: new Map() }));
   const base = data.bases[baseName]!;
+  const known = kept.byKind.get(kindOf(base));
+  if (known) return known;
+  const { made } = kept;
   const list: Wanted[] = [];
   for (const mods of [data.mods, data.desecrated]) {
     const families = new Map<string, ModDef[]>();
@@ -117,15 +120,21 @@ function poolOf(baseName: string, data: ModData): Wanted[] {
       const key = `${def.kind} ${def.type}`;
       families.set(key, [...(families.get(key) ?? []), def]);
     }
+    const want = (def: ModDef, tier: number, text: string) => {
+      const key = `${def.id} ${tier} ${text}`;
+      let one = made.get(key);
+      if (one?.def !== def) made.set(key, (one = wanted(def, tier, text)));
+      return one;
+    };
     for (const family of families.values()) {
       family.sort((a, b) => b.level - a.level);
       family.forEach((def, i) => {
-        list.push(wanted(def, i + 1, def.text));
-        if (def.was) list.push(wanted(def, i + 1, def.was));
+        list.push(want(def, i + 1, def.text));
+        if (def.was) list.push(want(def, i + 1, def.was));
       });
     }
   }
-  kept.byBase.set(baseName, list);
+  kept.byKind.set(kindOf(base), list);
   return list;
 }
 
@@ -149,16 +158,17 @@ function magicBaseOf(titles: string[], data: ModData): string | undefined {
   const { prefix, suffix } = namesOf(data);
   const alike = (a: string, b: string) => a === b || (b.length > 4 && similarity(a, b) >= 0.85);
   const fits: { name: string; score: number }[] = [];
+  const names = Object.keys(data.bases).map((name) => ({ name, wantedName: letters(name) }));
   for (const title of new Set(titles)) {
     const ends = ["", ...suffix.filter((n) => n.length < title.length && alike(title.slice(-n.length), n))];
     const starts = ["", ...prefix.filter((n) => n.length < title.length && alike(title.slice(0, n.length), n))];
     const middles = new Set(ends.flatMap((e) => starts.map((s) => title.slice(s.length, title.length - e.length))));
     for (const middle of middles) {
       if (middle.length < 3) continue;
-      for (const name of Object.keys(data.bases)) {
-        const wantedName = letters(name);
-        if (Math.abs(wantedName.length - middle.length) > 2) continue;
-        const score = middle === wantedName ? 1 : similarity(middle, wantedName);
+      const counts = charCounts(middle);
+      for (const { name, wantedName } of names) {
+        if (Math.abs(wantedName.length - middle.length) > 2 || similarityBound(middle, counts, wantedName, charCounts(wantedName)) < 0.87) continue;
+        const score = similarity(middle, wantedName);
         if (score >= 0.88) fits.push({ name, score });
       }
     }
@@ -171,13 +181,18 @@ function magicBaseOf(titles: string[], data: ModData): string | undefined {
 /** The base named under a rare item's name, or inside a magic item's, when one is clearly the closest. */
 export function baseOf(read: ReadTooltip, data: ModData): string | undefined {
   if (read.title_lines === 1) return magicBaseOf(read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 50)).map((r) => letters(r.text)), data);
-  const heads = read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 90)).map((r) => letters(r.text));
+  const heads = read.reads.flatMap((lines) => rowsOf(lines, read.width, -Infinity, 90)).map((r) => ({ text: letters(r.text), counts: charCounts(letters(r.text)) }));
   let best: { name: string; score: number } | undefined;
   let rival = 0;
   const tagsOf = (name: string) => data.bases[name]!.tags.join();
   for (const name of Object.keys(data.bases)) {
     const wantedName = letters(name);
-    const score = Math.max(0, ...heads.map((h) => (Math.abs(h.length - wantedName.length) > 3 ? 0 : similarity(h, wantedName))));
+    // Under 0.8, a name is neither the one taken (0.85) nor a rival of it (0.05 less): not compared.
+    const counts = charCounts(wantedName);
+    const score = Math.max(
+      0,
+      ...heads.map((h) => (Math.abs(h.text.length - wantedName.length) > 3 || similarityBound(h.text, h.counts, wantedName, counts) < 0.79 ? 0 : similarity(h.text, wantedName))),
+    );
     if (!best || score > best.score) {
       if (best && tagsOf(best.name) !== tagsOf(name)) rival = Math.max(rival, best.score);
       best = { name, score };
@@ -362,3 +377,21 @@ export function tooltipMarks(read: ReadTooltip, data: ModData, rules: ItemRules 
   };
 }
 
+/**
+ * Gets the modifiers of every kind of base ready, one kind per step, so that the first tooltip read is
+ * matched as fast as the next ones. The caller spreads the steps out.
+ */
+export function* getReady(data: ModData, rules: ItemRules | undefined, colors: TooltipColors): Generator<void> {
+  const line = (text: string, y: number): ScreenLine => ({ text, x: 300, y: y - 10, width: 300, height: 20 });
+  // Made up: a rare item, then a magic one, each with an implicit.
+  for (const [title_lines, title] of [[2, "Solar Amulet"], [1, "Solar Amulet of Legend"]] as const) {
+    const lines = [line(title, title_lines * 30 - 5), line("+12(10-15) to Spirit", 200), line("+30(30-39) to maximum Life", 300)];
+    tooltipMarks({ width: 900, title_lines, reads: [lines, lines], tiers: [{ y: 200, tier: null }, { y: 300, tier: 1 }] }, data, rules, colors);
+    yield;
+  }
+  const kinds = new Map(Object.entries(data.bases).map(([name, base]) => [kindOf(base), name]));
+  for (const name of kinds.values()) {
+    poolOf(name, data);
+    yield;
+  }
+}

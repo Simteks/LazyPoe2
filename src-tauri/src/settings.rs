@@ -472,6 +472,8 @@ pub struct ValueMark {
 #[serde(rename_all = "camelCase", default)]
 pub struct TooltipMarks {
     pub enabled: bool,
+    /// Between the press of Alt and the screenshot, in milliseconds (see alt_marks.rs).
+    pub delay_ms: u32,
     /// The tier labels ("T1") highlighted too, for these tiers and in this colour.
     pub tier_labels: bool,
     pub tiers: Vec<u32>,
@@ -486,6 +488,7 @@ impl Default for TooltipMarks {
     fn default() -> Self {
         Self {
             enabled: false,
+            delay_ms: 250,
             tier_labels: true,
             tiers: vec![1, 2],
             tier_color: "#ffc53d".into(),
@@ -1182,6 +1185,7 @@ pub fn get_settings(app: AppHandle) -> Settings {
 pub fn save_settings(app: AppHandle, changes: serde_json::Value) -> Result<Settings, String> {
     let saved = update(&app, |settings| apply_changes(settings, changes))?;
     crate::alt_marks::forget_kept(&app, &saved);
+    crate::alt_marks::get_ready(&app);
     Ok(saved)
 }
 
@@ -1940,6 +1944,7 @@ mod tooltip_marks_tests {
         let old: Settings = serde_json::from_str(r#"{"screenRead":false,"language":"fr"}"#).unwrap();
         assert_eq!(old.tooltip_marks, TooltipMarks::default());
         assert!(!old.tooltip_marks.enabled && !old.screen_read && old.language == "fr");
+        assert_eq!(old.tooltip_marks.delay_ms, 250);
         assert_eq!((old.tooltip_marks.tier_labels, old.tooltip_marks.tiers.as_slice()), (true, &[1, 2][..]));
         // One value saved: the others keep their default.
         let on: Settings = serde_json::from_str(r#"{"tooltipMarks":{"enabled":true}}"#).unwrap();

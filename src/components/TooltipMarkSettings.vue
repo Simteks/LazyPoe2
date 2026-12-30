@@ -18,6 +18,12 @@ const GRADES = [
 
 const save = async (tooltipMarks: Partial<Marks>) => emit("saved", await saveSettings({ tooltipMarks }));
 const picked = (e: Event) => (e.target as HTMLInputElement).value;
+const saveDelay = (e: Event) => {
+  const box = e.target as HTMLInputElement;
+  const delayMs = box.value === "" || !Number.isFinite(box.valueAsNumber) ? 250 : Math.min(500, Math.max(50, Math.round(box.valueAsNumber)));
+  box.value = String(delayMs);
+  return save({ delayMs });
+};
 const toggleTier = (tier: number) => {
   const { tiers } = props.marks;
   return save({ tiers: tiers.includes(tier) ? tiers.filter((n) => n !== tier) : [...tiers, tier].sort((a, b) => a - b) });
@@ -42,6 +48,13 @@ const toggleTier = (tier: number) => {
     </span>
   </label>
   <div class="more" :class="{ off: !marks.enabled }">
+    <label class="delay">
+      <span class="name">{{ t("Delay before reading the tooltip") }}</span>
+      <input type="number" min="50" max="500" step="10" :value="marks.delayMs" :disabled="!marks.enabled" @change="saveDelay" />
+      <span class="help">{{
+        t("ms (250 by default). Shorter, the colours come sooner. Too short, the game's detailed tooltip isn't on screen yet: nothing is coloured, and the log says so. Applies from the next press.")
+      }}</span>
+    </label>
     <label class="check">
       <input type="checkbox" :checked="marks.tierLabels" :disabled="!marks.enabled" @change="save({ tierLabels: !marks.tierLabels })" />
       <span>
@@ -68,6 +81,8 @@ const toggleTier = (tier: number) => {
 .more { margin: 0.5em 0 0 1.7em; }
 .more.off { opacity: 0.55; }
 .more input[type="color"] { vertical-align: middle; }
+.delay { display: block; margin-bottom: 0.6em; }
+.delay input { width: 5em; margin: 0 0.5em; }
 .tiers { display: flex; flex-wrap: wrap; gap: 0.3em 0.9em; margin: 0.4em 0 0.7em 1.7em; }
 .tiers label { white-space: nowrap; }
 .colors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 1.2em; margin-top: 0.4em; }

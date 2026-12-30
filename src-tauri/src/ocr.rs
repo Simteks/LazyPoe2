@@ -95,6 +95,12 @@ fn engine(language: &str) -> Result<OcrEngine, String> {
         .ok_or_else(|| "Windows has no text recognition for your language: add English in Windows' language settings.".to_string())
 }
 
+/// Keeps Windows' text recognition loaded from now on.
+pub fn keep_loaded() {
+    static KEPT: std::sync::OnceLock<Option<OcrEngine>> = std::sync::OnceLock::new();
+    KEPT.get_or_init(|| engine("en").ok());
+}
+
 /// Reads the text in the image. `scale`: the image is enlarged this many times first (small
 /// game text reads better bigger); the boxes are in the original image's pixels, plus `origin`.
 pub fn read(image: &Image, language: &str, scale: u32, origin: (i32, i32)) -> Result<Vec<Line>, String> {

@@ -48,4 +48,4 @@ strip = true
 
 # The development build too reads a tooltip and a whole screen: without this, several times slower.
 [profile.dev.package.lazy-poe2]
-opt-level = 1
+opt-level = 3

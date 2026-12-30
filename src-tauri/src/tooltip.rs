@@ -305,6 +305,9 @@ pub fn part(image: &Image, area: Rect) -> Image {
 /// This part of the image, at the size it has in a 1440 px high game.
 fn crop(image: &Image, (l, t, r, b): Corner, s: f32) -> Image {
     let (w, h) = (((r - l) as f32 / s).round() as i32, ((b - t) as f32 / s).round() as i32);
+    if (s - 1.0).abs() < 0.005 {
+        return copy(image, (l, t, r, b));
+    }
     let mut pixels = vec![255u8; (w * h * 4) as usize];
     // Black outside of the image.
     let source = |x: i32, y: i32, c: usize| {
@@ -314,7 +317,6 @@ fn crop(image: &Image, (l, t, r, b): Corner, s: f32) -> Image {
         }
         image.pixels[((y * image.width + x) * 4) as usize + c] as f32
     };
-    let same = (s - 1.0).abs() < 0.005;
     // Each pixel is the average of what it covers, or a blend of its neighbours when enlarged.
     let reach = |n: i32, from: i32| {
         let middle = (n as f32 + 0.5) * s - 0.5 + from as f32;
@@ -333,13 +335,6 @@ fn crop(image: &Image, (l, t, r, b): Corner, s: f32) -> Image {
     };
     let columns: Vec<_> = (0..w).map(|x| reach(x, l)).collect();
     for y in 0..h {
-        if same {
-            for x in 0..w {
-                let to = ((y * w + x) * 4) as usize;
-                (0..3).for_each(|c| pixels[to + c] = source(x + l, y + t, c) as u8);
-            }
-            continue;
-        }
         let rows = reach(y, t);
         for x in 0..w {
             for c in 0..3 {
@@ -354,6 +349,21 @@ fn crop(image: &Image, (l, t, r, b): Corner, s: f32) -> Image {
         }
     }
     Image { width: w, height: h, pixels }
+}
+
+/// This part of the image, pixel for pixel; black outside of it.
+fn copy(image: &Image, (l, t, r, b): Corner) -> Image {
+    let (width, height) = (r - l, b - t);
+    let mut pixels = [0, 0, 0, 255].repeat((width * height).max(0) as usize);
+    let (from, to) = (l.max(0), r.min(image.width));
+    for y in t.max(0)..b.min(image.height) {
+        if from < to {
+            let (source, target) = (((y * image.width + from) * 4) as usize, (((y - t) * width + from - l) * 4) as usize);
+            let bytes = ((to - from) * 4) as usize;
+            pixels[target..target + bytes].copy_from_slice(&image.pixels[source..source + bytes]);
+        }
+    }
+    Image { width, height, pixels }
 }
 
 /// Grey levels, everything as dark as the game seen through the tooltip being black.
@@ -594,9 +604,10 @@ pub struct Found {
 pub fn find(image: &Image, cursor: (i32, i32), s: f32) -> Result<Found, String> {
     let away = |(l, t, r, b): Corner| (l - cursor.0).max(cursor.0 - r).max(0).max((t - cursor.1).max(cursor.1 - b));
     let mut bands = banded(image, s);
-    let mut seen = format!("{} title band(s)", bands.len());
+    let all = bands.len();
     // An item's tooltip is beside it: the others aren't looked at.
     bands.retain(|&(band, _)| away(band) as f32 <= REACH * s);
+    let mut seen = format!("{all} title band(s), {} near the mouse", bands.len());
     let mut found = with_tiers(image, bands.iter().map(|b| b.0).collect(), s);
     for ((_, top, _, bottom), tiers) in &mut found {
         let end = end_of_tiers(tiers);
@@ -693,6 +704,10 @@ impl Zones {
         image.height = title + gap + bottom - top;
         Zones { image, left, mods: (top, title + gap) }
     }
+    /// The letters alone, without the game behind them.
+    fn letters(&self) -> Image {
+        Grey::of(&self.image, (0, 0, self.image.width, self.image.height), 100, 200).without_underlines().image()
+    }
     /// A line read here, at its place in the tooltip.
     fn back(&self, mut line: Line) -> Line {
         line.x += self.left;
@@ -703,19 +718,71 @@ impl Zones {
     }
 }
 
-/// The tooltip's text, read from the image as it is, and with the game behind it taken away, as is and enlarged.
-pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>) -> Result<Tooltip, String> {
+/// A tooltip read lately: its letters, exactly, and what was read.
+struct Known {
+    letters: Image,
+    tooltip: Tooltip,
+}
+static KNOWN: std::sync::Mutex<Vec<Known>> = std::sync::Mutex::new(Vec::new());
+const KNOWN_MOST: usize = 6;
+
+impl Known {
+    fn is(&self, letters: &Image, width: i32, tiers: &[Tier], title_lines: Option<u8>) -> bool {
+        let t = &self.tooltip;
+        (t.width, t.title_lines, t.tiers.as_slice()) == (width, title_lines, tiers) && self.letters.width == letters.width && self.letters.pixels == letters.pixels
+    }
+}
+
+/// The tooltip's text. Read again only when a letter differs from the last ones read; true: it wasn't.
+pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>) -> Result<(Tooltip, bool), String> {
     let zones = Zones::of(tooltip, &tiers, title_lines);
+    let letters = zones.letters();
+    let known = || KNOWN.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(same) = known().iter().find(|k| k.is(&letters, tooltip.width, &tiers, title_lines)) {
+        return Ok((same.tooltip.clone(), true));
+    }
+    let read = read_zones(&zones, &letters, tooltip.width, tiers, title_lines)?;
+    // Kept only when nothing failed.
+    if read.reads.iter().all(|lines| !lines.is_empty()) {
+        let mut known = known();
+        if known.len() >= KNOWN_MOST {
+            known.remove(0);
+        }
+        known.push(Known { letters, tooltip: read.clone() });
+    }
+    Ok((read, false))
+}
+
+/// Loads what the first read would wait for, with a made-up picture: rows of digits.
+pub fn get_ready() {
+    ocr::keep_loaded();
+    let (width, height, big) = (700, 300, 2);
+    let mut image = Image { width, height, pixels: [0, 0, 0, 255].repeat((width * height) as usize) };
+    for y in 0..height {
+        for x in 0..width {
+            let (digit, i, row) = ((x / (10 * big)) as usize % 10, x / big % 10, y % 60 / big);
+            if i < 8 && row < 12 {
+                let to = ((y * width + x) * 4) as usize;
+                image.pixels[to..to + 3].fill(DIGITS[digit].grey[(row * 8 + i) as usize]);
+            }
+        }
+    }
+    let tiers = vec![Tier { y: 180, tier: Some(1) }];
+    let zones = Zones::of(&image, &tiers, Some(2));
+    let _ = read_zones(&zones, &zones.letters(), width, tiers, Some(2));
+}
+
+/// Read from the image as it is, and with the game behind it taken away, as is and enlarged.
+fn read_zones(zones: &Zones, clean: &Image, width: i32, tiers: Vec<Tier>, title_lines: Option<u8>) -> Result<Tooltip, String> {
     let plain = &zones.image;
-    let clean = Grey::of(plain, (0, 0, plain.width, plain.height), 100, 200).without_underlines().image();
     let (first, others) = std::thread::scope(|scope| {
-        let others = [(plain, 1), (&clean, 2)].map(|(image, enlarged)| scope.spawn(move || ocr::read(image, "en", enlarged, (0, 0))));
-        (ocr::read(&clean, "en", 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
+        let others = [(plain, 1), (clean, 2)].map(|(image, enlarged)| scope.spawn(move || ocr::read(image, "en", enlarged, (0, 0))));
+        (ocr::read(clean, "en", 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
     });
     let mut reads = vec![first?];
     reads.extend(others);
     let reads = reads.into_iter().map(|lines| lines.into_iter().map(|l| zones.back(l)).collect()).collect();
-    Ok(Tooltip { width: tooltip.width, title_lines, reads, tiers })
+    Ok(Tooltip { width, title_lines, reads, tiers })
 }
 
 #[cfg(test)]
@@ -778,6 +845,27 @@ mod tests {
     }
 
     #[test]
+    fn a_tooltip_is_known_again_only_when_every_letter_is_the_same() {
+        let letters = |v: u8| Image { width: 4, height: 1, pixels: vec![0, 0, 0, 255, v, v, v, 255, 0, 0, 0, 255, 9, 9, 9, 255] };
+        let tiers = vec![Tier { y: 300, tier: Some(2) }];
+        let known = Known { letters: letters(80), tooltip: Tooltip { width: 800, title_lines: Some(1), reads: vec![], tiers: tiers.clone() } };
+        assert!(known.is(&letters(80), 800, &tiers, Some(1)));
+        assert!(!known.is(&letters(81), 800, &tiers, Some(1)));
+        assert!(!known.is(&letters(80), 801, &tiers, Some(1)));
+        assert!(!known.is(&letters(80), 800, &tiers, Some(2)));
+        assert!(!known.is(&letters(80), 800, &[Tier { y: 300, tier: Some(1) }], Some(1)));
+        assert!(!known.is(&letters(80), 800, &[Tier { y: 330, tier: Some(2) }], Some(1)));
+    }
+
+    #[test]
+    fn a_part_outside_of_the_image_is_black() {
+        let image = Image { width: 2, height: 2, pixels: (1..=16).collect() };
+        let part = copy(&image, (-1, 1, 2, 3));
+        assert_eq!((part.width, part.height), (3, 2));
+        assert_eq!(part.pixels, [0, 0, 0, 255, 9, 10, 11, 12, 13, 14, 15, 16, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255]);
+    }
+
+    #[test]
     fn the_tiers_end_where_the_tooltip_does() {
         let at = |y: i32, tier: Option<u32>| Tier { y, tier };
         // An implicit, a league's mark between two tiers, then something of the game far below.
@@ -806,7 +894,7 @@ mod tests {
             let s = height / 1440.0;
             let read = find(&image, cursor.unwrap_or((image.width / 2, image.height / 2)), s).map(|Found { place, image, tiers, title_lines, seen }| {
                 let search = start.elapsed().as_millis();
-                let read = read(&image, tiers, title_lines).unwrap();
+                let (read, _) = read(&image, tiers, title_lines).unwrap();
                 serde_json::json!({ "x": place.left, "y": place.top, "width": place.width, "height": place.height, "scale": s, "search": search as u64, "ms": start.elapsed().as_millis() as u64, "seen": seen, "tooltip": read })
             });
             println!("{name}: {banded:?} {}", read.as_ref().map_or_else(|why| why.clone(), |r| format!("{} {} ms, search {}", r["seen"], r["ms"], r["search"])));
@@ -815,5 +903,45 @@ mod tests {
         if let Ok(file) = std::env::var("TOOLTIP_OUT") {
             std::fs::write(file, serde_json::to_string(&out).unwrap()).unwrap();
         }
+    }
+
+    /// How long each step takes on saved screenshots (see `reads_saved_tooltips`), the first one of all apart:
+    /// `TOOLTIP_IMAGES=folder;folder cargo test --release times_saved -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn times_saved_tooltips() {
+        let folders = std::env::var("TOOLTIP_IMAGES").expect("TOOLTIP_IMAGES");
+        let mut files: Vec<_> = folders.split(';').flat_map(|f| std::fs::read_dir(f).unwrap()).map(|f| f.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "png")).collect();
+        files.sort();
+        let mut all: [Vec<f32>; 2] = Default::default();
+        for path in files {
+            let name = path.file_stem().unwrap().to_string_lossy().to_string();
+            let image = ocr::load(&std::fs::read(&path).unwrap()).unwrap();
+            let cursor = name.split_once('+').and_then(|(_, at)| at.split_once('x')).and_then(|(x, y)| Some((x.parse().ok()?, y.parse().ok()?)));
+            let cursor = cursor.unwrap_or((image.width / 2, image.height / 2));
+            let mut took: [Vec<f32>; 2] = Default::default();
+            for _ in 0..9 {
+                let start = std::time::Instant::now();
+                let found = find(&image, cursor, 1.0);
+                took[0].push(start.elapsed().as_secs_f32() * 1000.0);
+                let Ok(found) = found else { continue };
+                let start = std::time::Instant::now();
+                let zones = Zones::of(&found.image, &found.tiers, found.title_lines);
+                read_zones(&zones, &zones.letters(), found.image.width, found.tiers, found.title_lines).unwrap();
+                took[1].push(start.elapsed().as_secs_f32() * 1000.0);
+            }
+            let first: Vec<_> = took.iter().map(|t| t.first().copied().unwrap_or_default().round()).collect();
+            let sums = [0, 1].map(|k| median_worst(&mut took[k].clone()));
+            println!("{name}: first {first:?}, search {:?}, text {:?}", sums[0], sums[1]);
+            if !took[1].is_empty() {
+                [0, 1].into_iter().for_each(|k| all[k].extend(&took[k]));
+            }
+        }
+        println!("ALL (median, worst): search {:?}, text {:?}", median_worst(&mut all[0]), median_worst(&mut all[1]));
+    }
+
+    fn median_worst(times: &mut [f32]) -> (f32, f32) {
+        times.sort_by(f32::total_cmp);
+        (times.get(times.len() / 2).copied().unwrap_or_default().round(), times.last().copied().unwrap_or_default().round())
     }
 }

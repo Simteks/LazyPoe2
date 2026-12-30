@@ -3,7 +3,7 @@ import data from "../data/mod-data.json";
 import type { ItemRules } from "./item-rules";
 import type { ModData } from "./possible-mods";
 import { implicitType } from "./item-rules";
-import { baseOf, knownImplicits, knownLines, tooltipMarks, type ReadTooltip, type TooltipColors } from "./tooltip-marks";
+import { baseOf, getReady, knownImplicits, knownLines, tooltipMarks, type ReadTooltip, type TooltipColors } from "./tooltip-marks";
 
 const mods = data as unknown as ModData;
 const COLORS: TooltipColors = { tierLabels: true, tiers: [1, 2], tierColor: "#ffc53d", good: "#00ff00", fair: "#ffaa00", low: "#ff0000" };
@@ -186,5 +186,20 @@ describe("colours", () => {
 
   it("a doubtful line gets no gold label either", () => {
     expect(tooltipMarks(tooltip("Cinched Boots", [one("+43(41-46)% to Cold Resistance", 1)]), mods, undefined, COLORS).labels).toEqual([]);
+  });
+});
+
+describe("ready for the first press", () => {
+  it("ends, and changes nothing in what is recognised", () => {
+    const read: ReadTooltip = {
+      width: 900,
+      title_lines: 2,
+      reads: [[{ text: "SOLAR AMULET", x: 300, y: 50, width: 200, height: 20 }, { text: "+12(10-15) TO SPIRIT", x: 300, y: 190, width: 200, height: 20 }]],
+      tiers: [{ y: 200, tier: null }],
+    };
+    const before = JSON.stringify([tooltipMarks(read, mods, undefined, COLORS), knownImplicits(read, mods, undefined)]);
+    expect([...getReady(mods, undefined, COLORS)].length).toBeGreaterThan(50);
+    expect(JSON.stringify([tooltipMarks(read, mods, undefined, COLORS), knownImplicits(read, mods, undefined)])).toBe(before);
+    expect(knownImplicits(read, mods, undefined)).toHaveLength(1);
   });
 });
