@@ -1,6 +1,15 @@
 # Changelog
 ## Unreleased
 
+**Runeshape Combinations: the price of a gem, on a click**
+
+- With **Alt + B**, a gem poe.ninja has no price for ("Skill Level 20: Skyfall", "Support: Healing Runes"…) now has a **See the price** button instead of "no economy quote". One click makes one search on the trade site, for that gem at the level of its line, within the same limits as the price check. Nothing is searched without a click. A gem poe.ninja quotes keeps its price.
+- It shows what sellers ask, not what the gem sells for: the middle price of the five cheapest sellers, so that a lone listing far below the others doesn't pass for the price; that lowest one is written beside it, with the number of listings. A line without a level is searched at every level, and says so.
+- It says when it is searching, when there is no listing, when the trade site asks to wait and for how long, and when it failed. A second click while it searches sends nothing. A price is kept for 10 minutes by league, gem and level, the window closed and opened again too.
+- Only the button takes the mouse: every other click goes to the game as before, and the game keeps the focus. With such a button the labels stay up to 20 seconds, and longer while a search is under way.
+- A gem whose name or level can't be read for certain has no button, and says why.
+- Not tried in the game itself yet.
+
 **Map check: a waystone's own stats, marked by their value** (idea and first code by Crystilac)
 
 - Monster level, revives, item rarity, pack size, monster rarity, monster effectiveness and waystone drop chance can be clicked in the map check, like the modifiers. A small menu opens in place: **Good from**, **Best from**, and a range for dangerous and for brick, such as brick at 0 revives. An empty end of a range has no limit; good or best at 0 or empty is never.

@@ -91,25 +91,25 @@ afterAll(() => { close(); language.value = "en"; vi.unstubAllGlobals(); });
 
 it("puts a label on each of the eleven rows", async () => {
   await open();
-  expect(await labels(ROWS)).toEqual(expected("no economy quote"));
+  expect(await labels(ROWS)).toEqual(expected("See the price"));
 });
 it("shows the price of a gem quoted at its level, on that row only", async () => {
   prices.snapshot!.values["Repulsion (Level 20)"] = 3;
   await open();
-  expect(await labels(ROWS)).toEqual(expected("no economy quote", { 373: "3 ex" }));
+  expect(await labels(ROWS)).toEqual(expected("See the price", { 373: "3 ex" }));
 });
 it("keeps every label when the same page is read again, a gem's row missed", async () => {
   await open();
   await labels(ROWS);
-  expect(await labels(ROWS, true)).toEqual(expected("no economy quote"));
-  expect(await labels(ROWS.filter((l) => l.y !== 373 && l.y !== 753), true)).toEqual(expected("no economy quote"));
+  expect(await labels(ROWS, true)).toEqual(expected("See the price"));
+  expect(await labels(ROWS.filter((l) => l.y !== 373 && l.y !== 753), true)).toEqual(expected("See the price"));
 });
 it.each(["fr", "es", "ru", "ko", "zh-Hant"])("says it in the application's language: %s", async (code) => {
   chosen = code;
   await open();
   const texts = new Set((await labels(ROWS))!.filter((l) => l.muted).map((l) => l.text));
   expect(texts.size).toBe(1);
-  expect([...texts][0]).not.toMatch(/economy/);
+  expect([...texts][0]).not.toMatch(/price/);
 });
 // The Atlas' Uncharted Waters names a priced item (its Logbook): its panel, never a price over it.
 it("opens the island rumours instead of labels, and labels the next Runeshape window as before", async () => {
@@ -128,5 +128,5 @@ it("opens the island rumours instead of labels, and labels the next Runeshape wi
   read(null, [logbook]);
   await flush();
   expect(app.invoke.mock.calls.map(([command]) => command)).toContain("show_labels");
-  expect(await labels(ROWS)).toEqual(expected("no economy quote"));
+  expect(await labels(ROWS)).toEqual(expected("See the price"));
 });

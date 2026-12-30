@@ -135,7 +135,20 @@ export const RU: Record<string, string> = {
   "Only items of this rarity, as on the trade site":
     "Только предметы этой редкости, как на торговом сайте",
   "no price": "нет цены",
-  "no economy quote": "нет котировки",
+  "A gem poe.ninja has no price for shows See the price: click it to search the trade site once for that gem, at the level written on its line, or at every level when there is none. The price is the middle one of the five cheapest sellers: what they ask, not what it sells for. With such a button, the labels stay up to 20 seconds, longer while it searches. Your other clicks still go to the game.": "У камня без цены на poe.ninja есть кнопка «Узнать цену»: щелчок один раз ищет этот камень на сайте торговли — того уровня, что указан в строке, или всех уровней, если он не указан. Цена — средняя по порядку у пяти самых дешёвых продавцов: сколько они просят, а не за сколько он продаётся. С такой кнопкой метки остаются до 20 секунд, а во время поиска дольше. Остальные щелчки по-прежнему идут в игру.",
+  "On the Runeshape tome, a gem poe.ninja has no price for has a button: one click searches the trade site for it, once. The labels then stay up to 20 seconds, longer while it searches.": "В томе рунотворческих узоров у камня без цены на poe.ninja есть кнопка: щелчок один раз ищет его на сайте торговли. Метки тогда остаются до 20 секунд, а во время поиска дольше.",
+  "See the price": "Узнать цену",
+  "all levels": "все уровни",
+  "asked ≈ {price}": "просят ≈ {price}",
+  "from {price}": "от {price}",
+  "1 listing": "1 лот",
+  "{n} listings": "лотов: {n}",
+  "no listing": "нет лотов",
+  "trade site limit: wait {secs} s": "лимит сайта торговли: подождите {secs} с",
+  "search failed: try again": "поиск не удался: повторить",
+  "the trade site wants your login: Options → Price check": "сайт торговли требует вход: Настройки → Проверка цены",
+  "gem level not read": "уровень камня не прочитан",
+  "gem not recognised": "камень не распознан",
   "Show the price of ticked currencies (poe.ninja)":
     "Показывать цену отмеченной валюты (poe.ninja)",
   "Current league (softcore)": "Текущая лига (обычная)",
@@ -1423,8 +1436,8 @@ export const RU: Record<string, string> = {
     "Открывает поиск предмета на торговом сайте в браузере.",
   "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build. Its own stats, such as item rarity or revives, can be marked by their value (off by default).":
     "Путевой камень или плитка, скопированные проверкой свойств: отметьте их свойства непроходимыми, опасными или нужными для вашего билда. Его собственные показатели, например редкость предметов или возрождения, можно отмечать по значению (по умолчанию выключено).",
-  "On the Runeshape tome, each rune's price. In your Currency tab, what each stack is worth. At the Well of Souls, the tier of each option, and the whole list of modifiers of Heart of the Well. Experimental: it reads the screen (Windows OCR) and may miss or misread a line.":
-    "В томе рунотворческих узоров — цена каждой руны. На вкладке валюты — стоимость каждой стопки. У Колодца душ — тир каждого варианта и полный список свойств предмета «Сердце Колодца». Экспериментально: читается экран (Windows OCR), строка может быть пропущена или прочитана неверно.",
+  "On the Runeshape tome, each rune's price, and what sellers ask for a gem when you click its label. In your Currency tab, what each stack is worth. At the Well of Souls, the tier of each option, and the whole list of modifiers of Heart of the Well. Experimental: it reads the screen (Windows OCR) and may miss or misread a line.":
+    "В томе рунотворческих узоров — цена каждой руны, а по щелчку на метке камня — сколько за него просят продавцы. На вкладке валюты — стоимость каждой стопки. У Колодца душ — тир каждого варианта и полный список свойств предмета «Сердце Колодца». Экспериментально: читается экран (Windows OCR), строка может быть пропущена или прочитана неверно.",
   "Types /hideout in the game chat.": "Набирает /hideout в чате игры.",
   "Set a key in the Options": "Назначьте клавишу в настройках",
   "(no key set)": "(клавиша не назначена)",

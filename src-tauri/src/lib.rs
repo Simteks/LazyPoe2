@@ -352,6 +352,7 @@ pub fn run() {
             alt_marks::tooltip_readable,
             labels::show_labels,
             labels::hide_labels,
+            labels::label_buttons,
             labels::read_region,
             labels::region_signature,
             trade::trade_search,

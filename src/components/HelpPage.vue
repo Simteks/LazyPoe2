@@ -181,6 +181,7 @@ const sections = computed<Section[]>(() => {
       key: k?.screenRead,
       steps: [
         "Runeshape tome: open it and press {key}: each reward's price shows beside its line. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.",
+        "A gem poe.ninja has no price for shows See the price: click it to search the trade site once for that gem, at the level written on its line, or at every level when there is none. The price is the middle one of the five cheapest sellers: what they ask, not what it sells for. With such a button, the labels stay up to 20 seconds, longer while it searches. Your other clicks still go to the game.",
         "Currency tab: open it and press {key}: the price of each stack shows in its cell, the tab's total above, for the tab's own slots (not the free ones at the bottom). “?” is an amount that can't be read for certain, “–” a currency without a price: neither is in the total.",
         "Well of Souls: hover the item so that its name shows, then press {key}: each option's tier shows. If the item isn't recognised, hover it and press {mod}, then press {key} again.",
         "Heart of the Well, at the Well of Souls: a window shows where each value falls in its range, as its modifiers have no tiers. Its button opens the whole list, prefixes and suffixes; pin the window to keep it while you play. Press {key} again to update the options.",

@@ -29,6 +29,7 @@ import { editMapCheck, mapProfile, profileRules, saveProfileRules, waystoneStats
 import type { MapCheck } from "../settings";
 import { readCurrency } from "../wealth/reader";
 import { shortPrice, stashLabels, type Stash } from "../wealth/stash-labels";
+import { knownGem, type GemAsk } from "../item/gem-asking-price";
 import { gemReward, noteAnchor, rewardRows, unpricedRewards, type ScreenLine } from "../item/screen-read";
 import { inTooltip, wellNotes } from "../item/screen-base";
 import { hasModPool, readTiers, screenItem, type TierMatch } from "../item/screen-families";
@@ -764,9 +765,18 @@ async function showStashLabels(stash: Stash, session: number): Promise<boolean> 
  * Price labels beside the priced items a screen read found, over the game (labels window).
  * False when there's none: the screen read panel shows the modifiers instead.
  */
-type PriceTag = { x: number; y: number; height: number; text: string; muted: boolean; key: string; value?: number };
+type PriceTag = { x: number; y: number; height: number; text: string; muted: boolean; key: string; value?: number; gem?: GemAsk };
 /** The labels last put (without the note), to keep a line one read misses (read again: same page). */
 let lastTags: PriceTag[] = [];
+function unquoted(line: string): { text: string; gem?: GemAsk } {
+  const reward = gemReward(line);
+  if (!reward) return { text: t("no price") };
+  // Never a guess: another level, or another gem, has another price.
+  if (Number.isNaN(reward.level)) return { text: t("gem level not read") };
+  const name = knownGem(reward.name);
+  if (!name) return { text: t("gem not recognised") };
+  return { text: t("See the price"), gem: { name, level: reward.level, league: league.value || prices.snapshot!.league } };
+}
 async function showPriceLabels(lines: ScreenLine[], again = false, session?: number): Promise<boolean> {
   const units = settings.value?.prices?.enabled ? settings.value.prices.units : [];
   const values = prices.snapshot?.values;
@@ -781,8 +791,9 @@ async function showPriceLabels(lines: ScreenLine[], again = false, session?: num
   if (!found.length && !unpriced.length) return false;
   const tags: PriceTag[] = [
     ...found.map((m) => ({ x: m.x + m.width, y: m.y, height: m.height, text: priceLabel(m.name, units, m.count) || "?", muted: false, key: m.name, value: values[m.name] === undefined ? undefined : values[m.name] * m.count })),
-    // Rewards poe.ninja has no price for (named skill and support gems…): said so, greyed.
-    ...unpriced.map((l) => ({ x: l.x + l.width, y: l.y, height: l.height, text: gemReward(l.text) ? t("no economy quote") : t("no price"), muted: true, key: l.text })),
+    // Rewards poe.ninja has no price for: said so, greyed. A gem (skill or support) gets a button: its
+    // price is only searched, on the trade site, when the user clicks on it (LabelsView.vue).
+    ...unpriced.map((l) => ({ x: l.x + l.width, y: l.y, height: l.height, ...unquoted(l.text), muted: true, key: l.text })),
   ];
   // Read again on the same page (most lines found again): a line this read missed keeps its
   // label, so it doesn't blink on and off from one read to the next.
@@ -796,8 +807,8 @@ async function showPriceLabels(lines: ScreenLine[], again = false, session?: num
   // The most expensive line stands out (Options → Experimental), when there are several.
   const priced = tags.filter((tag) => tag.value !== undefined);
   const highest = settings.value?.screenReadBest && priced.length > 1 ? Math.max(...priced.map((tag) => tag.value!)) : undefined;
-  const labels: { x: number; y: number; height: number; text: string; muted: boolean; live?: boolean; best?: boolean }[] = tags.map(({ x, y, height, text, muted, value }) => ({
-    x, y, height, text, muted, best: highest !== undefined && value === highest,
+  const labels: { x: number; y: number; height: number; text: string; muted: boolean; live?: boolean; best?: boolean; gem?: GemAsk }[] = tags.map(({ x, y, height, text, muted, value, gem }) => ({
+    x, y, height, text, muted, gem, best: highest !== undefined && value === highest,
   }));
   // Above the first line: the prices come from an experimental screen read.
   // Of all the labels, kept ones included.

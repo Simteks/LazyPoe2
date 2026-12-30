@@ -26,6 +26,7 @@ const COMMANDS: &[&str] = &[
     "tooltip_readable",
     "show_labels",
     "hide_labels",
+    "label_buttons",
     "read_region",
     "region_signature",
     "trade_search",

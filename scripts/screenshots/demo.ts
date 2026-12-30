@@ -631,7 +631,8 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   }
   // &screen=well|options|none: a screen read at the Well of Souls (Cavalry Boots), its labels over
   // the page: with the item's tooltip, with the options only (item=none: not recognised), with
-  // nothing readable (the panel).
+  // nothing readable (the panel). &screen=runeshape: the Runeshape window's gems, at the places of a real
+  // 1440 px high screen (&gamescale=1.5: of a higher one); a click on a label stands for the mouse hook's.
   const screen = params.get("screen");
   if (screen) {
     createApp(LabelsView).mount(document.body.appendChild(document.createElement("div")));
@@ -639,7 +640,15 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const at = (text: string, x: number, y: number, width: number) => ({ text, x, y, width, height: 28 });
     const tooltip = [at("CAVALRY BOOTS", 1270, 20, 296), at("BOOTS", 1370, 93, 98), at("EVASION RATING: 233", 1246, 138, 345), at("TAKE THIS ITEM TO THE WELL OF SOULS TO REVEAL THE DESECRATED MODIFIER", 797, 570, 1240)];
     const options = [at("42% INCREASED EVASION RATING", 380, 1003, 532), at("+153 TO EVASION RATING", 444, 1165, 405), at("41% INCREASED EVASION RATING", 380, 1303, 532), at("+98 TO STUN THRESHOLD", 444, 1348, 404)];
-    const lines = screen === "none" ? [at("Inventory", 20, 20, 90)] : [...(screen === "well" ? tooltip : []), ...options];
+    const scale = Number(params.get("gamescale") ?? 1);
+    const reward = (text: string, y: number, width: number) => ({ text, x: (671 - width) * scale, y: (y - 13) * scale, width: width * scale, height: 27 * scale });
+    const rewards = [reward("Skill Level 20: Skyfall", 163, 233), reward("Skill Level 20: Triskelion Cascade", 271, 368), reward("Skill Level 20: Runic Reprieve", 379, 326), reward("Skill Level 20: Leylines", 487, 248), reward("Skill Level Z0: Animus Exchange", 595, 357), reward("Support: Healing Runes", 653, 266), reward("Skill: Skyfall", 716, 136), reward("Skill: Triskelion Cascade", 779, 271)];
+    if (screen === "runeshape") document.addEventListener("click", (e) => {
+      const tags = [...document.querySelectorAll(".tag")];
+      const at = tags.indexOf((e.target as HTMLElement).closest(".tag")!);
+      if (at >= 0) void emit("label-press", String(at));
+    });
+    const lines = screen === "runeshape" ? rewards : screen === "none" ? [at("Inventory", 20, 20, 90)] : [...(screen === "well" ? tooltip : []), ...options];
     await emit("screen-read", { lines, error: null, window: "overlay", auto: false, session: 1 });
   }
   await nextTick();
