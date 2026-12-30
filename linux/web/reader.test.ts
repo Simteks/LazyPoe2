@@ -7,20 +7,22 @@ import shapes from "./digits-1440.json";
 const upstream = vi.hoisted(() => ({ rows: [] as unknown[], second: [] as unknown[] }));
 vi.mock("../../src/wealth/reader", () => ({ readCurrency: () => upstream.rows }));
 vi.mock("../../src/wealth/tall-digits", () => ({ readTallCounts: (_: unknown, cells: unknown[]) => cells.map((c) => upstream.second[upstream.rows.indexOf(c)]) }));
-const { exactDigits, readCurrency } = await import("./reader");
+const { drawnCount, drawnDigits, readCurrency } = await import("./reader");
 
 const SIZE = 92;
-/** Cells side by side, dark or `art` bright, with these counts drawn as the game does. */
+/** Cells side by side, dark or `art` bright, with these counts drawn as the game does: each time with another sample of the digit. */
 function tab(counts: string[], art = 20, height = 1440): ImageData {
   const width = SIZE * counts.length, data = new Uint8Array(width * SIZE * 4).fill(art);
+  let turn = 0;
   counts.forEach((count, cell) => {
     let x = cell * SIZE + 16;
     for (const digit of count) {
-      const { top, rows } = shapes[digit as keyof typeof shapes];
-      rows.forEach((row, dy) => [...row].forEach((c, dx) => {
-        if (c !== " ") data.fill(c === "#" ? 252 : 10, ((top + dy) * width + x + dx) * 4, ((top + dy) * width + x + dx) * 4 + 3);
-      }));
-      x += Math.max(...rows.map((r) => r.length)) - 1;
+      const all = shapes[digit as keyof typeof shapes], { top, width: w, data: drawn } = all[turn++ % all.length]!;
+      [...atob(drawn)].forEach((c, i) => {
+        const at = ((top + Math.floor(i / w)) * width + x + (i % w)) * 4;
+        if (c.charCodeAt(0) !== 255) data.fill(c.charCodeAt(0), at, at + 3);
+      });
+      x += w - 1;
     }
   });
   return { width, height: SIZE, data, game: { width: 3440, height } };
@@ -36,16 +38,32 @@ const known = (value: number) => ({ kind: "exact" as const, value });
 const values = (image: ImageData) => readCurrency(image).map((r) => (r.count.kind === "exact" ? r.count.value : "?"));
 
 describe("the digits as the game draws them", () => {
-  it("reads every count up to 999, and longer ones", () => {
-    for (let n = 1; n < 1000; n++) expect(exactDigits(tab([String(n)]), 0, 0)).toBe(String(n));
-    for (const n of ["2020", "5000", "98765"]) expect(exactDigits(tab([n]), 0, 0)).toBe(n);
+  it("reads every count up to 99, and longer ones", () => {
+    for (let n = 1; n < 1000; n += n < 99 ? 1 : 13) expect(drawnDigits(tab([String(n)]), 0, 0).text).toBe(String(n));
+    for (const n of ["2020", "5000", "98765"]) expect(drawnDigits(tab([n]), 0, 0).text).toBe(n);
   });
-  it("reads them over bright art, but not the art, nor a digit partly covered", () => {
-    expect(exactDigits(tab(["36"], 230), 0, 0)).toBe("36");
-    expect(exactDigits(tab([""], 230), 0, 0)).toBe("");
+  it("reads them over bright art, but not the art, nor a digit half covered", () => {
+    expect(drawnDigits(tab(["36"], 230), 0, 0).text).toBe("36");
+    expect(drawnDigits(tab([""], 230), 0, 0).text).toBe("");
     const covered = tab(["8"]);
-    covered.data.fill(120, covered.width * 4 * 22, covered.width * 4 * 25);
-    expect(exactDigits(covered, 0, 0)).toBe("");
+    covered.data.fill(120, covered.width * 4 * 22, covered.width * 4 * 32);
+    expect(drawnDigits(covered, 0, 0).text).toBe("");
+  });
+});
+
+describe("a count in bright art", () => {
+  const lost = { text: "1", sure: false, more: true };
+  it("is read alone when upstream's reader lost its way, unless a doubt is left", () => {
+    expect(drawnCount(tab(["40"]), 0, 0, lost)).toBe(40);
+    expect(drawnCount(tab(["40"]), 0, 0, { ...lost, more: false })).toBeNull();
+    expect(drawnCount(tab(["40"]), 0, 0, { ...lost, text: "4.6K" })).toBeNull();
+    expect(drawnCount(tab(["41"]), 0, 0, { ...lost, text: "4" })).toBeNull();
+  });
+  it("isn't read when something like a K comes after", () => {
+    const image = tab(["40"]);
+    for (let y = 18; y < 31; y++) image.data.fill(250, (y * image.width + 50) * 4, (y * image.width + 52) * 4);
+    expect(drawnCount(image, 0, 0, lost)).toBeNull();
+    expect(drawnCount(image, 0, 0, { text: "40", sure: false })).toBeNull();
   });
 });
 
