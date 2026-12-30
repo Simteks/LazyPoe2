@@ -618,6 +618,21 @@ fn capture_drawable(x: &X, drawable: Window, left: i32, top: i32, width: i32, he
     Ok(data)
 }
 
+/// The screen as it is seen, whatever is on it.
+#[cfg(test)]
+pub fn capture_screen(area: Rect) -> Result<Vec<u8>, String> {
+    let x = x().ok_or("No X server.")?;
+    capture_drawable(x, x.root, area.left, area.top, area.width, area.height)
+}
+
+/// Moves the mouse there: no window takes it.
+#[cfg(test)]
+pub fn mouse_goes_through(left: i16, top: i16) -> bool {
+    let Some(x) = x() else { return false };
+    let _ = x.conn.warp_pointer(x11rb::NONE, x.root, 0, 0, 0, 0, left, top);
+    pointer().is_some_and(|p| (p.root_x, p.root_y) == (left, top) && p.child == 0)
+}
+
 #[cfg(test)]
 mod tests {
     /// What LazyPoe2 sees of this desktop: `cargo test x11_probe -- --ignored --nocapture`.

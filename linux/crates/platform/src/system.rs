@@ -7,15 +7,17 @@ pub struct LocalTime {
     pub hour: u16,
     pub minute: u16,
     pub second: u16,
+    pub millisecond: u16,
 }
 
 pub fn local_time() -> LocalTime {
-    // SAFETY: time() and localtime_r() with valid pointers; tm is plain data.
-    let t = unsafe {
-        let now = libc::time(std::ptr::null_mut());
+    // SAFETY: clock_gettime() and localtime_r() with valid pointers; tm is plain data.
+    let (t, nanoseconds) = unsafe {
+        let mut now: libc::timespec = std::mem::zeroed();
+        libc::clock_gettime(libc::CLOCK_REALTIME, &mut now);
         let mut tm: libc::tm = std::mem::zeroed();
-        libc::localtime_r(&now, &mut tm);
-        tm
+        libc::localtime_r(&now.tv_sec, &mut tm);
+        (tm, now.tv_nsec)
     };
     LocalTime {
         year: (t.tm_year + 1900) as u16,
@@ -24,6 +26,7 @@ pub fn local_time() -> LocalTime {
         hour: t.tm_hour as u16,
         minute: t.tm_min as u16,
         second: t.tm_sec as u16,
+        millisecond: (nanoseconds / 1_000_000) as u16,
     }
 }
 

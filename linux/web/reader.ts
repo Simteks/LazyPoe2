@@ -11,7 +11,8 @@ import { readCurrency as upstream, type PlacedSlot } from "../../src/wealth/read
 import { readTallCounts } from "../../src/wealth/tall-digits";
 import shapes from "./digits-1440.json";
 
-export type { PlacedSlot, ReadSlot } from "../../src/wealth/reader";
+// Everything else as upstream has it, for the reader of the other tabs: `readCurrency` below goes before theirs.
+export * from "../../src/wealth/reader";
 
 const HEIGHT = 1440;
 /** A stroke is at least this white, an outline at most this bright (of 255). */

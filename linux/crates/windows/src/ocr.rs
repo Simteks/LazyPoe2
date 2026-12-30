@@ -83,6 +83,15 @@ impl InMemoryRandomAccessStream {
         Ok(Self::default())
     }
 
+    pub fn Size(&self) -> Result<u64> {
+        Ok(self.0.bytes().len() as u64)
+    }
+
+    /// From the start: upstream reads it all.
+    pub fn GetInputStreamAt(&self, _position: u64) -> Result<Buffer> {
+        Ok(self.0.clone())
+    }
+
     pub fn Seek(&self, _position: u64) -> Result<()> {
         Ok(())
     }
@@ -125,6 +134,15 @@ impl DataReader {
         Ok(Self(buffer.clone()))
     }
 
+    pub fn CreateDataReader(stream: &Buffer) -> Result<Self> {
+        Ok(Self(stream.clone()))
+    }
+
+    /// Everything is there already.
+    pub fn LoadAsync(&self, count: u32) -> Result<IAsyncOperation<u32>> {
+        Ok(IAsyncOperation::done(Ok(count.min(self.0.bytes().len() as u32))))
+    }
+
     pub fn ReadBytes(&self, out: &mut [u8]) -> Result<()> {
         let bytes = self.0.bytes();
         out.copy_from_slice(bytes.get(..out.len()).ok_or_else(|| Error::new("not that many bytes"))?);
@@ -148,6 +166,47 @@ impl BitmapDecoder {
         _: BitmapAlphaMode,
     ) -> Result<IAsyncOperation<SoftwareBitmap>> {
         Ok(IAsyncOperation::done(Ok(self.0.clone())))
+    }
+}
+
+/// PNG only, into the stream it was made with.
+#[derive(Clone)]
+pub struct BitmapEncoder {
+    stream: InMemoryRandomAccessStream,
+    png: Arc<Mutex<Vec<u8>>>,
+}
+
+impl BitmapEncoder {
+    /// The one format there is.
+    pub fn PngEncoderId() -> Result<()> {
+        Ok(())
+    }
+
+    pub fn CreateAsync(_png: (), stream: &InMemoryRandomAccessStream) -> Result<IAsyncOperation<Self>> {
+        Ok(IAsyncOperation::done(Ok(Self { stream: stream.clone(), png: Arc::default() })))
+    }
+
+    pub fn SetPixelData(
+        &self,
+        _: BitmapPixelFormat,
+        _: BitmapAlphaMode,
+        width: u32,
+        height: u32,
+        _dpi_x: f64,
+        _dpi_y: f64,
+        pixels: &[u8],
+    ) -> Result<()> {
+        if pixels.len() != width as usize * height as usize * 4 {
+            return Err(Error::new("the image isn't the size it says"));
+        }
+        *self.png.lock().unwrap_or_else(|e| e.into_inner()) = ocr::save(width, height, pixels).map_err(Error::new)?;
+        Ok(())
+    }
+
+    pub fn FlushAsync(&self) -> Result<IAsyncOperation<()>> {
+        let png = std::mem::take(&mut *self.png.lock().unwrap_or_else(|e| e.into_inner()));
+        self.stream.0.bytes().extend_from_slice(&png);
+        Ok(IAsyncOperation::done(Ok(())))
     }
 }
 

@@ -63,7 +63,7 @@ pub mod Globalization {
 }
 pub mod Graphics {
     pub mod Imaging {
-        pub use crate::ocr::{BitmapAlphaMode, BitmapDecoder, BitmapPixelFormat, SoftwareBitmap};
+        pub use crate::ocr::{BitmapAlphaMode, BitmapDecoder, BitmapEncoder, BitmapPixelFormat, SoftwareBitmap};
     }
 }
 pub mod Media {

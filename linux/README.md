@@ -115,6 +115,7 @@ stand-in it belongs to, with the signature of the real crate:
 
 `web/reader.ts` stands in for `src/wealth/reader.ts` in the same way (`vite.config.ts` swaps it): it
 calls upstream's, then reads more of the Currency tab's counts and empty cells in a 1440 px high game.
+Everything else in upstream's file is passed on as it is.
 If upstream's own reader reads them all one day, delete it.
 
 `web/compact.ts` makes the downloaded mod data small enough for WebKit's local storage;
@@ -155,6 +156,9 @@ log, on the lines with `[linux]`.
   KDE asks once whether LazyPoe2 may control the input; to allow it for good, put
   `XwaylandEisNoPromptApps=lazy-poe2` under `[Xwayland]` in `~/.config/kwinrc`. For a game run as a
   native Wayland client it needs write access to `/dev/uinput`, and Alt must be let go quickly.
+- The colours on the game's tooltip while Alt is held need a desktop that draws see-through windows
+  (a compositing manager, on X11), and in KDE mode the input devices too (above). KDE mode takes its
+  screenshot with Spectacle, so they come later than on Windows.
 - Wealth needs a game from 1080 to 2880 pixels high, after the screen's scaling.
 - The trade site's login (travel to a hideout, off by default) is encrypted with a key kept in
   `~/.local/share/lazypoe2-secret/`, readable by you alone, instead of by Windows.

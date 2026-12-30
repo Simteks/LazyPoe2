@@ -63,14 +63,14 @@ pub fn available() -> bool {
     lib().is_some()
 }
 
-fn raw(window: &gtk::ApplicationWindow) -> Win {
+fn raw(window: &(impl IsA<gtk::Window> + IsA<gtk::Widget>)) -> Win {
     let gtk_window: &gtk::Window = window.upcast_ref();
     let ptr: *mut gtk::ffi::GtkWindow = gtk_window.to_glib_none().0;
     ptr.cast()
 }
 
 /// Makes the window a layer surface, once: before it is first on screen.
-fn make(lib: &Lib, window: &gtk::ApplicationWindow) -> Result<(), String> {
+fn make(lib: &Lib, window: &(impl IsA<gtk::Window> + IsA<gtk::Widget>)) -> Result<(), String> {
     // SAFETY: plain gtk-layer-shell calls on a live GTK window, on GTK's thread.
     unsafe {
         if (lib.is_supported)() == 0 {
@@ -91,7 +91,7 @@ fn make(lib: &Lib, window: &gtk::ApplicationWindow) -> Result<(), String> {
 }
 
 /// Moves a layer surface: on the screen under (x, y), by margins from that screen's corner.
-pub fn put(window: &gtk::ApplicationWindow, x: i32, y: i32) {
+pub fn put(window: &(impl IsA<gtk::Window> + IsA<gtk::Widget>), x: i32, y: i32) {
     let Some(lib) = lib() else { return };
     let Some(display) = gtk::gdk::Display::default() else { return };
     let Some(monitor) = display.monitor_at_point(x, y) else { return };
@@ -108,7 +108,11 @@ pub fn put(window: &gtk::ApplicationWindow, x: i32, y: i32) {
 
 /// Shows the window over everything, at that place, without taking the keyboard. `first`: it isn't
 /// a layer surface yet.
-pub fn show(window: &gtk::ApplicationWindow, first: bool, (x, y): (i32, i32)) -> Result<(), String> {
+pub fn show(
+    window: &(impl IsA<gtk::Window> + IsA<gtk::Widget>),
+    first: bool,
+    (x, y): (i32, i32),
+) -> Result<(), String> {
     let lib = lib().ok_or("gtk-layer-shell isn't installed")?;
     if first {
         make(lib, window)?;
@@ -119,13 +123,13 @@ pub fn show(window: &gtk::ApplicationWindow, first: bool, (x, y): (i32, i32)) ->
 }
 
 /// A layer surface takes the GTK window's own size: Tauri's resize doesn't reach it.
-pub fn resize(window: &gtk::ApplicationWindow, width: u32, height: u32) {
+pub fn resize(window: &(impl IsA<gtk::Window> + IsA<gtk::Widget>), width: u32, height: u32) {
     window.set_size_request(width as i32, height as i32);
     window.resize(width as i32, height as i32);
 }
 
 /// Takes the keyboard (a box to type in got the focus) or leaves it.
-pub fn keyboard(window: &gtk::ApplicationWindow, on: bool) {
+pub fn keyboard(window: &(impl IsA<gtk::Window> + IsA<gtk::Widget>), on: bool) {
     let Some(lib) = lib() else { return };
     // SAFETY: a gtk-layer-shell call on a live window, on GTK's thread.
     unsafe { (lib.set_keyboard_mode)(raw(window), if on { KEYBOARD_ON_DEMAND } else { KEYBOARD_NONE }) };
