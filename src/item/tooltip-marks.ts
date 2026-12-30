@@ -2,11 +2,14 @@
  * Colours on the game's own advanced tooltip (Alt held): which lines get the colour of the user's
  * tier marks, and which tier labels ("T1") are highlighted. src-tauri/src/tooltip.rs reads the
  * tooltip; here every line is checked against the game's data. A line counts only when its text, the
- * range it shows and the tier beside it are those of one modifier of this base. Anything else is left
- * as the game shows it: no colour rather than a wrong one.
+ * range it shows and the tier beside it are those of one modifier of this base. An implicit has no
+ * tier: its text and its range must be those of this base's own implicit. Anything else is left as
+ * the game shows it: no colour rather than a wrong one.
  */
-import { classLabel } from "./french";
-import { gradeOf, ruleFor, ruleKey, type Grade, type ItemRules } from "./item-rules";
+import baseImplicits from "../data/base-implicits.json";
+import { classLabel, knownStat, statKey } from "./french";
+import { gradeOf, implicitGrade, ruleFor, ruleKey, type Grade, type ItemRules } from "./item-rules";
+import type { ParsedItem } from "./parser";
 import { canSpawn, type ModData, type ModDef } from "./possible-mods";
 import { similarity, type ScreenLine } from "./screen-read";
 
@@ -28,6 +31,14 @@ export interface KnownLine {
   top: number;
   bottom: number;
   def: ModDef;
+  grade?: Grade;
+}
+
+export interface KnownImplicit {
+  top: number;
+  bottom: number;
+  /** As the game writes it, with the value read: "+29(20-30) to Spirit". */
+  text: string;
   grade?: Grade;
 }
 
@@ -247,6 +258,73 @@ export function knownLines(read: ReadTooltip, data: ModData, rules: ItemRules | 
   return known.filter((k, i): k is KnownLine => !!k && !unsure.has(i));
 }
 
+const IMPLICITS: Record<string, string[] | undefined> = baseImplicits.bases;
+
+/** The data's text with the values on screen: "+(20-30) to Spirit" → "+29(20-30) to Spirit". */
+function withValues(text: string, shown: Shown[]): string {
+  let i = 0;
+  return text.replace(DATA, (all, from?: string) => {
+    const { value } = shown[i++]!;
+    return from === undefined ? all : `${from.startsWith("-") ? "-" : ""}${value}${all}`;
+  });
+}
+
+/**
+ * The base's own implicits known for sure, with the user's mark for their value. The value decides the
+ * colour, so two reads must agree on it: a digit misread can stay inside the range.
+ */
+export function knownImplicits(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, baseName = baseOf(read, data)): KnownImplicit[] {
+  const own = baseName ? IMPLICITS[baseName] : undefined;
+  if (!baseName || !own) return [];
+  const itemClass = classLabel(data.bases[baseName]!.itemClass);
+  const labels = [...read.tiers].sort((a, b) => a.y - b.y);
+  const first = labels.findIndex((l) => l.tier);
+  // Implicits are above every modifier.
+  const above = first < 0 ? labels : labels.slice(0, first);
+  const rows = read.reads.map((lines) => rowsOf(lines, read.width, 80, Infinity));
+  const pool = poolOf(baseName, data);
+  const item: ParsedItem = { language: "en", itemClass, rarity: "Rare", baseType: baseName, corrupted: false, unidentified: false, isAdvancedCopy: true, runes: [], enchants: [], mods: [] };
+  const known: KnownImplicit[] = [];
+  for (const text of own) {
+    const target = wanted({ text } as ModDef, 0, text);
+    // A modifier with the very same text, its tier under the cursor, would look like the implicit.
+    if (pool.some((w) => w.letters === target.letters && JSON.stringify(w.numbers) === JSON.stringify(target.numbers)) && !apart(labels, first, read, data, baseName)) continue;
+    const fits: KnownImplicit[] = [];
+    for (const label of above) {
+      for (let n = 1; n <= MAX_LINES; n++) {
+        const top = label.y - (n * PITCH) / 2;
+        const votes = rows.flatMap((seen) => {
+          const lines = Array.from({ length: n }, (_, i) => seen.filter((row) => Math.abs(row.y - top - (i + 0.5) * PITCH) <= OFF).map((row) => row.text));
+          if (lines.some((l) => l.length !== 1)) return [];
+          const { numbers, rest } = shownNumbers(lines.flat().join(" "));
+          return sameNumbers(numbers, target.numbers) && similarity(letters(rest), target.letters) >= 0.9 ? [withValues(text, numbers)] : [];
+        });
+        if (votes.length < Math.min(2, rows.length) || new Set(votes).size !== 1) continue;
+        fits.push({ top, bottom: top + n * PITCH, text: votes[0]! });
+      }
+    }
+    if (fits.length === 1) known.push(...graded(fits[0]!, item, data, rules));
+  }
+  return known.sort((a, b) => a.top - b.top);
+}
+
+/** Whether the first modifier is known and doesn't follow the line above it: a group ends between the two. */
+function apart(labels: ReadTooltip["tiers"], first: number, read: ReadTooltip, data: ModData, baseName: string): boolean {
+  const next = first > 0 && knownLines(read, data, undefined, baseName).find((k) => k.y === labels[first]!.y);
+  // Modifiers follow each other without a gap.
+  return !!next && next.top - (labels[first - 1]!.y + PITCH / 2) > PITCH / 5;
+}
+
+/** Its mark; an implicit of several stats has one for each line. */
+function graded(found: KnownImplicit, item: ParsedItem, data: ModData, rules: ItemRules | undefined): KnownImplicit[] {
+  const lines = found.text.split("\n");
+  const rows = Math.round((found.bottom - found.top) / PITCH);
+  if (lines.length === 1 || knownStat(statKey(lines.join(" ")), data, item)) return [{ ...found, grade: implicitGrade(lines.join(" "), item, data, rules) }];
+  // One of its lines is cut in two: which rows are whose isn't guessed.
+  if (rows !== lines.length) return [found];
+  return lines.map((text, i) => ({ text, top: found.top + i * PITCH, bottom: found.top + (i + 1) * PITCH, grade: implicitGrade(text, item, data, rules) }));
+}
+
 export interface TooltipColors {
   /** Highlights the tier labels themselves. */
   tierLabels: boolean;
@@ -270,15 +348,16 @@ export interface TooltipMarks {
   labels: { y: number; color: string }[];
 }
 
-/** What to colour: a line by its mark, a tier label by its tier, each on its own. */
+/** What to colour: a line by its mark, a tier label by its tier, each on its own. An implicit's "I" stays as it is. */
 export function tooltipMarks(read: ReadTooltip, data: ModData, rules: ItemRules | undefined, colors: TooltipColors): TooltipMarks {
   const base = baseOf(read, data);
   const known = knownLines(read, data, rules, base);
+  const implicits = knownImplicits(read, data, rules, base);
   return {
     base: !!base,
     known: known.length,
     missed: read.tiers.filter((t) => t.tier && !known.some((k) => k.y === t.y)).map((t) => t.tier!),
-    lines: known.flatMap((k) => (k.grade ? [{ top: k.top, bottom: k.bottom, color: colors[k.grade] }] : [])),
+    lines: [...implicits, ...known].flatMap((k) => (k.grade ? [{ top: k.top, bottom: k.bottom, color: colors[k.grade] }] : [])),
     labels: colors.tierLabels ? known.filter((k) => colors.tiers.includes(k.tier)).map((k) => ({ y: k.y, color: colors.tierColor })) : [],
   };
 }

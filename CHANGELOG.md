@@ -8,8 +8,9 @@
 - Gear score: an implicit has no points until you type some, so no score changes by itself. Give points to each range of values, or one number for any value; 0 and negative numbers work too. They are added to the score and to the potential, but an implicit doesn't fill a slot, and isn't counted in the average nor among the 3 modifiers a potential needs.
 - The points count everywhere the score is shown: the item, your saved gear, the comparisons and the price check's listings.
 - A rule applies to the same implicit on every base, for every item or only one item type, and is never mixed up with a prefix or a suffix of the same text. Those you marked are listed in Options → Item check, where they can be searched, changed and removed. "Default points" removes their points and keeps their colours.
+- Trial, Alt held on an item: a marked implicit takes its mark's colour on the game's own tooltip too, when its text and its range are those of this item's base and the value was read the same way twice. Its "I" at the right keeps the game's colour. An implicit with a league's modifier ("CoW") right under it can be missed: it then keeps the game's colour.
 - Uniques, relics, enchantments and runes don't change. If you go back to an older version, it keeps your other rules but forgets the implicits' marks.
-- Tested with sample items, not in the game itself yet.
+- Tested with sample items, and on real screenshots for the game's tooltip; not in the game itself yet.
 
 ## Unreleased: comparison
 
@@ -26,7 +27,7 @@
 **Trial, off by default: your tier marks on the game's own tooltip**
 
 - Hold Alt over an item in the game: each modifier you marked in Options → Item check takes its mark's colour on the game's tooltip, and the tier labels you choose (T1 and T2 by default) are drawn in gold. Turn it on in Options → Experimental, where the tiers and every colour can be changed.
-- A line is coloured only when its text, its range and its tier are all those of one modifier this item can have. Anything else keeps the game's colour: an implicit, a league's modifier ("CoW"), a line under the cursor or a line in doubt.
+- A line is coloured only when its text, its range and its tier are all those of one modifier this item can have. Anything else keeps the game's colour: a league's modifier ("CoW"), a line under the cursor or a line in doubt.
 - Each press of Alt reads the screen once. LazyPoe2 sends no key, doesn't use the clipboard, and does nothing when the game isn't in front.
 - Fixed: nothing was ever coloured in the game. The tooltip was looked for by a thin gold frame that the game only draws once the mouse is on the tooltip itself; it is now found by its title band, with the mouse on the item.
 - While the trial is on, each press writes its steps in the log (never which keys), and the last five screenshots where something wasn't recognised are kept on this computer, in the app's data folder ("alt-trial"). Nothing is sent, and turning the option off deletes them.

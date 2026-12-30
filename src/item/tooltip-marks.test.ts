@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import data from "../data/mod-data.json";
 import type { ItemRules } from "./item-rules";
 import type { ModData } from "./possible-mods";
-import { baseOf, knownLines, tooltipMarks, type ReadTooltip, type TooltipColors } from "./tooltip-marks";
+import { implicitType } from "./item-rules";
+import { baseOf, knownImplicits, knownLines, tooltipMarks, type ReadTooltip, type TooltipColors } from "./tooltip-marks";
 
 const mods = data as unknown as ModData;
 const COLORS: TooltipColors = { tierLabels: true, tiers: [1, 2], tierColor: "#ffc53d", good: "#00ff00", fair: "#ffaa00", low: "#ff0000" };
@@ -97,6 +98,66 @@ describe("the game's tooltip, checked against the data", () => {
     const cut = read.reads[0]!.map((l) => ({ ...l, text: l.text.replace("+43(41-45)% ", "") }));
     expect(found({ ...read, reads: [cut] })).toEqual([]);
     expect(found({ ...read, reads: [cut, read.reads[0]!] })).toHaveLength(1);
+  });
+});
+
+describe("a base's own implicit", () => {
+  const spirit = (line = "+29(20-30) to Spirit", tier: number | null = null) => tooltip("Conjurer Mantle", [one(line, tier), one("+128(120-139) to maximum Life", 6)]);
+  const texts = (read: ReadTooltip) => knownImplicits(read, mods, undefined).map((k) => k.text);
+  const byValue = rule(implicitType("# to spirit"), { values: { good: { from: 28 }, fair: { from: 25 }, low: { to: 24 } } });
+  const colour = (read: ReadTooltip, rules = byValue) => tooltipMarks(read, mods, rules, COLORS).lines.map((l) => l.color);
+
+  it("takes the colour of its value, and its label never turns gold", () => {
+    expect(texts(spirit())).toEqual(["+29(20-30) to Spirit"]);
+    expect(colour(spirit())).toEqual(["#00ff00"]);
+    expect(colour(spirit("+26(20-30) to Spirit"))).toEqual(["#ffaa00"]);
+    expect(colour(spirit("+20(20-30) to Spirit"))).toEqual(["#ff0000"]);
+    const marks = tooltipMarks(spirit(), mods, byValue, { ...COLORS, tiers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] });
+    expect(marks.lines).toEqual([{ top: expect.closeTo(280), bottom: expect.closeTo(280 + PITCH), color: "#00ff00" }]);
+    expect(marks.labels.every((l) => l.y > 280 + PITCH)).toBe(true);
+    expect(marks).toMatchObject({ missed: tooltipMarks(spirit(), mods, undefined, COLORS).missed });
+  });
+
+  it("no colour without a rule of its own: not an affix's of the same text", () => {
+    expect(colour(spirit(), rule("# to spirit", { good: [1, 10] }))).toEqual([]);
+    expect(tooltipMarks(spirit(), mods, undefined, COLORS).lines).toEqual([]);
+  });
+
+  it("no colour when the text, the range, the value or the base disagrees", () => {
+    expect(texts(spirit("+29(20-31) to Spirit"))).toEqual([]);
+    expect(texts(spirit("+39(20-30) to Spirit"))).toEqual([]); // outside of its range
+    expect(texts(spirit("+29 to Spirit"))).toEqual([]); // the range not read
+    expect(texts(spirit("+29(20-30) to Strength"))).toEqual([]);
+    expect(texts(spirit("+29(20-30) to Spirit", 2))).toEqual([]); // a tier: a modifier
+    expect(texts(tooltip("Cinched Boots", [one("+29(20-30) to Spirit", null)]))).toEqual([]); // no implicit
+    // Under a modifier: not an implicit's place.
+    expect(texts(tooltip("Conjurer Mantle", [one("+128(120-139) to maximum Life", 6), one("+29(20-30) to Spirit", null)]))).toEqual([]);
+  });
+
+  it("two reads must agree on the value, which decides the colour", () => {
+    const [a, b, c] = [29, 29, 23].map((n) => spirit(`+${n}(20-30) to Spirit`).reads[0]!);
+    const lost = a!.filter((l) => !l.text.includes("SPIRIT"));
+    const read = (...reads: ReadTooltip["reads"]) => texts({ ...spirit(), reads });
+    expect(read(a!, b!, lost)).toEqual(["+29(20-30) to Spirit"]);
+    expect(read(a!, b!, c!)).toEqual([]);
+    expect(read(a!, lost, lost)).toEqual([]);
+  });
+
+  it("knows one without a range, and gives it its one colour", () => {
+    const ring = tooltip("Iron Ring", [one("Adds 1 to 4 Physical Damage to Attacks", null)]);
+    expect(colour(ring, rule(implicitType("adds # to # physical damage to attacks"), { values: { good: {} } }))).toEqual(["#00ff00"]);
+  });
+
+  it("a modifier with the very same text, its tier under the cursor, isn't taken for it", () => {
+    // The same text can be a modifier of this amulet: only the gap under the implicits tells.
+    const amulet = (gap: number) => {
+      const read = tooltip("Stellar Amulet", [one("+6(5-7) to all Attributes", null), one("+43(41-45)% to Cold Resistance", 1)]);
+      read.tiers[1]!.y += gap;
+      for (const l of read.reads[0]!) if (l.text.includes("COLD")) l.y += gap;
+      return texts(read);
+    };
+    expect(amulet(12)).toEqual(["+6(5-7) to all Attributes"]);
+    expect(amulet(0)).toEqual([]);
   });
 });
 
