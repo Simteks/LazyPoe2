@@ -39,6 +39,10 @@ pub struct Tooltip {
     /// Then the lines whose number they all lost, if any (numbers.rs).
     pub reads: Vec<Vec<Line>>,
     pub tiers: Vec<Tier>,
+    /// What a waystone shows between its title and its modifiers, read the same way, then by the shapes of its digits.
+    /// Only when asked: the other items have nothing there to read.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub stats: Vec<Vec<Line>>,
 }
 
 /// The tier column's digits, 0 to 9: 8 × 12 grey levels, then the top and bottom from the baseline
@@ -794,8 +798,7 @@ struct Zones {
 }
 
 impl Zones {
-    /// `stats`: with the item's own numbers after all, for a waystone's (item rarity, drop chance…).
-    fn of(tooltip: &Image, tiers: &[Tier], title_lines: Option<u8>, stats: bool) -> Zones {
+    fn of(tooltip: &Image, tiers: &[Tier], title_lines: Option<u8>) -> Zones {
         let sides = (84.min(tooltip.width / 4), (tooltip.width - 58).max(tooltip.width / 2));
         // A magic item's name can fill its band, as far as the ornaments at both ends.
         let (left, right) = if title_lines == Some(1) { (sides.0.min(44), sides.1.max(tooltip.width - 44)) } else { sides };
@@ -813,8 +816,7 @@ impl Zones {
         // An implicit above them, when it is further than one line from a modifier of one line: one of the two
         // has more (a tablet's implicit has two).
         let implicit = tiers.iter().filter(|t| !t.is_modifier()).map(|t| t.y).filter(|y| (50..=90).contains(&(first - y))).max();
-        let above = implicit.map_or(first - HALF, |y| (first - HALF).min(y - TWO_LINES));
-        let top = if stats { title } else { above.clamp(title, tooltip.height) };
+        let top = implicit.map_or(first - HALF, |y| (first - HALF).min(y - TWO_LINES)).clamp(title, tooltip.height);
         let bottom = (known().max().unwrap_or(0) + HALF).clamp(top, tooltip.height);
         let gap = 12;
         let width = right - left;
@@ -845,11 +847,53 @@ impl Zones {
     }
 }
 
+/// A waystone's top: as it is, its letters alone, and where it is in the tooltip.
+struct Top {
+    image: Image,
+    letters: Image,
+    left: i32,
+    top: i32,
+}
+
+impl Top {
+    /// From the title down to the first modifier, its lines being in the middle.
+    fn of(tooltip: &Image, tiers: &[Tier], title_lines: Option<u8>) -> Option<Top> {
+        const HALF: i32 = 320;
+        let top = if title_lines == Some(1) { 52 } else { 82 };
+        let bottom = tiers.iter().filter(|t| t.is_modifier()).map(|t| t.y).min()?.min(tooltip.height);
+        let middle = tooltip.width / 2;
+        let (left, right) = ((middle - HALF).max(84), (middle + HALF).min(tooltip.width - 58));
+        if bottom - top < 20 || right - left < 100 {
+            return None;
+        }
+        let image = crop(tooltip, (left, top, right, bottom), 1.0);
+        let letters = Grey::of(&image, (0, 0, image.width, image.height), 100, 200).without_underlines().image();
+        Some(Top { image, letters, left, top })
+    }
+    fn read(&self, reader: &str) -> Vec<Vec<Line>> {
+        let mut reads: Vec<Vec<Line>> = several(&self.image, &self.letters, reader).into_iter().map(Result::unwrap_or_default).collect();
+        reads.push(numbers::drawn_ones(&self.letters, &reads));
+        for line in reads.iter_mut().flatten() {
+            line.x += self.left;
+            line.y += self.top;
+        }
+        reads
+    }
+}
+
+/// Whether a title has a number: only a waystone's has one, its tier, in every language of the game.
+fn is_waystone(tooltip: &Tooltip) -> bool {
+    let end = if tooltip.title_lines == Some(1) { 52 } else { 82 };
+    tooltip.reads.iter().flatten().any(|l| l.y + l.height / 2 < end && l.text.bytes().any(|b| b.is_ascii_digit()))
+}
+
 /// A tooltip read lately: its letters, exactly, and what was read.
 struct Known {
     /// The text recognition it was read with.
     reader: &'static str,
     letters: Image,
+    /// Those of a waystone's top, when it was read.
+    top: Option<Vec<u8>>,
     tooltip: Tooltip,
 }
 static KNOWN: std::sync::Mutex<Vec<Known>> = std::sync::Mutex::new(Vec::new());
@@ -863,22 +907,30 @@ impl Known {
 }
 
 /// The tooltip's text, with this text recognition (`ocr::reader`). Read again only when a letter differs from the last ones read; true: it wasn't.
-/// `stats`: see `Zones::of`.
+/// `stats`: a waystone's top too, once its title says it is one, so that the other items take no longer.
 pub fn read(tooltip: &Image, tiers: Vec<Tier>, title_lines: Option<u8>, stats: bool, reader: &'static str) -> Result<(Tooltip, bool), String> {
-    let zones = Zones::of(tooltip, &tiers, title_lines, stats);
+    let zones = Zones::of(tooltip, &tiers, title_lines);
     let letters = zones.letters();
     let known = || KNOWN.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(same) = known().iter().find(|k| k.is(reader, &letters, tooltip.width, &tiers, title_lines)) {
+    let top = std::cell::OnceCell::new();
+    let top = || top.get_or_init(|| Top::of(tooltip, &tiers, title_lines)).as_ref();
+    // Two waystones can have the same name and modifiers, and not the same top.
+    let same_top = |k: &Known| !stats || !is_waystone(&k.tooltip) || k.top.as_ref() == top().map(|t| &t.letters.pixels);
+    if let Some(same) = known().iter().find(|k| k.is(reader, &letters, tooltip.width, &tiers, title_lines) && same_top(k)) {
         return Ok((same.tooltip.clone(), true));
     }
-    let read = read_zones(&zones, &letters, tooltip.width, tiers, title_lines, reader)?;
+    let mut read = read_zones(&zones, &letters, tooltip.width, tiers.clone(), title_lines, reader)?;
+    let top = if stats && is_waystone(&read) { top() } else { None };
+    if let Some(top) = top {
+        read.stats = top.read(reader);
+    }
     // Kept only when nothing failed.
     if read.reads.iter().all(|lines| !lines.is_empty()) {
         let mut known = known();
         if known.len() >= KNOWN_MOST {
             known.remove(0);
         }
-        known.push(Known { reader, letters, tooltip: read.clone() });
+        known.push(Known { reader, letters, top: top.map(|t| t.letters.pixels.clone()), tooltip: read.clone() });
     }
     Ok((read, false))
 }
@@ -898,26 +950,31 @@ pub fn get_ready() {
         }
     }
     let tiers = vec![Tier { y: 180, tier: Some(1), league: false }];
-    let zones = Zones::of(&image, &tiers, Some(2), false);
+    let zones = Zones::of(&image, &tiers, Some(2));
     let _ = read_zones(&zones, &zones.letters(), width, tiers, Some(2), "en");
 }
 
 /// Read from the image as it is, and with the game behind it taken away: as is, and enlarged with sharp pixels, then with soft
 /// ones. Each loses numbers the others keep ("73(71-80)%" was read with soft pixels only).
 fn read_zones(zones: &Zones, clean: &Image, width: i32, tiers: Vec<Tier>, title_lines: Option<u8>, reader: &str) -> Result<Tooltip, String> {
-    let plain = &zones.image;
-    let (first, others) = std::thread::scope(|scope| {
-        let others = [(plain, Size::Same), (clean, Size::Sharp(2)), (clean, Size::Soft)].map(|(image, size)| scope.spawn(move || ocr::read_at(image, reader, size, (0, 0))));
-        (ocr::read(clean, reader, 1, (0, 0)), others.map(|o| o.join().ok().and_then(Result::ok).unwrap_or_default()))
-    });
+    let [first, others @ ..] = several(&zones.image, clean, reader);
     let mut reads = vec![first?];
-    reads.extend(others);
+    reads.extend(others.into_iter().map(Result::unwrap_or_default));
     let lost = numbers::lost(clean, &reads, zones.mods.1);
     if !lost.is_empty() {
         reads.push(lost);
     }
     let reads = reads.into_iter().map(|lines| lines.into_iter().map(|l| zones.back(l)).collect()).collect();
-    Ok(Tooltip { width, title_lines, reads, tiers })
+    Ok(Tooltip { width, title_lines, reads, tiers, stats: Vec::new() })
+}
+
+fn several(plain: &Image, clean: &Image, reader: &str) -> [Result<Vec<Line>, String>; 4] {
+    std::thread::scope(|scope| {
+        let others = [(plain, Size::Same), (clean, Size::Sharp(2)), (clean, Size::Soft)].map(|(image, size)| scope.spawn(move || ocr::read_at(image, reader, size, (0, 0))));
+        let first = ocr::read(clean, reader, 1, (0, 0));
+        let [a, b, c] = others.map(|o| o.join().unwrap_or_else(|_| Err("a read failed".into())));
+        [first, a, b, c]
+    })
 }
 
 #[cfg(test)]
@@ -1005,7 +1062,7 @@ mod tests {
     #[test]
     fn only_the_title_and_the_modifiers_are_read_each_at_its_place() {
         let image = Image { width: 800, height: 600, pixels: vec![0; 800 * 600 * 4] };
-        let zones = Zones::of(&image, &[Tier { y: 300, tier: None, league: false }, Tier { y: 400, tier: Some(2), league: false }, Tier { y: 430, tier: Some(1), league: false }], Some(1), false);
+        let zones = Zones::of(&image, &[Tier { y: 300, tier: None, league: false }, Tier { y: 400, tier: Some(2), league: false }, Tier { y: 430, tier: Some(1), league: false }], Some(1));
         assert_eq!((zones.image.width, zones.image.height), (800 - 44 - 44, 52 + 12 + 158));
         assert_eq!(zones.image.pixels.len(), (zones.image.width * zones.image.height * 4) as usize);
         let line = |y: i32| Line { text: String::new(), x: 10, y, width: 50, height: 18 };
@@ -1013,18 +1070,8 @@ mod tests {
         assert_eq!(place(20), (54, 20));
         assert_eq!(place(64), (54, 336));
         // An implicit of one line is close to the first modifier, one of two lines (a tablet's) further: read whole.
-        let from = |implicit: i32| Zones::of(&image, &[Tier { y: implicit, tier: None, league: false }, Tier { y: 400, tier: Some(1), league: false }], Some(1), false).mods.0;
+        let from = |implicit: i32| Zones::of(&image, &[Tier { y: implicit, tier: None, league: false }, Tier { y: 400, tier: Some(1), league: false }], Some(1)).mods.0;
         assert_eq!((from(358), from(343)), (336, 309));
-    }
-
-    #[test]
-    fn a_waystones_stats_are_read_from_the_title_down_when_asked() {
-        let image = Image { width: 800, height: 600, pixels: vec![0; 800 * 600 * 4] };
-        let zones = Zones::of(&image, &[Tier { y: 295, tier: Some(1), league: false }], Some(2), true);
-        assert_eq!((zones.mods, zones.image.height), ((82, 82 + 12), 82 + 12 + 295 + 64 - 82));
-        // Item Rarity, the third line under the title.
-        let line = zones.back(Line { text: String::new(), x: 10, y: 156 + 12, width: 50, height: 18 });
-        assert_eq!((line.x, line.y), (94, 156));
     }
 
     /// "Ranger's Engraved Bracers of the Polar Bear" fills its band: without its first letters, its base isn't known.
@@ -1032,14 +1079,14 @@ mod tests {
     fn a_long_magic_name_is_read_whole_without_the_columns_beside_the_modifiers() {
         let image = Image { width: 729, height: 260, pixels: vec![255; 729 * 260 * 4] };
         let tiers = [Tier { y: 189, tier: Some(2), league: false }, Tier { y: 219, tier: Some(3), league: false }];
-        let zones = Zones::of(&image, &tiers, Some(1), false);
+        let zones = Zones::of(&image, &tiers, Some(1));
         let lit = |x: i32, y: i32| rgb(&zones.image, x - zones.left, y).0 == 255;
         // Its letters go from 49 to 683.
         assert!(lit(48, 30) && lit(684, 30));
         assert!(!lit(83, zones.mods.1 + 5) && lit(84, zones.mods.1 + 5) && lit(670, zones.mods.1 + 5) && !lit(671, zones.mods.1 + 5));
         assert_eq!(zones.image.width, 729 - 44 - 44);
         // A rare item's name, in two lines: as before.
-        assert_eq!(Zones::of(&image, &tiers, Some(2), false).left, 84);
+        assert_eq!(Zones::of(&image, &tiers, Some(2)).left, 84);
     }
 
     /// The bright game above a magic item's tooltip, down to its first line, passes for a title of two lines.
@@ -1079,7 +1126,7 @@ mod tests {
     fn a_tooltip_is_known_again_only_when_every_letter_is_the_same() {
         let letters = |v: u8| Image { width: 4, height: 1, pixels: vec![0, 0, 0, 255, v, v, v, 255, 0, 0, 0, 255, 9, 9, 9, 255] };
         let tiers = vec![Tier { y: 300, tier: Some(2), league: false }];
-        let known = Known { reader: "en", letters: letters(80), tooltip: Tooltip { width: 800, title_lines: Some(1), reads: vec![], tiers: tiers.clone() } };
+        let known = Known { reader: "en", letters: letters(80), top: None, tooltip: Tooltip { width: 800, title_lines: Some(1), reads: vec![], tiers: tiers.clone(), stats: vec![] } };
         assert!(known.is("en", &letters(80), 800, &tiers, Some(1)));
         assert!(!known.is("ru", &letters(80), 800, &tiers, Some(1)));
         assert!(!known.is("en", &letters(81), 800, &tiers, Some(1)));
@@ -1087,6 +1134,19 @@ mod tests {
         assert!(!known.is("en", &letters(80), 800, &tiers, Some(2)));
         assert!(!known.is("en", &letters(80), 800, &[Tier { y: 300, tier: Some(1), league: false }], Some(1)));
         assert!(!known.is("en", &letters(80), 800, &[Tier { y: 330, tier: Some(2), league: false }], Some(1)));
+    }
+
+    /// A waystone's top is read at its place; no other title has a number.
+    #[test]
+    fn a_waystones_top_is_between_its_title_and_its_modifiers() {
+        let image = Image { width: 1060, height: 480, pixels: vec![0; 1060 * 480 * 4] };
+        let tiers = [Tier { y: 296, tier: Some(1), league: false }, Tier { y: 325, tier: Some(1), league: false }];
+        let top = Top::of(&image, &tiers, Some(2)).unwrap();
+        assert_eq!((top.left, top.top, top.image.width, top.image.height), (210, 82, 640, 214));
+        assert!(Top::of(&image, &[], Some(2)).is_none());
+        let titled = |text: &str, y: i32| Tooltip { width: 1060, title_lines: Some(2), reads: vec![vec![Line { text: text.into(), x: 399, y, width: 260, height: 29 }]], tiers: vec![], stats: vec![] };
+        assert!(is_waystone(&titled("WAYSTONE (TIER 15)", 46)) && is_waystone(&titled("換界石（階級 15）", 46)));
+        assert!(!is_waystone(&titled("CINCHED BOOTS", 46)) && !is_waystone(&titled("+41(41-45)% TO FIRE RESISTANCE", 280)));
     }
 
     #[test]
@@ -1130,7 +1190,7 @@ mod tests {
     }
 
     /// Reads saved screenshots (private, never in the repository): `TOOLTIP_IMAGES=folder TOOLTIP_OUT=file.json
-    /// cargo test tooltip -- --ignored --nocapture`. A name ending in "@1080" is a 1080 px high game's.
+    /// cargo test tooltip -- --ignored --nocapture`, with a waystone's top unless `NO_STATS` is set. A name ending in "@1080" is a 1080 px high game's.
     #[test]
     #[ignore]
     fn reads_saved_tooltips() {
@@ -1149,7 +1209,7 @@ mod tests {
             let s = height / 1440.0;
             let read = find(&image, cursor.unwrap_or((image.width / 2, image.height / 2)), s).map(|Found { place, image, tiers, title_lines, seen }| {
                 let search = start.elapsed().as_millis();
-                let (read, _) = read(&image, tiers, title_lines, true, "en").unwrap();
+                let (read, _) = read(&image, tiers, title_lines, std::env::var("NO_STATS").is_err(), "en").unwrap();
                 serde_json::json!({ "x": place.left, "y": place.top, "width": place.width, "height": place.height, "scale": s, "search": search as u64, "ms": start.elapsed().as_millis() as u64, "seen": seen, "tooltip": read })
             });
             println!("{name}: {banded:?} {}", read.as_ref().map_or_else(|m| format!("{} (without tiers: {:?})", m.why, m.without_tiers.map(|r| (r.left, r.top, r.width, r.height))), |r| format!("{} {} ms, search {}", r["seen"], r["ms"], r["search"])));
@@ -1181,8 +1241,8 @@ mod tests {
                 took[0].push(start.elapsed().as_secs_f32() * 1000.0);
                 let Ok(found) = found else { continue };
                 let start = std::time::Instant::now();
-                let zones = Zones::of(&found.image, &found.tiers, found.title_lines, false);
-                read_zones(&zones, &zones.letters(), found.image.width, found.tiers, found.title_lines, "en").unwrap();
+                KNOWN.lock().unwrap().clear();
+                read(&found.image, found.tiers, found.title_lines, std::env::var("NO_STATS").is_err(), "en").unwrap();
                 took[1].push(start.elapsed().as_secs_f32() * 1000.0);
             }
             let first: Vec<_> = took.iter().map(|t| t.first().copied().unwrap_or_default().round()).collect();

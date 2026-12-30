@@ -388,39 +388,51 @@ pub struct MapCheck {
     pub stats: WaystoneStats,
 }
 
-/// What a waystone shows at its top, coloured from the user's limits: the same ones for every profile.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct WaystoneStats {
-    pub enabled: bool,
-    pub item_rarity: StatLimits,
-    pub pack_size: StatLimits,
-    pub monster_rarity: StatLimits,
-    pub effectiveness: StatLimits,
-    pub drop_chance: StatLimits,
-}
-
-/// Coloured as good, then as best, from these values, in percent; 0: never.
+/// What a waystone shows at its top, marked by its value: the limits are in each profile, this is for all of them.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
-pub struct StatLimits {
-    pub good: u32,
-    pub best: u32,
+pub struct WaystoneStats {
+    pub enabled: bool,
+    pub colors: StatColors,
 }
 
-impl Default for WaystoneStats {
-    /// About the best quarter and the best tenth of all the ways to have six modifiers, each as likely.
-    fn default() -> Self {
-        let from = |good, best| StatLimits { good, best };
-        Self {
-            enabled: false,
-            item_rarity: from(38, 43),
-            pack_size: from(21, 25),
-            monster_rarity: from(25, 43),
-            effectiveness: from(28, 31),
-            drop_chance: from(100, 105),
-        }
-    }
+/// The colours chosen for these marks ("#rrggbb"). None: that of the tier marks on the game's tooltip.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StatColors {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub good: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub best: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub danger: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub brick: Option<String>,
+}
+
+/// The marks of one waystone stat. Good and best: from this value, 0 for never, None for the limit it has at first
+/// (src/item/waystone-stats.ts).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StatMarks {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub good: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub best: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub danger: Option<StatRange>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub brick: Option<StatRange>,
+}
+
+/// From a value to another; None: no limit.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StatRange {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<f64>,
 }
 
 /// One build's marks: modifier texts with "#" for numbers ("monsters deal #% of damage as extra fire").
@@ -436,6 +448,9 @@ pub struct MapProfile {
     pub wanted: Vec<String>,
     /// Item check: the tiers wanted on each modifier family.
     pub items: ItemRules,
+    /// Marks of what a waystone shows at its top, by stat; only those changed.
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub stats: std::collections::BTreeMap<String, StatMarks>,
 }
 
 /// Item check rules: "global" (one rule per modifier), "exceptions" (global, and some by item
@@ -677,7 +692,7 @@ impl Default for ItemCheck {
 
 impl Default for MapProfile {
     fn default() -> Self {
-        Self { id: 0, name: "Default".into(), brick: Vec::new(), danger: Vec::new(), wanted: Vec::new(), items: ItemRules::default() }
+        Self { id: 0, name: "Default".into(), brick: Vec::new(), danger: Vec::new(), wanted: Vec::new(), items: ItemRules::default(), stats: Default::default() }
     }
 }
 
@@ -710,6 +725,8 @@ struct ProfileEdit {
     danger: MarkEdit,
     wanted: MarkEdit,
     mode: Option<String>,
+    /// The waystone stats whose marks changed, whole; None: back to those it had at first.
+    stats: std::collections::BTreeMap<String, Option<StatMarks>>,
     /// Rules added or changed, whole.
     rules: Vec<ItemRule>,
     /// Rules removed: modifier and item type.
@@ -739,6 +756,12 @@ impl MapProfile {
                 }
                 [&mut self.brick, &mut self.danger, &mut self.wanted][which].push(key);
             }
+        }
+        for (stat, marks) in edit.stats {
+            match marks {
+                Some(marks) => self.stats.insert(stat, marks),
+                None => self.stats.remove(&stat),
+            };
         }
         if let Some(mode) = edit.mode {
             self.items.mode = mode;
@@ -1568,13 +1591,24 @@ mod update_tests {
     }
 
     #[test]
-    fn a_waystones_limits_are_changed_one_by_one() {
-        let mut s = Settings::default();
-        apply_changes(&mut s, json!({"mapCheck": {"stats": {"enabled": true, "itemRarity": {"best": 60}}}})).unwrap();
-        let limits = |good, best| StatLimits { good, best };
-        assert_eq!(s.map_check.stats, WaystoneStats { enabled: true, item_rarity: limits(38, 60), ..Default::default() });
-        // Settings from before they existed.
-        assert_eq!(serde_json::from_value::<MapCheck>(json!({"enabled": true})).unwrap().stats, WaystoneStats::default());
+    fn a_waystones_marks_are_the_profiles_and_its_colours_everyones() {
+        // Settings from before they existed: nothing on, nothing more written in a profile.
+        let old = json!({"mapCheck": {"profiles": [{"id": 1, "name": "A", "danger": ["d"]}, {"id": 2, "name": "B"}]}});
+        let mut s: Settings = serde_json::from_value(old).unwrap();
+        assert_eq!(s.map_check.stats, WaystoneStats::default());
+        assert!(!s.map_check.stats.enabled && serde_json::to_value(&s.map_check.profiles[0]).unwrap().get("stats").is_none());
+        let stat = |s: &Settings, p: usize| serde_json::to_value(&s.map_check.profiles[p].stats).unwrap();
+        apply_changes(&mut s, json!({"mapCheck": {"stats": {"enabled": true, "colors": {"best": "#112233"}}, "profileEdits": {"edit": [
+            {"id": 1, "stats": {"dropChance": {"good": 60, "best": 0}, "revives": {"brick": {"to": 0}}}}]}}})).unwrap();
+        // Another window, another stat.
+        apply_changes(&mut s, json!({"mapCheck": {"profileEdits": {"edit": [{"id": 1, "stats": {"packSize": {"danger": {"from": 30}}}}]}}})).unwrap();
+        assert_eq!(stat(&s, 0), json!({"dropChance": {"good": 60.0, "best": 0.0}, "packSize": {"danger": {"from": 30.0}}, "revives": {"brick": {"to": 0.0}}}));
+        assert_eq!((stat(&s, 1), s.map_check.profiles[0].danger.as_slice()), (json!({}), &["d".to_string()][..]));
+        // Written and read back whole; then a stat, and a colour, as they were at first.
+        let mut again: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+        assert_eq!((stat(&again, 0), &again.map_check.stats), (stat(&s, 0), &s.map_check.stats));
+        apply_changes(&mut again, json!({"mapCheck": {"stats": {"colors": {"best": null}}, "profileEdits": {"edit": [{"id": 1, "stats": {"dropChance": null, "packSize": null}}]}}})).unwrap();
+        assert_eq!((stat(&again, 0), again.map_check.stats), (json!({"revives": {"brick": {"to": 0.0}}}), WaystoneStats { enabled: true, ..Default::default() }));
     }
 
     /// Implicits: written only once marked, so that the rules from before stay as they were, and read back whole.

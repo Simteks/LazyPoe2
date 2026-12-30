@@ -163,6 +163,7 @@ const sections = computed<Section[]>(() => {
       steps: [
         "Hover a waystone or a tablet and press {key}: it opens on its map check.",
         "Click a modifier to mark it ⛔ brick (your build can't run it), ⚠ dangerous or ★ wanted: the banner then tells you at a glance if the map is safe.",
+        "Click a waystone's stat above them (revives, item rarity, drop chance…) to turn on its colours and set its limits: good from, best from, and a range for dangerous or brick, such as brick at 0 revives. The same limits are in Options → Map check, by profile, with the colours. With Alt held, the game's own tooltip takes these colours too, when both the name and the value are read for certain.",
       ].map((step) => t(step, { key: mod })),
     },
     {

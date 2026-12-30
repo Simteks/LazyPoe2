@@ -89,6 +89,8 @@ export interface MapProfile {
   wanted: string[];
   /** Item check: tiers wanted by modifier family. Missing in settings saved before it existed. */
   items?: ItemRules;
+  /** Marks of what a waystone shows at its top, by stat; one missing has the limits it had at first. */
+  stats?: Partial<Record<import("./item/waystone-stats").WaystoneStat, StatMarks>>;
 }
 export interface MapCheck {
   enabled: boolean;
@@ -98,14 +100,24 @@ export interface MapCheck {
   /** Missing in settings saved before it existed. */
   stats?: WaystoneStats;
 }
-/** What a waystone shows at its top, coloured from these limits, whatever the profile. */
-export interface WaystoneStats extends Record<import("./item/waystone-stats").WaystoneStat, StatLimits> {
+/** What a waystone shows at its top, marked by its value: the limits are in each profile, this is for all of them. */
+export interface WaystoneStats {
   enabled: boolean;
+  colors?: StatColors;
 }
-/** Good, then best, from these values, in percent; 0: never. */
-export interface StatLimits {
-  good: number;
-  best: number;
+/** The colours chosen for these marks ("#rrggbb"); one missing: that of the tier marks (waystone-stats.ts). */
+export type StatColors = Partial<Record<import("./item/waystone-stats").StatMark, string>>;
+/** From a value to another; an end missing: no limit. */
+export interface StatRange {
+  from?: number | null;
+  to?: number | null;
+}
+/** The marks of one stat. Good and best: from this value, 0 for never, missing for the limit it has at first. */
+export interface StatMarks {
+  good?: number | null;
+  best?: number | null;
+  danger?: StatRange | null;
+  brick?: StatRange | null;
 }
 
 /** Where the overlay shows a colour: its title bar, its border, or nowhere. */
@@ -307,6 +319,8 @@ export interface ProfileEdit {
   danger?: MarkEdit;
   wanted?: MarkEdit;
   mode?: ItemRules["mode"];
+  /** The waystone stats whose marks changed, whole; null: back to the limits it had at first. */
+  stats?: Record<string, StatMarks | null>;
   /** Rules added or changed, whole; removed: modifier and item type. */
   rules?: ItemRules["rules"];
   removeRules?: [type: string, itemClass: string][];

@@ -1,4 +1,16 @@
 # Changelog
+## Unreleased
+
+**Map check: a waystone's own stats, marked by their value** (idea and first code by Crystilac)
+
+- Monster level, revives, item rarity, pack size, monster rarity, monster effectiveness and waystone drop chance can be clicked in the map check, like the modifiers. A small menu opens in place: **Good from**, **Best from**, and a range for dangerous and for brick, such as brick at 0 revives. An empty end of a range has no limit; good or best at 0 or empty is never.
+- When several fit, brick wins, then dangerous, best and good. Brick and dangerous stats count in the banner, as modifiers do.
+- Off by default: turn it on from any stat, or in **Options → Map check**, where the same limits are in one table. They belong to each build profile, and go with it in a copy, an export or a backup. Settings and backups from before are read as they were.
+- The limits set at first are only a starting point, to adjust: they suppose that every modifier is as likely as another, which isn't known.
+- Four colours of their own, beside the table, the same for every profile. Until you change one, it follows the colours of your tier marks.
+- **With Alt held on a rare or magic waystone**, each of these lines takes the same colour on the game's own tooltip, only when its name and its value are read for certain: two looks at the one screenshot must agree, and none disagree. Only waystones have their top read: other items take no longer than before.
+- Checked on three saved pictures of real waystones, in English, not in the game itself yet.
+
 ## 0.3.62
 
 **Fixed: with Alt held, magic items with a long name kept the game's colour**

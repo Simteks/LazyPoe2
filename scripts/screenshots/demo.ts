@@ -287,6 +287,7 @@ const settings = {
       }
     : {},
   // &rules=1: item rules on the gloves' fire resistance (low) and life hybrid (good).
+  // &marks=1&stats=1: a waystone's stats marked by their value too.
   mapCheck: params.get("rules")
     ? {
         enabled: true,
@@ -310,7 +311,7 @@ const settings = {
         ],
       }
     : params.get("marks")
-    ? { enabled: true, active: 0, profiles: [{ name: "Ranger", brick: ["monsters deal #% of damage as extra fire"], danger: ["players are periodically cursed with elemental weakness"], wanted: ["#% increased monster damage"] }, { name: "Witch", danger: [], wanted: [] }] }
+    ? { enabled: true, active: 0, profiles: [{ name: "Ranger", brick: ["monsters deal #% of damage as extra fire"], danger: ["players are periodically cursed with elemental weakness"], wanted: ["#% increased monster damage"], ...(params.get("stats") && { stats: { revives: { brick: { to: 0 } }, itemRarity: { good: 10, best: 40 }, packSize: { good: 15, best: 21 }, dropChance: { good: 70, best: 100 }, monsterRarity: { danger: { from: 60 } } } }) }, { name: "Witch", danger: [], wanted: [] }], stats: { enabled: !!params.get("stats") } }
     : { enabled: true, active: 0, profiles: [{ name: "Default", danger: [], wanted: [] }] },
   // &expedition=1: a tier and a text changed, an entry deleted, one added.
   expedition: (params.get("expedition")

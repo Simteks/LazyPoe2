@@ -78,7 +78,7 @@ const features = computed<Feature[]>(() => {
       icon: "map",
       name: "Map check",
       noKey: true,
-      text: "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build.",
+      text: "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build. Its own stats, such as item rarity or revives, can be marked by their value (off by default).",
     },
     {
       icon: "map",

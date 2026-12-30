@@ -24,6 +24,7 @@ import ScreenReadView from "../components/ScreenReadView.vue";
 import ExpeditionView from "../components/ExpeditionView.vue";
 import MapCheckView from "../components/MapCheckView.vue";
 import { isMapItem } from "../item/map-check";
+import { statColors } from "../item/waystone-stats";
 import { editMapCheck, mapProfile, profileRules, saveProfileRules, waystoneStats } from "../profiles";
 import type { MapCheck } from "../settings";
 import { readCurrency } from "../wealth/reader";
@@ -1064,6 +1065,7 @@ async function searchTrade() {
       v-else-if="item && isMap && mapView && settings"
       :item="item"
       :check="settings.mapCheck"
+      :colors="statColors(settings)"
       @change="saveMapCheck"
       @layout="onLayout"
     />

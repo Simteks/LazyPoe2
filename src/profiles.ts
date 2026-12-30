@@ -2,9 +2,10 @@
 // the map check settings, where they were first added.
 
 import { activeProfile, withProfile } from "./item/map-check";
+import { STATS, statColors } from "./item/waystone-stats";
 import type { Ref } from "vue";
 import { NO_RULES, type ItemRule, type ItemRules } from "./item/item-rules";
-import { changesBetween, getSettings, saveSettings, type Changes, type MapCheck, type MapProfile, type MarkEdit, type ProfileEdit, type ProfileEdits, type Settings, type WaystoneStats } from "./settings";
+import { changesBetween, getSettings, saveSettings, type Changes, type MapCheck, type MapProfile, type MarkEdit, type ProfileEdit, type ProfileEdits, type Settings, type StatColors } from "./settings";
 
 /** The active profile's item rules, or undefined when the item check is off. */
 export function profileRules(settings: Settings | null | undefined): ItemRules | undefined {
@@ -17,10 +18,10 @@ export function mapProfile(settings: Settings | null | undefined): MapProfile | 
   return settings?.mapCheck?.enabled ? activeProfile(settings.mapCheck) : undefined;
 }
 
-/** The limits that colour a waystone's stats, or undefined when they or the map check are off. */
-export function waystoneStats(settings: Settings | null | undefined): WaystoneStats | undefined {
+/** The colours of a waystone's stats, or undefined when they or the map check are off. */
+export function waystoneStats(settings: Settings | null | undefined): Required<StatColors> | undefined {
   const check = settings?.mapCheck;
-  return check?.enabled && check.stats?.enabled ? check.stats : undefined;
+  return check?.enabled && check.stats?.enabled ? statColors(settings) : undefined;
 }
 
 /** A number no profile has or had: two windows can add one. */
@@ -37,12 +38,14 @@ const markEdit = (before: string[] = [], after: string[] = []): MarkEdit | undef
 
 function profileEdit(id: number, before: MapProfile, after: MapProfile): ProfileEdit | undefined {
   const [a, b] = [before.items ?? NO_RULES, after.items ?? NO_RULES];
+  const stats = STATS.map((s) => s.key);
   const isRule = (r: ItemRule) => (x: ItemRule) => x.type === r.type && x.itemClass === r.itemClass;
   const edit = filled({
     name: before.name === after.name ? undefined : after.name,
     brick: markEdit(before.brick, after.brick),
     danger: markEdit(before.danger, after.danger),
     wanted: markEdit(before.wanted, after.wanted),
+    stats: filled(Object.fromEntries(stats.filter((k) => !same(before.stats?.[k], after.stats?.[k])).map((k) => [k, after.stats?.[k] ?? null]))),
     mode: a.mode === b.mode ? undefined : b.mode,
     rules: b.rules.filter((r) => !same(a.rules.find(isRule(r)), r)),
     removeRules: a.rules.filter((r) => !b.rules.some(isRule(r))).map((r): [string, string] => [r.type, r.itemClass]),
