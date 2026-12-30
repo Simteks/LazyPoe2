@@ -1,5 +1,5 @@
 # Changelog
-## Unreleased
+## 0.3.58
 
 **New, on by default: your tier marks on the game's own tooltip, while Alt is held**
 
