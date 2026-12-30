@@ -2563,8 +2563,12 @@ export const KO: Record<string, string> = {
   "The item's value: click to search at least this": "아이템의 값: 클릭하면 이 값 이상으로 검색",
   "the search changed: press Search again": "검색 조건이 바뀌었습니다: 검색을 다시 누르세요",
   "The site's second version of the weighted sum.": "거래소 가중 합계의 두 번째 버전.",
-  "The trade site finds this search too heavy to answer without a login. Use fewer modifiers here, or press Trade site: it opens the same search there, where your login raises the limit.":
-    "거래소가 이 검색은 너무 무거워 로그인 없이는 응답할 수 없다고 합니다. 여기서 속성을 줄이거나 거래소를 누르세요. 로그인하면 한도가 높아지는 그곳에서 같은 검색이 열립니다.",
+  "The trade site refused this search because it was sent without an account. Since 30 December 2026, it only accepts very light searches from visitors: about two modifiers, and no DPS. Save your trade-site login in LazyPoe2 and search again, or press Trade site: the same search opens in your browser, where you can log in.": "계정 없이 보낸 검색이라 거래소가 거부했습니다. 2026년 12월 30일부터 거래소는 비로그인 사용자에게 속성 두 개 정도에 DPS가 없는 아주 가벼운 검색만 허용합니다. LazyPoe2에 거래소 로그인을 저장하고 다시 검색하거나, 거래소를 누르세요. 같은 검색이 브라우저에서 열리며 거기서 로그인할 수 있습니다.",
+  "Your saved login has most likely expired: the trade site no longer recognises it, and refused this search as if you had no account. Log in on pathofexile.com, save your new POESESSID in LazyPoe2, then search again.": "저장된 로그인이 만료되었을 가능성이 높습니다. 거래소가 더 이상 인식하지 못해 계정이 없는 것처럼 이 검색을 거부했습니다. pathofexile.com에 로그인하고 새 POESESSID를 LazyPoe2에 저장한 뒤 다시 검색하세요.",
+  "The trade site finds this search too heavy, even with your account. Untick some modifiers or filters, then search again.": "내 계정으로도 거래소가 이 검색을 너무 무겁다고 합니다. 속성이나 필터를 일부 선택 해제한 뒤 다시 검색하세요.",
+  "Open the login setting": "로그인 설정 열기",
+  "Already asked by its modifier, ticked below: sent only once.": "아래에 선택된 속성이 이미 요구하므로 한 번만 보냅니다.",
+  "Since 30 December 2026, the trade site refuses most searches sent without an account: it only accepts very light ones, about two modifiers and no DPS. A login is recommended. The price check tells you when a search is refused for that, or when your saved login has expired.": "2026년 12월 30일부터 거래소는 계정 없이 보낸 검색을 대부분 거부합니다. 속성 두 개 정도에 DPS가 없는 아주 가벼운 검색만 허용합니다. 로그인을 권장합니다. 이 때문에 검색이 거부되거나 저장된 로그인이 만료되면 가격 확인에서 알려 줍니다.",
   "The trade site gives the first {n} listings of a search: narrow it to see others.":
     "거래소는 검색의 처음 {n}개 매물만 줍니다. 다른 매물을 보려면 조건을 좁히세요.",
   "The trade site only answers weighted sums when you are logged in: press Trade site to run this search there, or untick the weighted group.":
@@ -2914,7 +2918,7 @@ export const KO: Record<string, string> = {
   "Lineage Support Gems: their poe.ninja price shows at the top, with its league, whatever the trade site finds. They are traded at the game's Currency Exchange, which the trade site doesn't list. A gem without any price says so.": "혈통 보조 젬: 거래소 검색 결과와 관계없이 poe.ninja 가격이 리그와 함께 맨 위에 표시됩니다. 이 젬은 게임 내 화폐 거래소(Currency Exchange)에서 거래되며, 거래소 사이트에는 나오지 않습니다. 가격이 전혀 없는 젬은 그렇다고 알려 줍니다.",
   "The trade site doesn't recognise your saved login at the moment: searches go without your account. LazyPoe2 keeps it, and tries it again later.": "거래소가 지금은 저장된 로그인을 인식하지 못합니다. 검색은 내 계정 없이 보내집니다. LazyPoe2는 로그인을 보관하고 나중에 다시 시도합니다.",
   "The trade site refused this request, sent with your login. Nothing was changed: you can try again.": "거래소가 로그인과 함께 보낸 이 요청을 거부했습니다. 바뀐 것은 없으니 다시 시도해도 됩니다.",
-  "The trade site's last answers didn't show your account. Your login is still used: nothing to do for now.": "거래소의 최근 응답에 내 계정이 나타나지 않았습니다. 로그인은 계속 사용 중이며, 지금은 할 일이 없습니다.",
+  "The trade site's last answers didn't show your account. Your login is still used. If a search is refused, save a new POESESSID in Options → Price check.": "거래소의 최근 응답에 내 계정이 나타나지 않았습니다. 로그인은 계속 사용 중입니다. 검색이 거부되면 옵션 → 가격 확인에서 새 POESESSID를 저장하세요.",
   "If you logged out of pathofexile.com, or the site ended that session, only a new POESESSID will work: save it in Options → Price check.": "pathofexile.com에서 로그아웃했거나 사이트가 그 세션을 끝냈다면 새 POESESSID만 작동합니다. 옵션 → 가격 확인에서 저장하세요.",
   "GGG says that logging out of its website and back in changes your POESESSID and makes the previous one invalid. It doesn't say how long one lasts.": "GGG에 따르면 웹사이트에서 로그아웃했다가 다시 로그인하면 POESESSID가 바뀌고 이전 것은 무효가 됩니다. 얼마나 오래 유지되는지는 밝히지 않았습니다.",
   "One player's account from 2021, not a rule of GGG: a login made with Steam ended with the browser, one made by email with “Remember me” lasted about a month.": "GGG의 규칙이 아니라 2021년 한 플레이어의 경험담입니다. Steam으로 한 로그인은 브라우저를 닫으면 끝났고, ‘Remember me’를 켠 이메일 로그인은 한 달 정도 유지되었습니다.",

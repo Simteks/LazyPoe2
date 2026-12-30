@@ -109,7 +109,7 @@ onMounted(layout);
     <PairRates v-if="one" :name="name" :stack="item.stackSize" @layout="layout" />
 
     <section v-if="sellers" class="prices">
-      <TradeError v-if="error" :key="error" :error="error" />
+      <TradeError v-if="error" :key="error" :error="error" @site="exchange && openUrl(exchange)" />
       <p v-if="loading" class="total">{{ t("Searching…") }}</p>
       <template v-else-if="offers">
         <p class="total">{{ t("{n} sellers on the exchange", { n: total.toLocaleString() }) }}</p>

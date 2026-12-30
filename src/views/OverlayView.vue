@@ -9,7 +9,8 @@ import { WindowDrag } from "../window-drag";
 import { cursorPoint } from "../cursor-point";
 import { pageScale, ScaleWatch, usableZoom, zoomToFit, type Room } from "../page-scale";
 import { rememberItem } from "../item/item-work";
-import { computed, nextTick, onMounted, onUnmounted, onUpdated, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, onUpdated, provide, ref, watch } from "vue";
+import { OPEN_OPTIONS } from "../options-place";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow, PhysicalPosition, PhysicalSize } from "@tauri-apps/api/window";
 import { listen as tauriListen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -391,6 +392,7 @@ async function openOptions(search?: string) {
   await hide();
   await invoke("open_options", { search: search ?? null });
 }
+provide(OPEN_OPTIONS, openOptions);
 
 async function toggleCurrencyBar() {
   const textSize = zoom.value;

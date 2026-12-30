@@ -1,85 +1,79 @@
-# Hold Alt: your marks colour the game's own tooltip
+# The trade site now limits searches without an account
 
-## LazyPoe2 0.3.58 — English
+## LazyPoe2 0.3.59 — English
 
 > ⚠ **Spanish, Russian, Korean and Traditional Chinese — Beta: translated by AI. The developer doesn't speak these languages, so mistakes are likely. Please report them!**
 > Report a mistake: [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- New: hold Alt over an item in the game. The modifiers you marked take their colours on the game's own tooltip, and the T1 and T2 labels turn gold. It is on by default: to turn it off or change it, Options → Item check.
-- Its limits: the game in English, and rare or magic items only. If nothing is coloured, click in the game first; on a slower computer, make the delay longer in the same options.
-- One press of Alt reads the screen once. LazyPoe2 sends no key, never touches the clipboard, and keeps no picture unless you record a problem.
-- New: implicits can be marked and given gear score points, by their value. Click one in the item check. They have no points until you type some, so your scores don't change by themselves.
-- Better: when you compare two items, a changed line is green when it is better and red when it is worse. It keeps its usual colour when LazyPoe2 can't be sure.
-- Good to know: the Alt colours were tried in the game on rare gear, and only on screenshots for magic items. Jewels, flasks, charms, relics and tablets were never tried. Implicit marks and comparison colours were tried on sample items only.
+- What happened: on 30 December 2026, the official trade site became much stricter with searches sent without an account. It answers “Query is too complex” to most of them, even searches that worked that morning. LazyPoe2 can't lift that limit.
+- What to do: save your trade-site login in Options → Price check. Without one, only very light searches still pass: about two modifiers, and no DPS. The login is optional and at your own risk: read the notes above its field first.
+- New: when the site refuses a search for that, the price check and Advanced Trading say why, with a button to the login's setting and one that opens the same search on the trade site.
+- New: when your saved login has expired, the first search refused for it says so. Log in on pathofexile.com, then save your new POESESSID.
+- Better: a total and its only modifier, such as “total maximum Mana: 276” and “+276 to maximum Mana”, are now sent once instead of twice. The results are the same, and the search is lighter.
 
 Windows Defender may flag unsigned installers. No blanket false-positive guarantee is made; verify the downloaded file and detection before deciding to run it. Updater signing is separate from Windows Authenticode.
 
-## LazyPoe2 0.3.58 — 🇫🇷 Français
+## LazyPoe2 0.3.59 — 🇫🇷 Français
 
-**Maintenez Alt : vos marques colorent la fiche du jeu**
+**Le site d'échange limite maintenant les recherches sans compte**
 
 > ⚠ **Espagnol, russe, coréen et chinois traditionnel — Bêta : traduit par une IA. Le développeur ne parle pas ces langues : des erreurs sont probables. Merci de les signaler !**
 > Signaler une erreur : [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- Nouveau : maintenez Alt sur un objet en jeu. Les modificateurs que vous avez marqués prennent leur couleur sur la fiche du jeu, et les étiquettes T1 et T2 passent en doré. C'est allumé par défaut : pour l'éteindre ou le régler, Options → Vérif. des objets.
-- Ses limites : le jeu en anglais, et les objets rares ou magiques seulement. Si rien n'est coloré, cliquez d'abord dans le jeu ; sur un ordinateur plus lent, augmentez le délai dans les mêmes options.
-- Un appui sur Alt lit l'écran une fois. LazyPoe2 n'envoie aucune touche, ne touche jamais au presse-papiers et ne garde aucune image, sauf si vous enregistrez un problème.
-- Nouveau : les implicites peuvent être marqués et recevoir des points de score d'équipement, selon leur valeur. Cliquez sur l'un d'eux dans la vérif. d'objet. Ils n'ont aucun point tant que vous n'en donnez pas : vos scores ne changent pas tout seuls.
-- Mieux : quand vous comparez deux objets, une ligne qui change est verte si elle est meilleure, rouge si elle est moins bonne. Elle garde sa couleur habituelle quand LazyPoe2 ne peut pas en être sûr.
-- À savoir : les couleurs avec Alt ont été essayées en jeu sur de l'équipement rare, et seulement sur des captures d'écran pour les objets magiques. Joyaux, flacons, charmes, reliques et tablettes n'ont jamais été essayés. Les marques des implicites et les couleurs de la comparaison n'ont été essayées que sur des objets d'exemple.
+- Ce qui s'est passé : le 30 décembre 2026, le site d'échange officiel est devenu beaucoup plus strict avec les recherches envoyées sans compte. Il répond « Query is too complex » à la plupart, même à des recherches qui marchaient le matin même. LazyPoe2 ne peut pas lever cette limite.
+- Que faire : enregistrez votre connexion au site d'échange dans Options → Prix. Sans elle, seules les recherches très légères passent encore : environ deux modificateurs, et pas de DPS. La connexion est facultative et à vos risques : lisez d'abord les notes au-dessus de son champ.
+- Nouveau : quand le site refuse une recherche pour cette raison, la vérification de prix et l'Échange avancé disent pourquoi, avec un bouton vers le réglage de connexion et un autre qui ouvre la même recherche sur le site d'échange.
+- Nouveau : quand votre connexion enregistrée a expiré, la première recherche refusée à cause de cela vous le dit. Connectez-vous sur pathofexile.com, puis enregistrez votre nouveau POESESSID.
+- Mieux : un total et son seul modificateur, comme « Mana maximal total : 276 » et « +276 au Mana maximum », ne sont plus envoyés deux fois. Les résultats sont les mêmes, et la recherche est plus légère.
 
-## LazyPoe2 0.3.58 — Español
+## LazyPoe2 0.3.59 — Español
 
-**Mantenga Alt: sus marcas colorean la ficha del juego**
+**El sitio de comercio ahora limita las búsquedas sin cuenta**
 
 > ⚠ **Beta: traducido por IA. El desarrollador no habla este idioma, así que es probable que haya errores. ¡Por favor, avísele de ellos!**
 > Informar de un error: [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- Nuevo: mantenga Alt sobre un objeto en el juego. Los modificadores que ha marcado toman su color en la ficha del juego, y las etiquetas T1 y T2 se vuelven doradas. Está activado por defecto: para desactivarlo o ajustarlo, Opciones → Revisión de objetos.
-- Sus límites: el juego en inglés, y solo objetos raros o mágicos. Si nada se colorea, haga clic primero en el juego; en un ordenador más lento, aumente la espera en las mismas opciones.
-- Una pulsación de Alt lee la pantalla una vez. LazyPoe2 no envía ninguna tecla, nunca toca el portapapeles y no guarda ninguna imagen, salvo si graba un problema.
-- Nuevo: los implícitos se pueden marcar y recibir puntos de puntuación de equipo, según su valor. Haga clic en uno en la revisión de objetos. No tienen puntos hasta que usted los escriba, así que sus puntuaciones no cambian solas.
-- Mejor: al comparar dos objetos, una línea que cambia es verde si mejora y roja si empeora. Conserva su color habitual cuando LazyPoe2 no puede estar seguro.
-- Tenga en cuenta: los colores con Alt se han probado en el juego con equipo raro, y solo con capturas de pantalla para los objetos mágicos. Las joyas, los frascos, los viales, las reliquias y las tablillas nunca se han probado. Las marcas de los implícitos y los colores de la comparación solo se han probado con objetos de ejemplo.
+- Qué ha pasado: el 30 de diciembre de 2026, el sitio de comercio oficial se volvió mucho más estricto con las búsquedas enviadas sin cuenta. Responde «Query is too complex» a la mayoría, incluso a búsquedas que funcionaban esa misma mañana. LazyPoe2 no puede quitar ese límite.
+- Qué hacer: guarde su sesión del sitio de comercio en Opciones → Consulta de precio. Sin ella, solo pasan las búsquedas muy ligeras: unos dos modificadores, y sin DPS. La sesión es opcional y bajo su propio riesgo: lea antes las notas que hay encima de su campo.
+- Nuevo: cuando el sitio rechaza una búsqueda por eso, la consulta de precio y el Comercio avanzado dicen por qué, con un botón al ajuste de la sesión y otro que abre la misma búsqueda en el sitio de comercio.
+- Nuevo: cuando su sesión guardada ha caducado, la primera búsqueda rechazada por ello se lo dice. Inicie sesión en pathofexile.com y guarde su nuevo POESESSID.
+- Mejor: un total y su único modificador, como «maná máximo total: 276» y «+276 al maná máximo», ya no se envían dos veces. Los resultados son los mismos y la búsqueda es más ligera.
 
-## LazyPoe2 0.3.58 — Русский
+## LazyPoe2 0.3.59 — Русский
 
-**Зажмите Alt: ваши отметки окрашивают описание предмета в игре**
+**Торговый сайт теперь ограничивает поиски без аккаунта**
 
 > ⚠ **Бета: переведено ИИ. Разработчик не говорит на этом языке, поэтому ошибки вероятны. Пожалуйста, сообщайте о них!**
 > Сообщить об ошибке: [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- Новое: зажмите Alt, наведя курсор на предмет в игре. Отмеченные вами свойства получают свои цвета прямо в описании игры, а метки T1 и T2 становятся золотыми. Включено по умолчанию: отключить или настроить можно в «Настройки → Проверка предмета».
-- Ограничения: игра на английском, только редкие и волшебные предметы. Если ничего не окрашивается, сначала щёлкните в игре; на более медленном компьютере увеличьте задержку в тех же настройках.
-- Одно нажатие Alt читает экран один раз. LazyPoe2 не отправляет клавиш, никогда не трогает буфер обмена и не сохраняет снимков, если вы не записываете проблему.
-- Новое: собственные свойства (implicit) можно отмечать и давать им очки оценки экипировки в зависимости от значения. Щёлкните такое свойство в проверке предмета. Пока вы не зададите очки, их нет, поэтому ваши оценки сами не изменятся.
-- Лучше: при сравнении двух предметов изменившаяся строка зелёная, если стало лучше, и красная, если хуже. Она сохраняет обычный цвет, когда LazyPoe2 не уверен.
-- Важно: цвета по Alt проверялись в игре на редкой экипировке, а для волшебных предметов только на снимках экрана. Самоцветы, флаконы, обереги, реликвии и плитки не проверялись. Отметки собственных свойств и цвета сравнения проверялись только на примерах предметов.
+- Что случилось: 30 декабря 2026 года официальный торговый сайт стал намного строже к поискам без аккаунта. На большинство из них он отвечает «Query is too complex», даже на те, что работали тем же утром. LazyPoe2 не может снять это ограничение.
+- Что делать: сохраните вход на торговый сайт в «Настройки → Проверка цены». Без него проходят только очень лёгкие поиски: около двух свойств и без DPS. Вход необязателен и используется на ваш риск: сначала прочитайте примечания над его полем.
+- Новое: когда сайт отклоняет поиск по этой причине, проверка цены и расширенная торговля объясняют почему и дают две кнопки: к настройке входа и к тому же поиску на торговом сайте.
+- Новое: если срок действия сохранённого входа истёк, об этом скажет первый же отклонённый из-за этого поиск. Войдите на pathofexile.com и сохраните новый POESESSID.
+- Лучше: сумма и её единственное свойство, например «всего к максимуму маны: 276» и «+276 к максимуму маны», теперь отправляются один раз, а не два. Результаты те же, а поиск легче.
 
-## LazyPoe2 0.3.58 — 한국어
+## LazyPoe2 0.3.59 — 한국어
 
-**Alt를 누르고 있으면 내 표시가 게임의 아이템 설명에 색을 입힙니다**
+**이제 거래소가 계정 없는 검색을 제한합니다**
 
 > ⚠ **베타: AI가 번역했습니다. 개발자는 이 언어를 할 줄 모르므로 오류가 있을 가능성이 높습니다. 오류를 발견하면 꼭 알려 주세요!**
 > 오류 신고: [GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- 새 기능: 게임에서 아이템 위에 커서를 두고 Alt를 누르고 있으세요. 표시해 둔 속성이 게임의 아이템 설명에서 해당 색상으로 바뀌고, T1과 T2 표시는 금색이 됩니다. 기본으로 켜져 있으며, 옵션 → 아이템 확인에서 끄거나 바꿀 수 있습니다.
-- 제한 사항: 영어 게임, 희귀 또는 마법 아이템만 됩니다. 아무것도 색칠되지 않으면 먼저 게임 안을 클릭하세요. 느린 컴퓨터에서는 같은 옵션에서 대기 시간을 늘리세요.
-- Alt를 한 번 누를 때마다 화면을 한 번만 읽습니다. LazyPoe2는 어떤 키도 보내지 않고, 클립보드를 절대 건드리지 않으며, 문제를 기록할 때가 아니면 이미지를 보관하지 않습니다.
-- 새 기능: 고정 속성도 값에 따라 표시하고 장비 점수를 줄 수 있습니다. 아이템 확인에서 고정 속성을 클릭하세요. 직접 입력하기 전에는 점수가 없으므로 기존 점수가 저절로 바뀌지 않습니다.
-- 개선: 두 아이템을 비교할 때 바뀐 줄이 더 좋으면 초록색, 더 나쁘면 빨간색으로 표시됩니다. LazyPoe2가 확신할 수 없으면 평소 색상을 유지합니다.
-- 알아 두세요: Alt 색상은 게임에서 희귀 장비로 시험했고, 마법 아이템은 스크린샷으로만 시험했습니다. 주얼, 플라스크, 호신부, 유물, 서판은 시험한 적이 없습니다. 고정 속성 표시와 비교 색상은 예시 아이템으로만 시험했습니다.
+- 무슨 일이 있었나: 2026년 12월 30일, 공식 거래소가 계정 없이 보낸 검색에 훨씬 엄격해졌습니다. 그날 아침까지 되던 검색을 포함해 대부분에 “Query is too complex”라고 응답합니다. LazyPoe2가 이 제한을 풀 수는 없습니다.
+- 해결 방법: 옵션 → 가격 확인에서 거래소 로그인을 저장하세요. 로그인이 없으면 속성 두 개 정도에 DPS가 없는 아주 가벼운 검색만 됩니다. 로그인은 선택 사항이며 위험은 본인이 부담합니다. 먼저 입력란 위의 안내를 읽어 주세요.
+- 새 기능: 사이트가 이 때문에 검색을 거부하면 가격 확인과 고급 거래가 이유를 알려 주고, 로그인 설정으로 가는 버튼과 같은 검색을 거래소에서 여는 버튼을 보여 줍니다.
+- 새 기능: 저장된 로그인이 만료되면 그 때문에 거부된 첫 검색에서 바로 알려 줍니다. pathofexile.com에 로그인한 뒤 새 POESESSID를 저장하세요.
+- 개선: “총 마나 최대치: 276”과 “최대 마나 +276”처럼 합계와 그 유일한 속성을 이제 두 번이 아니라 한 번만 보냅니다. 결과는 같고 검색은 더 가벼워집니다.
 
-## LazyPoe2 0.3.58 — 繁體中文
+## LazyPoe2 0.3.59 — 繁體中文
 
-**按住 Alt：你的標記會為遊戲的物品說明上色**
+**交易網站現在會限制沒有帳號的搜尋**
 
 > ⚠ **測試版：由 AI 翻譯。開發者不會說這種語言，因此很可能有錯誤。發現錯誤請回報！**
 > 回報錯誤：[GitHub](https://github.com/andyanthoine/LazyPoe2/issues/new/choose) · [Discord](https://discord.gg/97XVhFRtr5)
 
-- 新功能：在遊戲中將游標移到物品上並按住 Alt。你標記過的詞綴會在遊戲的物品說明上顯示其顏色，T1 與 T2 標籤則變成金色。預設開啟：可在「選項 → 物品檢查」中關閉或調整。
-- 限制：遊戲須為英文版，且僅限稀有或魔法物品。如果沒有上色，請先點一下遊戲；較慢的電腦請在同一處選項中增加延遲。
-- 每按一次 Alt 只讀取畫面一次。LazyPoe2 不會送出任何按鍵，絕不動用剪貼簿，除非你正在記錄問題，否則也不會保留任何圖片。
-- 新功能：固定詞綴可依數值標記，並給予裝備評分的分數。在物品檢查中點擊固定詞綴即可。在你輸入之前不會有分數，因此原有評分不會自行改變。
-- 改進：比較兩件物品時，變好的行顯示為綠色，變差的行顯示為紅色。LazyPoe2 無法確定時，則保留平常的顏色。
-- 請注意：Alt 上色已在遊戲中以稀有裝備試過，魔法物品則僅以螢幕截圖試過。珠寶、藥劑、護符、聖物與碑牌從未試過。固定詞綴的標記與比較的顏色僅以範例物品試過。
+- 發生了什麼：2026 年 12 月 30 日，官方交易網站對沒有帳號的搜尋變得嚴格許多。大多數搜尋都會得到「Query is too complex」，連當天早上還能用的搜尋也一樣。LazyPoe2 無法解除此限制。
+- 該怎麼做：在「選項 → 查價」儲存您的交易網站登入。沒有登入時，只有非常輕量的搜尋能通過：大約兩個詞綴，且不含 DPS。登入為選用，風險自負：請先閱讀其欄位上方的說明。
+- 新功能：當網站因此拒絕搜尋時，查價與進階交易會說明原因，並提供前往登入設定的按鈕，以及在交易網站開啟相同搜尋的按鈕。
+- 新功能：當您儲存的登入過期時，第一個因此被拒絕的搜尋就會告訴您。請登入 pathofexile.com，然後儲存新的 POESESSID。
+- 改進：總計與其唯一的詞綴（例如「總最大魔力：276」與「+276 最大魔力」）現在只送出一次，不再重複。結果相同，搜尋更輕量。
