@@ -217,7 +217,7 @@ export interface Settings {
   /** The most expensive line's price label stands out, in this colour ("#rrggbb"). */
   screenReadBest: boolean;
   screenReadBestColor: string;
-  /** Trial: tier marks coloured on the game's own tooltip while Alt is held. */
+  /** Tier marks coloured on the game's own tooltip while Alt is held; on by default. */
   tooltipMarks: { enabled: boolean; delayMs: number } & import("./item/tooltip-marks").TooltipColors;
   /** Text colours of the item view ("#rrggbb"). */
   textColors: { currentMods: string; possibleMods: string; canRoll: string; destructive: string; priceBars: string };

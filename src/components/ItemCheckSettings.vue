@@ -12,6 +12,7 @@ import { editMapCheck, saveProfileRules } from "../profiles";
 import { DEFAULT_SKIP, NO_RULES, UNIQUE_TYPE, itemVerdict, scoreSkipped, scoreTypes, implicitStat, listingLook, markLabels, verdictColor, ruleClasses, ruleFamilies, statLabel, withRule, withoutPoints, type ItemRules, type RuleMode, type RuleRanges } from "../item/item-rules";
 import { hasOneValue } from "../item/implicits";
 import TierMarks from "./TierMarks.vue";
+import TooltipMarkSettings from "./TooltipMarkSettings.vue";
 import ValueMarks from "./ValueMarks.vue";
 import { readable } from "../readable-color";
 import { WEAPON_SLOTS, inactiveSlot, slotTitle } from "../item/gear-slots";
@@ -231,6 +232,8 @@ onUnmounted(() => unlisten?.());
         }}</span>
       </span>
     </label>
+
+    <TooltipMarkSettings v-if="settings.tooltipMarks" :marks="settings.tooltipMarks" @saved="settings = $event" />
 
     <label class="check">
       <input type="checkbox" :checked="settings.itemCheck?.compare !== false" @change="saveScore({ compare: settings.itemCheck?.compare === false })" />

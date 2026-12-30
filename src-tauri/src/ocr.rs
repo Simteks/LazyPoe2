@@ -95,6 +95,17 @@ fn engine(language: &str) -> Result<OcrEngine, String> {
         .ok_or_else(|| "Windows has no text recognition for your language: add English in Windows' language settings.".to_string())
 }
 
+/// Windows can read a game in English on this computer. Looked at again until it can: a language may be
+/// added while LazyPoe2 runs.
+pub fn usable() -> bool {
+    static SEEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    use std::sync::atomic::Ordering::Relaxed;
+    SEEN.load(Relaxed) || engine("en").is_ok_and(|_| {
+        SEEN.store(true, Relaxed);
+        true
+    })
+}
+
 /// Keeps Windows' text recognition loaded from now on.
 pub fn keep_loaded() {
     static KEPT: std::sync::OnceLock<Option<OcrEngine>> = std::sync::OnceLock::new();

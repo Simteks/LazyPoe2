@@ -1,6 +1,5 @@
 <!-- Lucide icons: ISC / Feather MIT; see public/lucide-LICENSE.txt. -->
 <script setup lang="ts">
-import { logMessage } from "../updates";
 import AppIcon from "../components/AppIcon.vue";
 import { glassOf, tintOf } from "../see-through";
 import { useHiddenBeneath } from "../hidden-beneath";
@@ -603,8 +602,8 @@ onMounted(async () => {
       if (!forMe(payload.window) || !colors?.enabled) return;
       const start = performance.now();
       const marks = tooltipMarks(payload.tooltip, modData, profileRules(settings.value), colors);
-      // Told even with nothing to colour: the log says why nothing shows.
-      invoke("show_tooltip_marks", { session: payload.session, took: Math.round(performance.now() - start), ...marks }).catch((e) => logMessage(`Alt trial: ${e}`));
+      // Told even with nothing to colour: a problem recording says why nothing shows.
+      invoke("show_tooltip_marks", { session: payload.session, took: Math.round(performance.now() - start), ...marks }).catch((e) => debugLog(`Alt colours: ${e}`));
     }),
   );
   unlisteners.push(

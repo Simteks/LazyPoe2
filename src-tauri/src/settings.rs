@@ -487,7 +487,7 @@ pub struct TooltipMarks {
 impl Default for TooltipMarks {
     fn default() -> Self {
         Self {
-            enabled: false,
+            enabled: true,
             delay_ms: 50,
             tier_labels: true,
             tiers: vec![1, 2],
@@ -818,7 +818,7 @@ pub struct Settings {
     /// The most expensive line's price label stands out, in this colour ("#rrggbb").
     pub screen_read_best: bool,
     pub screen_read_best_color: String,
-    /// Trial: tier marks coloured on the game's own tooltip while Alt is held (alt_marks.rs). Off by default.
+    /// Tier marks coloured on the game's own tooltip while Alt is held (alt_marks.rs). On by default.
     pub tooltip_marks: TooltipMarks,
     pub text_colors: TextColors,
     /// Currency ids ticked in the overlay's currency bar when an item is shown (if usable on it).
@@ -1184,8 +1184,7 @@ pub fn get_settings(app: AppHandle) -> Settings {
 #[tauri::command]
 pub fn save_settings(app: AppHandle, changes: serde_json::Value) -> Result<Settings, String> {
     let saved = update(&app, |settings| apply_changes(settings, changes))?;
-    crate::alt_marks::forget_kept(&app, &saved);
-    crate::alt_marks::get_ready(&app);
+    crate::alt_marks::settings_changed(&app, &saved);
     Ok(saved)
 }
 
@@ -1940,14 +1939,18 @@ mod tooltip_marks_tests {
     use super::*;
 
     #[test]
-    fn the_trial_is_off_until_turned_on_and_older_settings_are_kept() {
+    fn on_by_default_and_a_player_who_turned_it_off_keeps_it_off() {
+        // The settings of a version before it.
         let old: Settings = serde_json::from_str(r#"{"screenRead":false,"language":"fr"}"#).unwrap();
         assert_eq!(old.tooltip_marks, TooltipMarks::default());
-        assert!(!old.tooltip_marks.enabled && !old.screen_read && old.language == "fr");
+        assert!(old.tooltip_marks.enabled && !old.screen_read && old.language == "fr");
         assert_eq!(old.tooltip_marks.delay_ms, 50);
         assert_eq!((old.tooltip_marks.tier_labels, old.tooltip_marks.tiers.as_slice()), (true, &[1, 2][..]));
         // One value saved: the others keep their default.
-        let on: Settings = serde_json::from_str(r#"{"tooltipMarks":{"enabled":true}}"#).unwrap();
-        assert_eq!(on.tooltip_marks, TooltipMarks { enabled: true, ..Default::default() });
+        let off: Settings = serde_json::from_str(r#"{"tooltipMarks":{"enabled":false}}"#).unwrap();
+        assert_eq!(off.tooltip_marks, TooltipMarks { enabled: false, ..Default::default() });
+        // Still off once written and read back.
+        let again: Settings = serde_json::from_str(&serde_json::to_string(&off).unwrap()).unwrap();
+        assert!(!again.tooltip_marks.enabled);
     }
 }

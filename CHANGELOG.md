@@ -1,5 +1,18 @@
 # Changelog
-## Unreleased: implicits
+## Unreleased
+
+**New, on by default: your tier marks on the game's own tooltip, while Alt is held**
+
+- Hold Alt over an item in the game: each modifier you marked in Options → Item check takes its mark's colour on the game's tooltip, and the tier labels you choose (T1 and T2 by default) are drawn in gold. A marked implicit takes its colour too.
+- It is on for everyone, and turned off in Options → Item check, where the tiers, every colour and the delay can be changed. If you had turned it off in a beta, it stays off.
+- For a game in English, and for rare and magic items. Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. When the last item you copied is in another language, or when Windows has no text recognition to use, nothing is read.
+- The game must be the active window: if nothing is coloured, click in it first.
+- One press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.
+- A line is coloured only when its text, its range and its tier are all those of one modifier this item can have. Anything else keeps the game's colour: a league's modifier ("CoW"), a line under the cursor or a line in doubt. When two different bases fit a magic item's name, nothing is coloured.
+- The colours stay as long as Alt is held, wherever the mouse goes, like the game's tooltip. Alt released, another key, a click, the wheel or leaving the game take them away.
+- The delay between Alt and the read is 50 ms (0 to 500). If nothing is coloured, or if the colours are out of place, make it longer: a slower computer needs more time to show the game's detailed tooltip.
+- No press is noted in the log and no picture is kept, except while you record a problem (Options → About): the recording then notes the steps of each press (never which keys), and keeps up to 5 pictures of the game when something wasn't recognised. A picture shows the whole game window, chat included. They aren't in the report and nothing is sent; a button opens their folder. They are deleted an hour after the recording stops, when a new one starts, at the next start of LazyPoe2, or when the option is turned off.
+- It works in the game on rare gear. Magic items were tried on full screenshots of the game only.
 
 **New: implicits can be marked and scored, by their value**
 
@@ -8,11 +21,8 @@
 - Gear score: an implicit has no points until you type some, so no score changes by itself. Give points to each range of values, or one number for any value; 0 and negative numbers work too. They are added to the score and to the potential, but an implicit doesn't fill a slot, and isn't counted in the average nor among the 3 modifiers a potential needs.
 - The points count everywhere the score is shown: the item, your saved gear, the comparisons and the price check's listings.
 - A rule applies to the same implicit on every base, for every item or only one item type, and is never mixed up with a prefix or a suffix of the same text. Those you marked are listed in Options → Item check, where they can be searched, changed and removed. "Default points" removes their points and keeps their colours.
-- Trial, Alt held on an item: a marked implicit takes its mark's colour on the game's own tooltip too, when its text and its range are those of this item's base and the value was read the same way twice. Its "I" at the right keeps the game's colour. An implicit with a league's modifier ("CoW") right under it can be missed: it then keeps the game's colour.
 - Uniques, relics, enchantments and runes don't change. If you go back to an older version, it keeps your other rules but forgets the implicits' marks.
-- Tested with sample items, and on real screenshots for the game's tooltip; not in the game itself yet.
-
-## Unreleased: comparison
+- Tested with sample items, not in the game itself yet.
 
 **Comparison: a changed line is green when it is better, red when it is worse**
 
@@ -21,21 +31,6 @@
 - It keeps its usual colour when LazyPoe2 can't be sure: waystone modifiers, a tablet's harder monsters, trade-offs, "Adds 10 to 20" when one number rises and the other falls, and lines the game's data doesn't know.
 - A colour judges one line, not the whole item. The sentence under the comparison says so.
 - Tested with sample items, not in the game itself yet.
-
-## Unreleased
-
-**Trial, off by default: your tier marks on the game's own tooltip**
-
-- Hold Alt over an item in the game: each modifier you marked in Options → Item check takes its mark's colour on the game's tooltip, and the tier labels you choose (T1 and T2 by default) are drawn in gold. Turn it on in Options → Experimental, where the tiers and every colour can be changed.
-- A line is coloured only when its text, its range and its tier are all those of one modifier this item can have. Anything else keeps the game's colour: a league's modifier ("CoW"), a line under the cursor or a line in doubt.
-- Each press of Alt reads the screen once. LazyPoe2 sends no key, doesn't use the clipboard, and does nothing when the game isn't in front.
-- Fixed: nothing was ever coloured in the game. The tooltip was looked for by a thin gold frame that the game only draws once the mouse is on the tooltip itself; it is now found by its title band, with the mouse on the item.
-- While the trial is on, each press writes its steps in the log (never which keys), and the last five screenshots where something wasn't recognised are kept on this computer, in the app's data folder ("alt-trial"). Nothing is sent, and turning the option off deletes them.
-- Magic items are recognised too: their title has one line, with the base inside the name ("Tempered Mortuary Sword of Celebration"). When two different bases fit a name, nothing is coloured.
-- The colours come sooner: only the title and the modifiers are read, not the whole tooltip, and a tooltip just read isn't read again when every letter is the same. What the first press used to wait for is loaded a few seconds after the start, only with the trial on.
-- The colours stay as long as Alt is held, wherever the mouse goes, like the game's tooltip. Alt released, another key, a click, the wheel or leaving the game take them away.
-- Options → Experimental: the delay between Alt and the read (50 ms by default, 0 to 500). If nothing is coloured, or if the colours are out of place, make it longer: a slower computer needs more time.
-- For rare and magic items, in a game in English. It works in the game on rare gear; magic items were tried on full screens of the game only. Not for waystones, unique or normal items.
 
 ## 0.3.57
 

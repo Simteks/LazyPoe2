@@ -166,6 +166,7 @@ pub fn on_mod_check(app: &AppHandle, sticky: bool, trade: Trade) {
         let event = match copied {
             Ok(text) => {
                 debug::line(format!("[copy] item text received:\n{text}"));
+                alt_marks::note_language(&text);
                 // Pinned overlay: shown in another overlay window, if the user wants the pinned one kept.
                 let window = overlay::target_for_new_item(&app);
                 ItemCopyEvent::Copied { text, trade: shown, window }
@@ -385,12 +386,14 @@ pub fn run() {
             debug::debug_line,
             debug::debug_report,
             debug::open_debug_report,
+            debug::open_debug_pictures,
             supporter::supporter_status,
             supporter::unlock_supporter,
         ])
         .setup(|app| {
             let handle = app.handle().clone();
             log::init(&handle);
+            debug::init(&handle);
             log::line(format!("LazyPoe2 {} started.", handle.package_info().version));
             crash::install(&handle);
             trade_session::delete_unused_logins(&handle);

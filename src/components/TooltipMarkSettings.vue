@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Trial: the tier marks coloured on the game's own tooltip while Alt is held (tooltip-marks.ts).
+// The tier marks coloured on the game's own tooltip while Alt is held (tooltip-marks.ts).
 import { saveSettings, type Settings } from "../settings";
 import { t } from "../i18n";
 
@@ -31,20 +31,17 @@ const toggleTier = (tier: number) => {
 </script>
 
 <template>
-  <label class="check first">
+  <label class="check">
     <input type="checkbox" :checked="marks.enabled" @change="save({ enabled: !marks.enabled })" />
     <span>
-      <span class="name">{{ t("Colour the game's own tooltip while Alt is held (trial)") }}</span>
+      <span class="name">{{ t("Colour the game's own tooltip while Alt is held") }}</span>
       <span class="help">{{
         t(
-          "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.",
+          "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.",
         )
       }}</span>
-      <span class="help">{{
-        t(
-          "During the trial, each press writes its steps in the log (never which keys), and the last five screenshots where something wasn't recognised are kept on this computer. Nothing is sent, and turning this off deletes them.",
-        )
-      }}</span>
+      <span class="help">{{ t("Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.") }}</span>
+      <span class="help">{{ t("Nothing is kept on your computer, except while you record a problem (Options → About).") }}</span>
     </span>
   </label>
   <div class="more" :class="{ off: !marks.enabled }">
@@ -77,8 +74,7 @@ const toggleTier = (tier: number) => {
 </template>
 
 <style scoped>
-.first { margin-top: 0.7em; }
-.more { margin: 0.5em 0 0 1.7em; }
+.more { margin: 0.5em 0 0.8em 1.7em; }
 .more.off { opacity: 0.55; }
 .more input[type="color"] { vertical-align: middle; }
 .delay { display: block; margin-bottom: 0.6em; }

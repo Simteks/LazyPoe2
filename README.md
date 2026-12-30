@@ -30,7 +30,7 @@
 
 ## Screenshots
 
-Rendered by the actual Vue frontend of LazyPoe2 0.3.57, the published version, with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
+Rendered by the actual Vue frontend of LazyPoe2 0.3.58, the published version, with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
 
 | Advanced Crafting | Saved crafts |
 |:---:|:---:|
@@ -100,7 +100,7 @@ LazyPoe2 uses clipboard text, screen reading and online data rather than game me
 
 - it **never reads or writes the game's memory**, injects nothing and doesn't touch network traffic;
 - the normal item checks request **one item copy per key press**; optional chat commands are described below;
-- it only uses the **clipboard** (the game's own item copy, read once per key press), the **Client.txt** log file (read only), online data from **the official trade site and poe.ninja** and, on manual screen reads, a **capture of the game window** (Windows OCR for Alt + B, and for Alt held on an item when that trial is on; a fixed-layout reader of the game's fixed stash tabs for Wealth, and of the Currency tab for Alt + B) (read only, nothing sent to the game).
+- it only uses the **clipboard** (the game's own item copy, read once per key press), the **Client.txt** log file (read only), online data from **the official trade site and poe.ninja** and, on manual screen reads, a **capture of the game window** (Windows OCR for Alt + B, and for Alt held on an item; a fixed-layout reader of the game's fixed stash tabs for Wealth, and of the Currency tab for Alt + B) (read only, nothing sent to the game).
 
 The trade site's addresses that LazyPoe2 uses for prices and searches are the ones its own pages use: they are **not in [GGG's list of documented APIs](https://www.pathofexile.com/developer/docs/reference)**. LazyPoe2 only asks them when you check a price or press Search, follows the limits the site sends back, and names itself in each request.
 
@@ -161,10 +161,16 @@ Chat commands are optional, and **nothing is on by default**; each has its own s
 - 💎 **Uniques** — the lines that were rolled, by value or by choice (which Affinity, which passive), are ticked (or all, or none), with runes and granted skills listed. The search starts on the unique's own Corrupted state.
 - 🪙 **Currency and stackables** — currency, essences, runes, soul cores, fragments, omens…: **Alt + V** shows the poe.ninja price for one and for the stack, its last 7 days and the volume traded, and compares its real rates in Divine, Exalted and Chaos Orbs, each with the nearest whole number it can be traded for: which currency pays you the most, which costs you the least (a price that rounding distorts isn't compared); **Alt + F** also lists the currency exchange's sellers. **Lineage Support Gems** show their poe.ninja price at the top of the price check, even when the trade site lists none.
 
+**Your marks on the game's own tooltip**
+
+- 🎨 **Alt held on an item** *(on by default, turned off in Options → Item check)*: each modifier you marked, implicits included, takes its mark's colour on the game's own tooltip, and the tier labels you choose (T1 and T2 by default) are drawn in gold. A line that isn't recognised for certain keeps the game's colour. One press of Alt reads the screen once; no key is sent, the clipboard is never touched, and nothing is kept.
+- **Its limits**: a game in English; rare and magic items, not unique or normal ones, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. The game must be the active window: if nothing is coloured, click in it first. On a slower computer, a longer delay in the options helps.
+
+<p align="center"><img src="docs/alt-colours.png" width="560" alt="Illustration, not a game capture: the tooltip of an invented rare amulet while Alt is held, with a good modifier in green, a fair one in orange, a low one in red and the T1 and T2 labels in gold"><br><sub>Illustration with an invented item, not a game capture.</sub></p>
+
 **Reading the screen** *(experimental, can be turned off)*
 
 - 👁️ **Alt + B** reads the game window with Windows' own text recognition, only when you press it: on the **Runeshape tome**, each rune's poe.ninja price appears beside its line until you press a key, click or scroll (10 seconds at most; press again to read the page again); on the game's **Currency tab**, the price of each stack is written in its cell, with the total above ("?" when an amount can't be read for certain); on the **Well of Souls**, the tier of each option, for the item whose name is on screen (it is named above the tiers). For **Heart of the Well**, which has modifiers of its own without tiers, it shows the range of each option and where its value falls, and one click opens the whole list (35 prefixes, 38 suffixes), which you can pin while you play. If the item isn't recognised, a message says what to do. OCR can miss or misread lines; verify the item type and result before choosing.
-- 🎨 **Alt held on an item** *(trial, off by default, not in a published version yet)*: each modifier you marked, implicits included, takes its mark's colour on the game's own tooltip, and the tier labels you choose (T1 and T2 by default) are drawn in gold. For a game in English. A line that isn't recognised for certain keeps the game's colour. One press of Alt reads the screen once; no key is sent, and nothing happens when the game isn't in front.
 
 **Everything else**
 

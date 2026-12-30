@@ -1,4 +1,4 @@
-//! Trial: the user's tier marks coloured on the game's own advanced tooltip, while Alt is held.
+//! The user's tier marks coloured on the game's own advanced tooltip, while Alt is held.
 //!
 //! One press of Alt by the user, one screenshot at most, and nothing else: no key is ever sent (to
 //! the game nor to Windows), the clipboard is never touched, and Alt is only watched, never kept nor
@@ -9,15 +9,16 @@
 //! another key or a button is pressed, or the game is left. The mouse may go anywhere: held, Alt keeps
 //! the game's tooltip on screen.
 //!
-//! While the trial is on, each press writes its steps and why it stopped in the log (never which key), and
-//! a screenshot where nothing was recognised is kept on this computer, five at most (see `keep`).
+//! Nothing is written nor kept, except while the user records a problem (debug.rs): each press then writes
+//! its steps and why it stopped (never which key), and a screenshot where something wasn't recognised is
+//! kept on this computer, a few at most and for a short time (see `keep`).
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter};
 use windows::Win32::Foundation::{COLORREF, HWND, POINT, SIZE};
 use windows::Win32::Graphics::Gdi::{
     AC_SRC_ALPHA, AC_SRC_OVER, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION, CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS,
@@ -32,7 +33,7 @@ use windows::core::w;
 
 use crate::ocr::{self, Image};
 use crate::win::{self, Rect};
-use crate::{labels, log, overlay, settings, tooltip};
+use crate::{debug, labels, log, overlay, settings, tooltip};
 
 /// Between the press and the screenshot: the time the game takes to show the advanced tooltip, and
 /// a shortcut (Alt + V) to be typed whole, which cancels the read. The user's setting, within these:
@@ -60,16 +61,32 @@ pub enum End {
 }
 const ENDS: [&str; 5] = ["a new press", "Alt released", "another key pressed", "a click or the wheel", "a screen read"];
 
-/// A line of the log, with the time since the press. Only called while the trial is on.
+/// A line of the problem recording, when one is on, with the time since the press.
 fn note(session: u64, pressed: Instant, text: &str) {
-    log::line(format!("[alt] #{session}, {} ms: {text}", pressed.elapsed().as_millis()));
+    if debug::on() {
+        debug::line(format!("[alt] #{session}, {} ms: {text}", pressed.elapsed().as_millis()));
+    }
+}
+
+/// The last item copied was in another language than English: the game's tooltip can't be recognised.
+static OTHER_LANGUAGE: AtomicBool = AtomicBool::new(false);
+/// One read at a time: a press waits for the one before to be done with the processor.
+static READING: Mutex<()> = Mutex::new(());
+
+/// The text of an item the user copied: only its language is remembered.
+pub fn note_language(item: &str) {
+    OTHER_LANGUAGE.store(!is_english(item), Ordering::SeqCst);
+}
+
+fn is_english(item: &str) -> bool {
+    item.trim_start().starts_with("Item Class:")
 }
 
 /// The tooltip read, waiting for its colours.
 struct Pending {
     session: u64,
     pressed: Instant,
-    /// The whole screenshot: kept when nothing is recognised in it.
+    /// The whole screenshot, only while the user records a problem (else empty): see `keep`.
     screen: Image,
     /// On screen.
     place: Rect,
@@ -158,7 +175,7 @@ pub fn cancel(why: End) -> bool {
     SHOWN.load(Ordering::SeqCst)
 }
 
-/// With the trial on, loads what the first press would wait for, once: text recognition, with a made-up
+/// When the option is on, loads what the first press would wait for, once: text recognition, with a made-up
 /// picture, and a window never shown. A little after the start, which it doesn't slow down.
 pub fn get_ready(app: &AppHandle) {
     static DONE: AtomicBool = AtomicBool::new(false);
@@ -178,6 +195,13 @@ pub fn get_ready(app: &AppHandle) {
 fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     let stop = |why: &str| note(session, pressed, &format!("stopped, {why}"));
     note(session, pressed, "Alt pressed in the game");
+    // Known before any screenshot: nothing could be recognised in it.
+    if OTHER_LANGUAGE.load(Ordering::SeqCst) {
+        return stop("the last item copied isn't in English");
+    }
+    if !ocr::usable() {
+        return stop("Windows has no text recognition to read it with");
+    }
     // The item is the one under the mouse now: the game keeps its tooltip wherever the mouse goes next.
     let start = win::cursor_pos();
     // Windows only knows the key is down once our hook is done with it: without a delay, a moment is needed.
@@ -194,6 +218,8 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     if labels::shown() {
         return stop("the price labels are shown");
     }
+    // Another press may still be reading: once it is done, this one may be over (checked right below).
+    let _one = READING.lock().unwrap_or_else(|e| e.into_inner());
     let Some(game) = win::game_client_rect() else { return stop("no game window") };
     let cursor = win::cursor_pos();
     let scale = game.height as f32 / 1440.0;
@@ -231,46 +257,31 @@ fn read(app: &AppHandle, session: u64, pressed: Instant, delay: Duration) {
     let window = overlay::current_label(app);
     note(session, pressed, &format!("text {} ({} lines), sent to the {window} window", if again { "known from an earlier press" } else { "read" }, tooltip.reads.first().map_or(0, Vec::len)));
     let part = tooltip::part(&image, place);
-    *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Pending { session, pressed, screen: image, place: on_screen, image: part, cursor, scale, delay });
+    let screen = if debug::on() { image } else { Image { width: 0, height: 0, pixels: Vec::new() } };
+    *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(Pending { session, pressed, screen, place: on_screen, image: part, cursor, scale, delay });
     if let Err(e) = app.emit("tooltip-read", TooltipEvent { session, window, tooltip }) {
         stop(&format!("the window can't be told: {e}"));
     }
 }
 
-/// The screenshots kept: how many at most, and where.
-const KEPT: usize = 5;
-fn kept_folder(app: &AppHandle) -> Option<std::path::PathBuf> {
-    Some(app.path().app_local_data_dir().ok()?.join("alt-trial"))
-}
-
-/// Keeps the screenshot already taken when nothing could be done with it: to see why. Only while the
-/// trial is on, on this computer only, the last ones only.
+/// Keeps the screenshot already taken when something wasn't recognised in it, to see why: only while the
+/// user records a problem, on this computer only, the last ones only (debug.rs).
 fn keep(app: &AppHandle, image: &Image, why: &str) {
-    let Some(folder) = kept_folder(app) else { return };
-    let saved = ocr::to_png(image).map_err(|e| e.to_string()).and_then(|png| keep_file(&folder, &format!("{}-{why}.png", log::file_time()), &png).map_err(|e| e.to_string()));
-    log::line(match saved {
-        Ok(name) => format!("[alt] screenshot kept on this computer: alt-trial\\{name}"),
-        Err(e) => format!("[alt] screenshot not kept: {e}"),
-    });
+    if !debug::on() || image.pixels.is_empty() {
+        return;
+    }
+    match ocr::to_png(image) {
+        Ok(png) => debug::keep_picture(&format!("{}-{why}.png", log::file_time()), &png, || settings::current(app).tooltip_marks.enabled),
+        Err(e) => debug::line(format!("[alt] screenshot not kept: {e}")),
+    }
 }
 
-fn keep_file(folder: &std::path::Path, name: &str, png: &[u8]) -> std::io::Result<String> {
-    std::fs::create_dir_all(folder)?;
-    // Those without a tooltip go first (often no item at all), then by their name: the oldest.
-    let mut kept: Vec<_> = std::fs::read_dir(folder)?.flatten().map(|f| f.path()).filter(|p| p.extension().is_some_and(|e| e == "png")).collect();
-    kept.sort_by_key(|p| (!p.to_string_lossy().ends_with("no-tooltip.png"), p.clone()));
-    let extra = (kept.len() + 1).saturating_sub(KEPT);
-    kept.iter().take(extra).for_each(|old| drop(std::fs::remove_file(old)));
-    std::fs::write(folder.join(name), png)?;
-    Ok(name.to_string())
-}
-
-/// The settings changed: with the trial turned off, no screenshot of it stays.
-pub fn forget_kept(app: &AppHandle, settings: &settings::Settings) {
-    if !settings.tooltip_marks.enabled
-        && let Some(folder) = kept_folder(app).filter(|f| f.exists())
-    {
-        let _ = std::fs::remove_dir_all(folder);
+/// The settings changed: made ready when turned on; turned off, no screenshot of it stays.
+pub fn settings_changed(app: &AppHandle, settings: &settings::Settings) {
+    if settings.tooltip_marks.enabled {
+        get_ready(app);
+    } else {
+        debug::forget_pictures();
     }
 }
 
@@ -483,27 +494,30 @@ mod tests {
         assert!(code.split("fn in_window(").nth(1).unwrap().split("ShowWindow(window").next().unwrap().trim_end().ends_with("let _ =") && code.contains("if drawn.is_ok() && still() {"));
     }
 
-    /// The screenshots kept come from the one taken, and only the last ones stay.
+    /// What could never be recognised costs no screenshot, and two presses never read together.
     #[test]
-    fn keeps_the_last_five_screenshots_only() {
-        let folder = std::env::temp_dir().join(format!("lazypoe2-alt-trial-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&folder);
-        for n in 1..=8 {
-            keep_file(&folder, &format!("2026-{n}.png"), b"png").unwrap();
+    fn nothing_is_read_without_a_language_and_an_engine_nor_twice_at_once() {
+        for (item, english) in [("Item Class: Amulets\r\nRarity: Rare", true), ("Classe d'objet : Amulettes", false), ("Класс предмета: Амулеты", false), ("아이템 종류: 목걸이", false), ("物品種類: 項鍊", false)] {
+            assert_eq!(is_english(item), english, "{item}");
         }
-        let names = || {
-            let mut names: Vec<_> = std::fs::read_dir(&folder).unwrap().map(|f| f.unwrap().file_name().into_string().unwrap()).collect();
-            names.sort();
-            names
-        };
-        assert_eq!(names(), ["2026-4.png", "2026-5.png", "2026-6.png", "2026-7.png", "2026-8.png"]);
-        // Those without a tooltip don't push the others out one after the other.
-        for n in 91..=94 {
-            keep_file(&folder, &format!("2026-{n}-no-tooltip.png"), b"png").unwrap();
+        let code = code();
+        let before = code.split("fn read(app").nth(1).unwrap().split("ocr::capture(").next().unwrap();
+        let at = |text: &str| before.find(text).unwrap_or_else(|| panic!("{text}"));
+        assert!(at("OTHER_LANGUAGE.load") < at("while pressed.elapsed()") && at("ocr::usable()") < at("while pressed.elapsed()"));
+        // The press is looked at again once it is its turn.
+        assert!(at("let _one = READING.lock()") < at("if !going_on(session)"));
+    }
+
+    /// Without a problem recording, a press leaves no trace: no line in the log, no picture.
+    #[test]
+    fn a_press_leaves_no_trace_unless_a_problem_is_recorded() {
+        let code = code();
+        assert_eq!(code.matches("log::line(").count(), 1); // "ready for the first press", once per start
+        assert!(code.split("fn get_ready(").nth(1).unwrap().split("\n}\n").next().unwrap().contains("log::line("));
+        for part in ["fn note(", "fn keep("] {
+            assert!(code.split(part).nth(1).unwrap().split("\n}\n").next().unwrap().contains("debug::on()"), "{part}");
         }
-        let left = names();
-        let _ = std::fs::remove_dir_all(&folder);
-        assert_eq!(left, ["2026-5.png", "2026-6.png", "2026-7.png", "2026-8.png", "2026-94-no-tooltip.png"]);
+        assert!(!code.contains("fs::write"));
     }
 
     #[test]

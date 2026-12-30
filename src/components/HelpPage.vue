@@ -182,10 +182,11 @@ const sections = computed<Section[]>(() => {
     },
     {
       icon: "eye",
-      title: "Colours on the game's tooltip (trial)",
+      title: "Colours on the game's tooltip",
       steps: [
-        "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key, and does nothing when the game isn't in front.",
-        "Hold Alt over an item: the game's own tooltip takes the colours of your tier marks, and its best tiers stand out. Turn it on in Options → Experimental.",
+        "Hold Alt over an item: each modifier marked in Options → Item check takes its mark's colour on the game's tooltip. For rare and magic items, in a game in English. A line that isn't recognised for certain keeps the game's colour. Each press of Alt reads the screen once: for another item, release Alt and press it again. LazyPoe2 sends no key and never touches the clipboard.",
+        "Not for unique or normal items, nor waystones. Jewels, flasks, charms, relics and tablets were never tried on a real screen. If nothing is coloured, click in the game first: it must be the active window.",
+        "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.",
       ].map((step) => t(step)),
     },
     !!s?.chatCommands && {
