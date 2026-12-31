@@ -1,6 +1,13 @@
 # Changelog
 ## Unreleased
 
+**Fixed: a pinned overlay was replaced by the next check**
+
+- With "Opens another overlay: the pinned one stays" chosen (the default), a key pressed about a second or less after pinning still took the pinned window: the other one was loading. It is now waited for, and the pinned window is never used in its place. That goes for every key: item check, price check, compare, Advanced Crafting and Trading, and a screen read (**Alt + B**), which always took the pinned window.
+- The new window no longer opens over the pinned one while there is room beside it, above or below it. Without room, it covers as little of it as it can: it used to go to the left side of the game, over most of a wide one.
+- A pinned window whose height follows its content no longer changes the place saved for the next ones.
+- "Replace the pinned item" works as before.
+
 **A new theme: Stained slate**
 
 - Stained glass's colours on Slate and gold's dark stone: coloured panes for prefixes, suffixes, implicits and defences, golden main button and white ticks, on a calmer background that is easier to read. In **Options → Language and window**. The default theme and the one you chose don't change.

@@ -170,7 +170,7 @@ pub fn on_mod_check(app: &AppHandle, sticky: bool, trade: Trade) {
                 debug::line(format!("[copy] item text received:\n{text}"));
                 alt_marks::note_language(&text);
                 // Pinned overlay: shown in another overlay window, if the user wants the pinned one kept.
-                let window = overlay::target_for_new_item(&app);
+                let Some(window) = overlay::target_for_new_item(&app) else { return };
                 ItemCopyEvent::Copied { text, trade: shown, window }
             }
             Err(error) => {
@@ -345,6 +345,7 @@ pub fn run() {
             overlay::remember_overlay_position,
             overlay::fit_overlay_height,
             overlay::overlay_ready,
+            overlay::show_elsewhere,
             overlay::keep_screen_list,
             overlay::update_screen_list,
             alt_marks::show_tooltip_marks,

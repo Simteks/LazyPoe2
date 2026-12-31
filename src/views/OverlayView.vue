@@ -73,6 +73,8 @@ const item = ref<ParsedItem | null>(null);
  * such as an omen): the screen read uses it when the item on screen can't be read.
  */
 const lastItem = ref<ParsedItem | null>(null);
+/** Its copied text, for another overlay window. */
+let lastText = "";
 /** The item checked a screen read may be about: the one shown if it can get modifiers, else the last. */
 const tierItem = computed(() => screenItem(item.value, lastItem.value, modData));
 /** The copied text of the item shown (saved as "my gear" on request). */
@@ -147,6 +149,10 @@ let avoid: [number, number] | undefined;
 /** Pinned on a screen read: a later one is sent to this window, even once checks go to another. */
 const keepsScreenRead = computed(() => pinned.value && !!screenRead.value && !screenRead.value.rumours);
 watch(keepsScreenRead, (on) => invoke("keep_screen_list", { on }).catch(() => {}));
+/** Pinned, and the user keeps pinned overlays (Options → Overlay): nothing else takes this window's place. */
+const kept = () => pinned.value && settings.value?.overlay.pinnedStays !== false;
+/** Shows this in another overlay window, the pinned one left as it is. False: this window shows it. */
+const showElsewhere = (event: "item-copy" | "screen-read-here", payload: object) => invoke<boolean>("show_elsewhere", { event, payload }).catch(() => true);
 /**
  * Colours with Alt in a language of the game never tried: said once, the first time they are used there (alt_marks.rs).
  * `alone`: opened for it, with nothing else; closed too soon to be read, it comes with the next item instead.
@@ -359,10 +365,10 @@ function onResize() {
       settings.value = await saveSettings({ overlay: { scale: zoom.value } });
     }
     rescaled = false;
-    // Resizing from the top or left edges moves the window too.
+    // Resizing from the top or left edges moves the window too. A pinned one whose height follows its content didn't: beside another, its place isn't the usual one.
     const pos = await getCurrentWindow().outerPosition();
     if (!lifetime.current(ticket)) return;
-    if (detached.value || !placedAt || pos.x !== placedAt.x || pos.y !== placedAt.y) await invoke("remember_overlay_position");
+    if (!placedAt || pos.x !== placedAt.x || pos.y !== placedAt.y) await invoke("remember_overlay_position");
     if (!detached.value && shown.value) await show();
   }, 400);
 }
@@ -602,8 +608,7 @@ onMounted(async () => {
       if (revision !== ocrRevision) return;
       // The Atlas' Uncharted Waters (expedition.rs): the island rumours. Before the prices, as it names a priced item too.
       if (payload.rumours) {
-        avoid = payload.rumours.sides;
-        showScreenRead({ lines: payload.lines, error: null, rumours: payload.rumours.rows }, payload.session);
+        await openScreenRead({ lines: payload.lines, error: null, rumours: payload.rumours.rows }, payload.session, payload.rumours.sides);
         return;
       }
       // Priced items on screen (the Runeshape tome's runes…): their prices beside each line,
@@ -612,13 +617,22 @@ onMounted(async () => {
       // The Well of Souls' options: the tier of each, beside its line on screen. A unique with modifiers
       // of its own (Heart of the Well) has no tiers: its options and its whole list, in the panel.
       const { target, matches } = readTiers(tierItem.value, payload.lines, modData);
-      avoid = undefined;
-      if (target.unique && matches.length) {
+      const list = !!target.unique && matches.length > 0;
+      if (list) {
         if (await invoke<boolean>("update_screen_list", { session: payload.session, lines: payload.lines, unique: target.unique })) return;
-        avoid = besideOptions(matches);
       } else if (await showTierLabels(payload.lines, payload.session)) return;
       if (revision !== ocrRevision) return;
-      showScreenRead({ lines: payload.lines, error: payload.error }, payload.session);
+      await openScreenRead({ lines: payload.lines, error: payload.error }, payload.session, list ? besideOptions(matches) : undefined, list);
+    }),
+  );
+  unlisteners.push(
+    // A screen read asked to another window, which is pinned: with the item its tiers are for.
+    await listen<{ window: string; read: NonNullable<typeof screenRead.value>; session: number; sides?: [number, number] | null; text: string }>("screen-read-here", ({ payload }) => {
+      if (!forMe(payload.window)) return;
+      if (payload.text) lastItem.value = readItem(payload.text);
+      lastText = payload.text;
+      avoid = payload.sides ?? undefined;
+      showScreenRead(payload.read, payload.session);
     }),
   );
   // The first press as fast as the next ones: the modifiers are made ready in small steps, once the start is over.
@@ -670,12 +684,21 @@ onMounted(async () => {
   unlisteners.push(
     await listen<ItemCopyEvent>("item-copy", async ({ payload }) => {
       if (!forMe(payload.window)) return;
+      if (payload.status !== "copied" && kept()) {
+        // Nothing copied: what is pinned stays, and Advanced Crafting or Trading opens in another window, on the same item.
+        const { trade } = payload;
+        if (trade !== "craft" && trade !== "advanced") return;
+        if (await showElsewhere("item-copy", itemText.value ? { status: "copied", text: itemText.value, trade } : { ...payload })) return;
+      }
       if (notice.value) notice.value.alone = false;
       screenRead.value = null;
       if (payload.status === "copied") {
         item.value = readItem(payload.text);
         if (item.value) rememberItem(item.value, payload.text);
-        if (item.value && hasModPool(item.value, modData)) lastItem.value = item.value;
+        if (item.value && hasModPool(item.value, modData)) {
+          lastItem.value = item.value;
+          lastText = payload.text;
+        }
         itemText.value = payload.text;
         error.value = item.value ? null : t("This text is not a Path of Exile 2 item.");
         tradeMode.value = payload.trade === "panel" && !!item.value && (tradeable.value || !!market.value);
@@ -880,6 +903,12 @@ function besideOptions(matches: TierMatch[]): [number, number] {
 }
 
 /** The panel of a screen read, instead of what this window showed. */
+/** A screen read's panel. `same`: a unique's options, for the list this window may be pinned on. */
+async function openScreenRead(read: NonNullable<typeof screenRead.value>, session: number, sides?: [number, number], same = false) {
+  if (kept() && !(same && keepsScreenRead.value) && (await showElsewhere("screen-read-here", { read, session, sides, text: lastText }))) return;
+  avoid = sides;
+  showScreenRead(read, session);
+}
 function showScreenRead(read: NonNullable<typeof screenRead.value>, session: number) {
   if (notice.value) notice.value.alone = false;
   screenRead.value = read;

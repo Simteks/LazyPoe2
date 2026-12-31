@@ -95,28 +95,110 @@ fn overlay_windows(app: &AppHandle) -> Vec<WebviewWindow> {
     app.webview_windows().into_iter().filter(|(label, _)| label.starts_with(OVERLAY_LABEL)).map(|(_, w)| w).collect()
 }
 
-/// The overlay window a new item goes to. The current one, unless it is pinned and the user
-/// keeps pinned overlays: then the prepared window takes over and the pinned one is left as is.
-pub fn target_for_new_item(app: &AppHandle) -> String {
-    let state = app.state::<OverlayState>();
-    let keep = settings::current(app).overlay.pinned_stays;
-    if keep && state.pinned.load(Ordering::SeqCst) && state.visible.load(Ordering::SeqCst) {
-        let spare = state.spare.lock().unwrap().clone();
-        match spare {
-            Some(spare) if state.ready.lock().unwrap().contains(&spare) => {
-                let mut current = state.current.lock().unwrap();
-                crate::debug::line(format!("[overlay] {} stays pinned; new checks go to {spare}", *current));
-                *current = spare;
-                *state.spare.lock().unwrap() = None;
-                // The pinned window lives on by itself: no watcher, no longer "the overlay".
-                state.generation.fetch_add(1, Ordering::SeqCst);
-                state.pinned.store(false, Ordering::SeqCst);
-                state.visible.store(false, Ordering::SeqCst);
-            }
-            _ => crate::debug::line("[overlay] pinned, but no other overlay window is ready yet: the pinned one is reused"),
+/// How long a prepared window may take to load its page before another one is made in its place: far more
+/// than it ever took here, the first start of a slow computer included.
+const SPARE_LOAD: Duration = Duration::from_secs(8);
+/// How many windows are tried for one check.
+const SPARE_TRIES: u32 = 2;
+
+/// What a new check does when it comes.
+#[derive(Debug, PartialEq)]
+enum Turn {
+    /// Nothing pinned to keep: the current window shows it.
+    Current,
+    /// This window is ready: it takes over, and the pinned one is left as it is.
+    TakeOver(String),
+    /// None is being prepared.
+    Prepare,
+    /// The one being prepared isn't ready yet.
+    Wait,
+}
+
+impl OverlayState {
+    fn turn(&self, keep: bool) -> Turn {
+        if !keep || !self.pinned.load(Ordering::SeqCst) || !self.visible.load(Ordering::SeqCst) {
+            return Turn::Current;
+        }
+        match self.spare.lock().unwrap().clone() {
+            None => Turn::Prepare,
+            Some(spare) if self.ready.lock().unwrap().contains(&spare) => Turn::TakeOver(spare),
+            Some(_) => Turn::Wait,
         }
     }
-    current_label(app)
+
+    fn take_over(&self, spare: String) {
+        *self.current.lock().unwrap() = spare;
+        *self.spare.lock().unwrap() = None;
+        // The pinned window lives on by itself: no watcher, no longer "the overlay".
+        self.generation.fetch_add(1, Ordering::SeqCst);
+        self.pinned.store(false, Ordering::SeqCst);
+        self.visible.store(false, Ordering::SeqCst);
+    }
+}
+
+/// The overlay window a new item goes to. The current one, unless it is pinned and the user keeps pinned
+/// overlays: then the prepared window takes over and the pinned one is left as is. A window still loading is
+/// waited for, one that never loads is made again: the pinned one is never used in its place. None: another
+/// check came meanwhile, or no window could be made. Waits: never on the main thread.
+pub fn target_for_new_item(app: &AppHandle) -> Option<String> {
+    static LATEST: AtomicU64 = AtomicU64::new(0);
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+    let mine = LATEST.fetch_add(1, Ordering::SeqCst) + 1;
+    let newest = || LATEST.load(Ordering::SeqCst) == mine;
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let state = app.state::<OverlayState>();
+    let started = Instant::now();
+    let (mut since, mut tries) = (Instant::now(), 1);
+    while newest() {
+        let keep = settings::current(app).overlay.pinned_stays;
+        match state.turn(keep) {
+            Turn::Current => return Some(current_label(app)),
+            Turn::TakeOver(spare) => {
+                let waited = started.elapsed().as_millis();
+                crate::debug::line(format!("[overlay] {} stays pinned; new checks go to {spare} (waited {waited} ms)", current_label(app)));
+                state.take_over(spare.clone());
+                return Some(spare);
+            }
+            Turn::Prepare => prepare_spare(app),
+            Turn::Wait if since.elapsed() < SPARE_LOAD => {}
+            Turn::Wait => {
+                crate::log::line(format!("Overlay: another window isn't loaded after {} s (try {tries}).", SPARE_LOAD.as_secs()));
+                discard_spare(app);
+                if tries == SPARE_TRIES {
+                    return None;
+                }
+                (since, tries) = (Instant::now(), tries + 1);
+            }
+        }
+        sleep(WATCH_INTERVAL);
+    }
+    None
+}
+
+fn discard_spare(app: &AppHandle) {
+    let spare = app.state::<OverlayState>().spare.lock().unwrap().take();
+    if let Some(window) = spare.and_then(|label| app.get_webview_window(&label)) {
+        let _ = window.close();
+    }
+}
+
+/// What this window was asked to show goes to another overlay window, as it is pinned and kept. False: it
+/// isn't, this window shows it.
+#[tauri::command]
+pub async fn show_elsewhere(app: AppHandle, window: WebviewWindow, event: String, mut payload: serde_json::Map<String, serde_json::Value>) -> bool {
+    if !["item-copy", "screen-read-here"].contains(&event.as_str()) || !is_current(&app, &window) {
+        return false;
+    }
+    let asked = window.label().to_string();
+    let wait = app.clone();
+    match tauri::async_runtime::spawn_blocking(move || target_for_new_item(&wait)).await {
+        Ok(Some(target)) if target == asked => false,
+        Ok(Some(target)) => {
+            payload.insert("window".into(), target.into());
+            app.emit(&event, payload).is_ok()
+        }
+        _ => true, // Another check took its place, or no window could be made: the pinned one stays as it is.
+    }
 }
 
 /// Prepares a hidden overlay window for the next check (when the current one gets pinned).
@@ -147,7 +229,11 @@ fn prepare_spare(app: &AppHandle) {
             Ok(_) => crate::debug::line(format!("[overlay] {label} prepared for the next check")),
             Err(e) => {
                 crate::debug::line(format!("[overlay] could not prepare another overlay window: {e}"));
-                *app.state::<OverlayState>().spare.lock().unwrap() = None;
+                let state = app.state::<OverlayState>();
+                let mut spare = state.spare.lock().unwrap();
+                if spare.as_deref() == Some(label.as_str()) {
+                    *spare = None;
+                }
             }
         }
     });
@@ -437,7 +523,7 @@ pub fn show_overlay(app: AppHandle, window: WebviewWindow, content_width: f64, c
         None => (default_left(anchor.cursor.0, width, game), game.top),
     };
     let x = how.avoid.map_or(x, |part| clear_of(x, width, part, game));
-    let (x, y) = beside_pinned(&app, &window, (x, y), width, height, game);
+    let (x, y) = beside_pinned(&app, &window, (x, y), (width, height), how.avoid, game);
     let (x, y) = if how.in_place && already_shown {
         // Another width: the usual place across the screen, the same height on it.
         let left = if (before.right - before.left - width).abs() <= 1 { before.left } else { x };
@@ -479,22 +565,38 @@ pub fn show_overlay(app: AppHandle, window: WebviewWindow, content_width: f64, c
     Ok(())
 }
 
-/// The overlays left pinned on screen: the new one goes beside them rather than over them
-/// (right of the one it would cover, or left of it when there's no room), inside the game.
-fn beside_pinned(app: &AppHandle, window: &WebviewWindow, at: (i32, i32), width: i32, height: i32, game: Rect) -> (i32, i32) {
-    let others: Vec<RECT> = overlay_windows(app)
-        .iter()
-        .filter(|w| w.label() != window.label() && w.is_visible().unwrap_or(false))
-        .filter_map(overlay_hwnd)
-        .map(win::window_rect)
-        .collect();
-    let overlaps = |x: i32, y: i32, r: &RECT| x < r.right && x + width > r.left && y < r.bottom && y + height > r.top;
-    let (mut x, y) = at;
-    for _ in 0..others.len() {
-        let Some(hit) = others.iter().find(|r| overlaps(x, y, r)) else { break };
-        x = if hit.right + width <= game.left + game.width { hit.right } else { (hit.left - width).max(game.left) };
+/// The overlays left pinned on screen: the new one goes beside them rather than over them. `avoid`: see `Shown`.
+fn beside_pinned(app: &AppHandle, window: &WebviewWindow, at: (i32, i32), size: (i32, i32), avoid: Option<(i32, i32)>, game: Rect) -> (i32, i32) {
+    let others: Vec<Area> =
+        overlay_windows(app).iter().filter(|w| w.label() != window.label()).filter_map(overlay_hwnd).filter(|&hwnd| on_screen(hwnd)).map(area_of).collect();
+    free_place(at, size, &others, avoid, Area { left: game.left, top: game.top, right: game.left + game.width, bottom: game.top + game.height })
+}
+
+/// The nearest place to `at`, inside the game, that covers these windows the least: at the same height when it
+/// can be, else above or under them.
+fn free_place(at: (i32, i32), (width, height): (i32, i32), others: &[Area], avoid: Option<(i32, i32)>, game: Area) -> (i32, i32) {
+    let covered = |(x, y): (i32, i32), a: &Area| {
+        i64::from(((x + width).min(a.right) - x.max(a.left)).max(0)) * i64::from(((y + height).min(a.bottom) - y.max(a.top)).max(0))
+    };
+    if others.iter().all(|a| covered(at, a) == 0) {
+        return at;
     }
-    (x, y)
+    let mut taken = others.to_vec();
+    taken.extend(avoid.map(|(left, right)| Area { left, right, ..game }));
+    let mut lefts = vec![at.0, game.left, game.right - width];
+    let mut tops = vec![at.1, game.top, game.bottom - height];
+    for a in &taken {
+        lefts.extend([a.right, a.left - width]);
+        tops.extend([a.bottom, a.top - height]);
+    }
+    lefts.retain(|&x| x >= game.left && x + width <= game.right);
+    tops.retain(|&y| y >= game.top && y + height <= game.bottom);
+    lefts
+        .iter()
+        .flat_map(|&x| tops.iter().map(move |&y| (x, y)))
+        // Of two as good, the one on the right.
+        .min_by_key(|&(x, y)| (taken.iter().map(|a| covered((x, y), a)).sum::<i64>(), (y - at.1).abs(), (x - at.0).abs(), -x))
+        .unwrap_or(at)
 }
 
 /// The mouse, in screen pixels, for a window its page moves or resizes by hand.
@@ -728,10 +830,16 @@ pub fn dismiss_without_game(app: &AppHandle) {
         crate::log::line("Overlay closed: the game's window is gone.");
     }
     hide(app, "the game's window is gone");
+    let (current, spare) = (current_label(app), state.spare.lock().unwrap().clone());
     for window in overlay_windows(app) {
         if let Some(hwnd) = overlay_hwnd(&window) {
             // SAFETY: live app-owned window; never activates another application.
             let _ = unsafe { ShowWindow(HWND(hwnd as _), SW_HIDE) };
+        }
+        // Left pinned: nothing would ever show it again.
+        if window.label() != current && Some(window.label()) != spare.as_deref() {
+            state.ready.lock().unwrap().remove(window.label());
+            let _ = window.close();
         }
     }
     let _ = app.emit("overlay-hidden", Option::<String>::None);
@@ -824,6 +932,83 @@ mod scale_tests {
             assert_eq!(usable_scale(wrong, 1.5), 1.5);
         }
         assert_eq!(usable_scale(1.875, 1.5), 1.875);
+    }
+}
+
+#[cfg(test)]
+mod pinned_tests {
+    use super::*;
+
+    fn pinned() -> OverlayState {
+        let state = OverlayState::default();
+        state.visible.store(true, Ordering::SeqCst);
+        state.pinned.store(true, Ordering::SeqCst);
+        state
+    }
+
+    /// The bug: a key pressed before the other window was loaded took the pinned one.
+    #[test]
+    fn a_pinned_overlay_is_never_taken_for_another_window_still_loading() {
+        let state = pinned();
+        assert_eq!(state.turn(true), Turn::Prepare);
+        *state.spare.lock().unwrap() = Some("overlay-1".into());
+        assert_eq!(state.turn(true), Turn::Wait);
+        state.ready.lock().unwrap().insert("overlay-1".into());
+        assert_eq!(state.turn(true), Turn::TakeOver("overlay-1".into()));
+        state.take_over("overlay-1".into());
+        assert_eq!((state.current.lock().unwrap().as_str(), state.turn(true)), ("overlay-1", Turn::Current));
+        // Pinned in its turn: another one again.
+        state.visible.store(true, Ordering::SeqCst);
+        state.pinned.store(true, Ordering::SeqCst);
+        assert_eq!(state.turn(true), Turn::Prepare);
+    }
+
+    #[test]
+    fn the_same_window_is_used_when_nothing_is_kept() {
+        // Options: "replace the pinned item".
+        assert_eq!(pinned().turn(false), Turn::Current);
+        let closed = pinned();
+        closed.visible.store(false, Ordering::SeqCst);
+        assert_eq!(closed.turn(true), Turn::Current);
+        assert_eq!(OverlayState::default().turn(true), Turn::Current);
+    }
+
+    const GAME: Area = Area { left: 0, top: 0, right: 2560, bottom: 1440 };
+    fn window((x, y): (i32, i32), (w, h): (i32, i32)) -> Area {
+        Area { left: x, top: y, right: x + w, bottom: y + h }
+    }
+
+    #[test]
+    fn the_new_overlay_goes_beside_the_pinned_ones() {
+        let (at, size) = ((290, 39), (666, 900));
+        assert_eq!(free_place(at, size, &[], None, GAME), at);
+        // Not in the way: it stays where the user put it.
+        assert_eq!(free_place(at, size, &[window((1500, 39), size)], None, GAME), at);
+        let mut open = vec![window(at, size)];
+        for x in [956, 1622] {
+            let place = free_place(at, size, &open, None, GAME);
+            assert_eq!(place, (x, 39));
+            open.push(window(place, size));
+        }
+        // No room at its right, room at its left.
+        assert_eq!(free_place((1800, 0), size, &[window((1800, 0), size)], None, GAME), (1134, 0));
+        // The options of the Well of Souls stay in sight too.
+        assert_eq!(free_place(at, size, &[window(at, size)], Some((956, 1690)), GAME), (1690, 39));
+    }
+
+    #[test]
+    fn without_room_beside_it_covers_as_little_as_it_can() {
+        let game = Area { right: 1920, bottom: 1080, ..GAME };
+        // Wide windows: under it rather than over it.
+        assert_eq!(free_place((290, 39), (1100, 500), &[window((290, 39), (1100, 500))], None, game), (290, 539));
+        // No free place at all: the least covered one, inside the game. It used to go to the left side, over most of it.
+        let pinned = window((600, 0), (900, 1080));
+        let place = free_place((600, 0), (900, 1080), &[pinned], None, game);
+        assert_eq!(place, (0, 0));
+        let pinned = window((290, 0), (900, 1080));
+        assert_eq!(free_place((290, 0), (900, 1080), &[pinned], None, game), (1020, 0));
+        // Larger than the game: where it was asked.
+        assert_eq!(free_place((0, 0), (1920, 2000), &[pinned], None, game), (0, 0));
     }
 }
 

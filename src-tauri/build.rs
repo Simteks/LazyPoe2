@@ -19,6 +19,7 @@ const COMMANDS: &[&str] = &[
     "remember_overlay_position",
     "fit_overlay_height",
     "overlay_ready",
+    "show_elsewhere",
     "keep_screen_list",
     "update_screen_list",
     "show_tooltip_early",

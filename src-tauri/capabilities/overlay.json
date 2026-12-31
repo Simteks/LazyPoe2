@@ -51,6 +51,7 @@
     "allow-trade-fetch",
     "allow-show-overlay",
     "allow-overlay-ready",
+    "allow-show-elsewhere",
     "allow-keep-screen-list",
     "allow-update-screen-list",
     "allow-overlay-room",
