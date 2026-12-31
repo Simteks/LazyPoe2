@@ -30,7 +30,7 @@ const sections = computed<Section[]>(() => {
   const k = s?.shortcuts;
   const mod = keyLabel(k?.modCheck);
   const list: (Section | false)[] = [
-    { icon: "palette", title: "Theme", steps: [t("Choose Stained glass (default), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.")] },
+    { icon: "palette", title: "Theme", steps: [t("Choose Stained slate (default: coloured glass on dark stone), Stained glass, Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.")] },
     { icon: "globe", title: "Language", steps: [t("Choose English, French, Spanish, Russian, Korean or Traditional Chinese in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish, Russian, Korean and Traditional Chinese are in beta: translated by AI, in languages the developer doesn't speak. Mistakes are likely and some names can stay in English: please report them on GitHub or Discord, with the buttons under the language.")] },
     { icon: "notebook-pen", title: "Notepad", key: k?.notepad, steps: ["Give each note a title to recognize it in Notepad (untitled notes show as Note 1, Note 2…); tick Show title on screen note to add it as a header on the screen note. Choose plain text, bullets or tasks with a priority per line. Show screen note keeps it visible; while the main menu is focused, drag it to move it, or drag its edges or bottom-right corner to resize it (each note keeps its own size). Otherwise the whole note is locked and clicks pass through. Edit tasks and style in Notepad, or double-click an unlocked screen note to open it there; Hide screen note, the × on an unlocked screen note, or Delete removes it from the screen; only Delete, once confirmed, erases it from Notepad.","Open Notepad from the main window or assign its shortcut in Options → Shortcuts; no key is assigned by default.","Choose title, format and screen style under New text, then choose Save text. Background opacity is always available; new notes start at 0 (transparent background, visible text). Cancel discards unsaved changes. Edit text updates an entry; Delete asks for confirmation, then removes it. Saved entries persist locally on this device.","Copy puts the exact saved text on the clipboard. You can prepare regex rules with poe.re; Notepad never runs regex automatically or sends text to the game."].map(step => t(step)) },
     {
@@ -53,6 +53,7 @@ const sections = computed<Section[]>(() => {
         "Your tier rules colour the modifiers: click a modifier to mark its tiers ★ good, ⚠ fair or ⛔ low, for every item or only this item type.",
         "Implicits too: click one to mark it. It has no tier, so its marks go by its value (13 and up ★ good, for example), or are one colour whatever the value. It has no gear score points until you type some; they are added to the score and to the potential, but an implicit never fills a slot nor counts in the average.",
         "Gear score potential: an unfinished item also shows the score it would have if its free slots were filled with modifiers as good, on average, as the ones it has. Its verdict and colour then follow the potential. It is an estimate, not a promise of what crafting will give. It needs at least 3 modifiers with points, and an item that can still be modified. The comparison, your saved gear and the price check's listings keep the score alone.",
+        "Options → Item check can show a percentage beside each modifier, off by default: its value divided by the best one possible on this base, all tiers together. When the item level is too low for the best tier, the best stays the same and the hover text gives what this level allows. With several values, it is their average. The gear score doesn't use it.",
       ].map((step) => t(step, { key: mod })),
     },
     {
@@ -105,6 +106,7 @@ const sections = computed<Section[]>(() => {
       steps: [
         "Hover an item and press {key}: its modifiers show as rows, the best ones already ticked.",
         "Untick a row, move a slider or type a value, then search: the cheapest offers show in the overlay.",
+        "The results open at the right of the filters, and each side scrolls on its own. At the edge of the screen, with no other display after it, the window moves left just enough to show them, and goes back once they are closed. When the game is too narrow for both, in a pinned window, or with one column chosen in Options → Overlay, they stay under the filters and the view goes down to them.",
         "Drag Minimum values, under Similar and Exact, to lower or raise every minimum at once, from 50 to 100% of the item's values. Values under 10 and those you set yourself stay. It is for this item only: the next one starts from Options → Price check.",
         "The same search asked again shortly after shows the same result, with its age, and sends nothing: Refresh asks the trade site again. When the site asks to wait, the seconds left are shown.",
         "Open a listing's item with the eye, then “Compare with my item”: what you gain, lose or change by taking it instead of the item you copied. Nothing more is sent to the trade site.",
@@ -162,6 +164,8 @@ const sections = computed<Section[]>(() => {
       steps: [
         "Hover a waystone or a tablet and press {key}: it opens on its map check.",
         "Click a modifier to mark it ⛔ brick (your build can't run it), ⚠ dangerous or ★ wanted: the banner then tells you at a glance if the map is safe.",
+        "Click a waystone's stat above them (revives, item rarity, drop chance…) to turn on its colours and set its limits: good from, best from, and a range for dangerous or brick, such as brick at 0 revives. The same limits are in Options → Map check, by profile, with the colours. With Alt held, the game's own tooltip takes these colours too, when both the name and the value are read for certain.",
+        "Hover one of these stats to see the lowest and the highest it can be on a waystone of that tier with 6 modifiers, and with as many as yours. It is added up from the game's modifiers; revives and monster level have none, so theirs isn't shown.",
       ].map((step) => t(step, { key: mod })),
     },
     {
@@ -178,13 +182,25 @@ const sections = computed<Section[]>(() => {
       title: "Screen read (experimental)",
       key: k?.screenRead,
       steps: [
-        "Runeshape tome: open it and press {key}: each reward's price shows beside its line. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.",
+        "Runeshape tome: open it and press {key}: each reward's price shows in a column beside the window. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.",
+        "A gem poe.ninja has no price for shows See the price: click it to search the trade site once for that gem, at the level written on its line, or at every level when there is none. The price is the middle one of the five cheapest sellers: what they ask, not what it sells for. With such a button, the labels stay up to 20 seconds, longer while it searches. Your other clicks still go to the game.",
         "Currency tab: open it and press {key}: the price of each stack shows in its cell, the tab's total above, for the tab's own slots (not the free ones at the bottom). “?” is an amount that can't be read for certain, “–” a currency without a price: neither is in the total.",
         "Well of Souls: hover the item so that its name shows, then press {key}: each option's tier shows. If the item isn't recognised, hover it and press {mod}, then press {key} again.",
         "Heart of the Well, at the Well of Souls: a window shows where each value falls in its range, as its modifiers have no tiers. Its button opens the whole list, prefixes and suffixes; pin the window to keep it while you play. Press {key} again to update the options.",
         "It reads the screen with Windows OCR, only when you press the key: a line may now and then be missed or misread.",
         "The game can be in English, French or Spanish. A line that could be two modifiers, or a name that isn't certain, gets no tier or price.",
       ].map((step) => t(step, { key: keyLabel(k?.screenRead), mod })),
+    },
+    {
+      icon: "map",
+      title: "Expedition",
+      key: s?.screenRead ? k?.screenRead : undefined,
+      steps: [
+        "Open Uncharted Waters on the Atlas and press {key}: each island rumour shows with its tier, its zone and its description, and the best one stands out. Each press reads the screen once and sends nothing to the game. It needs the screen read, in Options → Experimental.",
+        "Options → Expedition lists the rumours, the runes of the Remnants and the Sagas. Choose a tier in the coloured list, press Edit for the name and the texts, delete an entry or add your own. Reset puts one entry back, “Reset the whole section” all of them.",
+        "“Rumour not recognised” means that the line could be two rumours, or none: LazyPoe2 doesn't guess. A rumour you add or rename is recognised by its name: write it as the game does.",
+        "Seen on one real screenshot, in English. French and Spanish rumours were only tried on made-up pictures. Russian, Korean and Chinese ones aren't read.",
+      ].map((step) => t(step, { key: keyLabel(k?.screenRead) })),
     },
     {
       icon: "eye",

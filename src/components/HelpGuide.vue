@@ -22,7 +22,7 @@ const features = computed<Feature[]>(() => {
   const s = props.settings;
   const keys = s?.shortcuts;
   const list: (Feature | false)[] = [
-    { icon: "palette", name: "Theme", noKey: true, text: "Choose Stained glass (default), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved." },
+    { icon: "palette", name: "Theme", noKey: true, text: "Choose Stained slate (default: coloured glass on dark stone), Stained glass, Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved." },
     { icon: "globe", name: "Language", noKey: true, text: "Choose English, French, Spanish, Russian, Korean or Traditional Chinese in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish, Russian, Korean and Traditional Chinese are in beta: translated by AI, in languages the developer doesn't speak. Mistakes are likely and some names can stay in English: please report them on GitHub or Discord, with the buttons under the language." },
     { icon: "notebook-pen", name: "Notepad", key: keys?.notepad, text: "Choose title, format and screen style before saving. New notes start with transparent backgrounds. Save plain text, bullets or tasks locally, each with a title; deleting a note asks for confirmation. Pin styled screen notes, with or without their title; drag or resize them while the main menu is focused; otherwise they lock and let clicks pass through." },
     { icon: "coins", name: "Wealth", noKey: true, text: "Refresh reads the fixed stash tab open in the game and recognises it by itself: Currency, Expedition, Breach, Abyss, Fragments, Essences, Delirium, Ritual, runes and other socketable items. Each click reads one tab, or one of its pages: the others keep their last reading, and the total adds them all. Send /played returns to Wealth with its result while the game remains in front. Refresh stays a separate click." },
@@ -37,6 +37,12 @@ const features = computed<Feature[]>(() => {
       name: "Gear score",
       noKey: true,
       text: "Each modifier's tier is worth points, added up with a verdict. An unfinished item also shows its potential: the score it would have with its free slots filled as well as the others. Points and verdicts are yours to change in Options → Item check.",
+    },
+    {
+      icon: "search",
+      name: "How close to the best roll",
+      noKey: true,
+      text: "Optional, off by default: beside each modifier, a small percentage tells how close its value is to the best one possible on that base, all tiers together. A poor T1 and a perfect T1 no longer look the same. Turn it on in Options → Item check.",
     },
     {
       icon: "coins",
@@ -72,13 +78,20 @@ const features = computed<Feature[]>(() => {
       icon: "map",
       name: "Map check",
       noKey: true,
-      text: "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build.",
+      text: "A waystone or tablet copied with the mod check: mark its modifiers brick, dangerous or wanted for your build. Its own stats, such as item rarity or revives, can be marked by their value (off by default).",
+    },
+    {
+      icon: "map",
+      name: "Expedition",
+      key: s?.screenRead ? keys?.screenRead : undefined,
+      noKey: !s?.screenRead,
+      text: "Uncharted Waters, on the Atlas: the tier, the zone and a short description of each island rumour, read on screen when you press the key. In Options → Expedition, the rumours, the runes of the Remnants and the Sagas: change every tier and text, delete some, add your own. Experimental: a rumour that isn't certain is said not to be recognised.",
     },
     !!s?.screenRead && {
       icon: "eye",
       name: "Screen read",
       key: keys?.screenRead,
-      text: "On the Runeshape tome, each rune's price. In your Currency tab, what each stack is worth. At the Well of Souls, the tier of each option, and the whole list of modifiers of Heart of the Well. Experimental: it reads the screen (Windows OCR) and may miss or misread a line.",
+      text: "On the Runeshape tome, each rune's price, and what sellers ask for a gem when you click its label. In your Currency tab, what each stack is worth. At the Well of Souls, the tier of each option, and the whole list of modifiers of Heart of the Well. Experimental: it reads the screen (Windows OCR) and may miss or misread a line.",
     },
     {
       icon: "eye",

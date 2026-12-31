@@ -5,6 +5,7 @@ pub mod hooks;
 pub mod keyboard;
 pub mod process;
 pub mod registry;
+pub mod security;
 pub mod system;
 pub mod windows;
 

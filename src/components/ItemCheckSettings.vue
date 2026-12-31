@@ -339,6 +339,14 @@ onUnmounted(() => unlisten?.());
         </details>
       </div>
 
+      <label class="check">
+        <input type="checkbox" :checked="!!settings.itemCheck?.showShares" @change="saveScore({ showShares: !settings.itemCheck?.showShares })" />
+        <span>
+          <span class="name">{{ t("Show how close each modifier is to its best roll") }}</span>
+          <span class="help">{{ t("A small percentage beside the points: the modifier's value compared with the best one possible on this base, all tiers together. +118 to maximum Life on boots that can have 159 shows 74%. Hover it for the detail, and for the best roll this item's level allows. The gear score and the points don't change. Nothing is shown when the best roll isn't known for sure: uniques, implicits, waystones, tablets, or a value changed by something else.") }}</span>
+        </span>
+      </label>
+
       <div class="frames">
         <span class="label">{{ t("Overlay colours:") }}</span>
         <div v-for="f in ([{ key: 'gradeFrame', label: 'Most frequent tier mark (★ ⚠ ⛔)' }, { key: 'scoreFrame', label: 'Gear score verdict' }] as const)" :key="f.key" class="frame-row">

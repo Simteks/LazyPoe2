@@ -118,10 +118,16 @@ pub fn merged(current: &Settings, backup: &Backup) -> Result<Settings, String> {
     let value = backup.settings.clone().ok_or("This file holds no settings.")?;
     // A file from before the colours on the game's tooltip says nothing about them: this computer's choice stays.
     let has_tooltip_marks = value.get("tooltipMarks").is_some();
+    // Nor one from before the Expedition list about its changes.
+    let has_expedition = value.get("expedition").is_some();
     let mut next: Settings = serde_json::from_value(value).map_err(|_| "This file's settings can't be read.".to_string())?;
     if !has_tooltip_marks {
         next.tooltip_marks = current.tooltip_marks.clone();
     }
+    if !has_expedition {
+        next.expedition = current.expedition.clone();
+    }
+    next.migrate_theme();
     next.migrate_keys();
     next.migrate_rarity();
     next.custom_commands.truncate(crate::chat_command::MAX_COMMANDS);
@@ -291,6 +297,18 @@ mod tests {
     }
 
     #[test]
+    fn an_older_file_gets_the_new_theme_and_a_newer_one_keeps_its_choice() {
+        for (settings, expected) in [
+            (serde_json::json!({"theme": "glass", "themeMigrated": true, "glassMigrated": true}), "stained-slate"),
+            (serde_json::json!({"theme": "minimal", "themeMigrated": true, "glassMigrated": true}), "minimal"),
+            (serde_json::json!({"theme": "glass", "themeMigrated": true, "glassMigrated": true, "slateMigrated": true}), "glass"),
+        ] {
+            let backup = Backup { app: "LazyPoe2".into(), kind: "all".into(), settings: Some(settings), ..Default::default() };
+            assert_eq!(merged(&Settings::default(), &backup).unwrap().theme, expected);
+        }
+    }
+
+    #[test]
     fn an_older_file_gets_the_new_rarity_filter_and_a_newer_one_keeps_its_choice() {
         for (settings, expected) in [
             (serde_json::json!({"trade": {"rarityFilter": "none"}}), "normal-magic"),
@@ -323,6 +341,17 @@ mod tests {
         // A file that has them decides.
         let next = merged(&current, &file(serde_json::json!({"tooltipMarks": {"enabled": true, "delayMs": 80}}))).unwrap();
         assert_eq!((next.tooltip_marks.enabled, next.tooltip_marks.delay_ms), (true, 80));
+    }
+
+    #[test]
+    fn the_expedition_changes_are_in_the_file_and_an_older_one_leaves_them() {
+        let edit = |tier: &str| std::collections::BTreeMap::from([("rumour:stardrinker".to_string(), settings::ExpeditionEdit { tier: Some(tier.into()), ..Default::default() })]);
+        let current = Settings { expedition: edit("S"), ..Default::default() };
+        let value = exported_settings(&current).unwrap();
+        assert_eq!(value["expedition"], serde_json::json!({"rumour:stardrinker": {"tier": "S"}}));
+        let file = |settings| Backup { app: "LazyPoe2".into(), kind: "all".into(), settings: Some(settings), ..Default::default() };
+        assert_eq!(merged(&Settings { expedition: edit("F"), ..Default::default() }, &file(value)).unwrap().expedition, edit("S"));
+        assert_eq!(merged(&current, &file(serde_json::json!({"language": "fr"}))).unwrap().expedition, edit("S"));
     }
 
     #[test]

@@ -78,6 +78,8 @@ export interface GameWords {
    *  drop chance]. The site gives these names, whole numbers included, on a listing's own properties (www, fr.,
    *  es., ru.pathofexile.com, 30 December 2026); Korean and Chinese ones come from real copies. */
   waystone: [string, string, string, string, string, string];
+  /** What it shows above them; the Korean one is not seen on a real copy yet. */
+  monsterLevel: string;
   /** The line put above the name of an item the character can't use. */
   cannotUse?: string;
   /** What the game adds after a line, in this language, where it isn't the English word ("(rune)"). */
@@ -119,6 +121,7 @@ export const GAME_WORDS: Record<GameLanguage, GameWords> = {
     cap: { is: /^Maximum Quality is (\d+) ?%/i, more: /^\+?(\d+)(?:\([^)]*\))? ?% to Maximum Quality/i, words: /maximum quality/i },
     resistances: { fire: /^to Fire Resistance$/i, cold: /^to Cold Resistance$/i, lightning: /^to Lightning Resistance$/i },
     unscalable: /\s*[—–-]\s*Unscalable Value$/i,
+    monsterLevel: "Monster Level",
     waystone: ["Revives Available", "Item Rarity", "Pack Size", "Monster Rarity", "Monster Effectiveness", "Waystone Drop Chance"],
     adds: /\badds\b/i,
     defences: { armour: /^Armour ?: (\d+)/, evasion: /^(?:Evasion Rating|Evasion) ?: (\d+)/, energyShield: /^Energy Shield ?: (\d+)/ },
@@ -168,6 +171,7 @@ export const GAME_WORDS: Record<GameLanguage, GameWords> = {
     resistances: { fire: /^a la resistencia al fuego$/i, cold: /^a la resistencia al hielo$/i, lightning: /^a la resistencia al rayo$/i },
     // Its words aren't known: the English ones.
     unscalable: /\s*[—–-]\s*Unscalable Value$/i,
+    monsterLevel: "Nivel de los monstruos",
     waystone: ["Resurrecciones disponibles", "Rareza de objetos", "Tamaño de los grupos de monstruos", "Rareza de los monstruos", "Efectividad de los monstruos", "Probabilidad de que caigan piedras guía"],
     adds: /^Agrega de /i,
     defences: { armour: /^Armadura ?: (\d+)/, evasion: /^Índice de evasión ?: (\d+)/, energyShield: /^Escudo de energía ?: (\d+)/ },
@@ -214,6 +218,7 @@ export const GAME_WORDS: Record<GameLanguage, GameWords> = {
     cap: { is: /^La Qualit[ée] maximale est(?: de)? (\d+) ?%/i, more: /^\+?(\d+)(?:\([^)]*\))? ?% à la Qualit[ée] maximale/i, words: /qualit[ée] max/i },
     resistances: { fire: /^à la R[ée]sistance au feu$/i, cold: /^à la R[ée]sistance au froid$/i, lightning: /^à la R[ée]sistance à la foudre$/i },
     unscalable: /\s*[—–-]\s*Valeur non modulable$/i,
+    monsterLevel: "Niveau des monstres",
     waystone: ["Résurrections disponibles", "Rareté des objets", "Taille des Groupes", "Rareté des Monstres", "Efficacité des Monstres", "Chances de trouver des Pierres de téléportation"],
     adds: /ajoute/i,
     defences: { armour: /^Armure ?: (\d+)/, evasion: /^(?:Score d['’][ée]vasion|[ÉE]vasion) ?: (\d+)/, energyShield: /^Bouclier d['’][ée]nergie ?: (\d+)/ },
@@ -269,6 +274,7 @@ export const GAME_WORDS: Record<GameLanguage, GameWords> = {
     cap: { is: /^Максимальное качество равно (\d+) ?%/i, more: /^\+?(\d+)(?:\([^)]*\))? ?% к максимальному качеству/i, words: /максимальн\p{L}+ качеств/iu },
     resistances: { fire: /^к сопротивлению огню$/i, cold: /^к сопротивлению холоду$/i, lightning: /^к сопротивлению молнии$/i },
     unscalable: /\s*[—–-]\s*Неизменяемое значение$/i,
+    monsterLevel: "Уровень монстров",
     waystone: ["Доступно возрождений", "Редкость предметов", "Размер групп монстров", "Редкость монстров", "Эффективность монстров", "Шанс выпадения путевого камня"],
     adds: /^Добавляет от /i,
     defences: { armour: /^Броня ?: (\d+)/, evasion: /^Уклонение ?: (\d+)/, energyShield: /^Энергетический щит ?: (\d+)/ },
@@ -326,6 +332,7 @@ export const GAME_WORDS: Record<GameLanguage, GameWords> = {
     cap: { is: /^최대 퀄리티 (\d+) ?%/, more: /^최대 퀄리티 \+(\d+)(?:\([^)]*\))? ?%/, words: /최대 퀄리티/ },
     resistances: { fire: /^화염 저항 \+?\(?\d[^%]*%$/, cold: /^냉기 저항 \+?\(?\d[^%]*%$/, lightning: /^번개 저항 \+?\(?\d[^%]*%$/ },
     unscalable: /\s*[—–-]\s*변경이 불가능한 값$/,
+    monsterLevel: "몬스터 레벨",
     waystone: ["부활 횟수", "아이템 희귀도", "무리 규모", "몬스터 희귀도", "몬스터 효율", "경로석 출현 확률"],
     adds: /~\S+ 추가(?![\p{L}])/u,
     defences: { armour: /^방어도 ?: (\d+)/, evasion: /^회피 ?: (\d+)/, energyShield: /^에너지 보호막 ?: (\d+)/ },
@@ -386,6 +393,7 @@ export const GAME_WORDS: Record<GameLanguage, GameWords> = {
     cap: { is: /^最大品質為(\d+) ?%/, more: /^\+?(\d+)(?:\([^)]*\))? ?%最大品質/, words: /最大品質/ },
     resistances: { fire: /^火焰抗性$/, cold: /^冰冷抗性$/, lightning: /^閃電抗性$/ },
     unscalable: /\s*[—–-]\s*無法變動的值$/,
+    monsterLevel: "怪物等級",
     waystone: ["可用的復活數", "物品稀有度", "怪群大小", "怪物稀有度", "怪物效能", "換界石掉落機率"],
     adds: /附加\S*\d\S*至\S*\d/,
     defences: { armour: /^護甲值? ?[:：] ?(\d+)/, evasion: /^閃避值? ?[:：] ?(\d+)/, energyShield: /^能量護盾 ?[:：] ?(\d+)/ },

@@ -336,6 +336,20 @@ pub fn over_game_at(x: i32, y: i32) -> isize {
     shown.into_iter().find(|&id| bounds(id).is_some_and(inside)).unwrap_or(0)
 }
 
+/// The window that takes the mouse at this point: one of ours, else the game while it is in front
+/// (which others are over it otherwise isn't known), or 0.
+pub fn at(x: i32, y: i32) -> isize {
+    let game = || {
+        let on_it = crate::game_client_rect()
+            .is_some_and(|g| x >= g.left && x < g.left + g.width && y >= g.top && y < g.top + g.height);
+        if on_it && matches!(crate::front(), Front::Game) { GAME } else { 0 }
+    };
+    match over_game_at(x, y) {
+        0 => game(),
+        ours => ours,
+    }
+}
+
 /// The page of a layer surface can't know where it is: its mouse events would be placed as if it
 /// were in the desktop's corner, and a dragged note would shake. See PAGE_SCRIPT.
 fn tell_origin(window: &WebviewWindow, (x, y): (i32, i32)) {
