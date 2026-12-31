@@ -143,15 +143,19 @@ it.each([1080, 1440, 2160])("puts the prices in a column past the window, never 
   app.invoke.mockClear();
   // The first read missed two rewards: another one has them.
   const reads = [rows.filter((_, i) => i !== 6 && i !== 11), rows.slice(5)];
-  for (const f of [...app.listeners.get("screen-read")!]) f({ payload: { lines: reads[0], error: null, window: "overlay", auto: false, session: 3, runeshape: { reads, row: at(95), side: at(1140) } } });
+  for (const f of [...app.listeners.get("screen-read")!]) f({ payload: { lines: reads[0], error: null, window: "overlay", auto: false, session: 3, runeshape: { reads, row: at(95), side: at(1140), left: at(516) } } });
   await flush();
   const calls = app.invoke.mock.calls.filter(([command]) => command === "show_labels");
   expect(calls).toHaveLength(1);
-  const { labels: shown, column } = calls[0]![1] as { labels: { x: number; y: number; text: string; best: boolean; icon: string }[]; column: object };
+  const { labels: shown, column } = calls[0]![1] as { labels: { x: number; y: number; text: string; best: boolean; icon: string; gem?: { name: string; level?: number; league: string } }[]; column: object };
   expect(shown.map((l) => l.y)).toEqual(rows.map((l) => l.y));
   expect(shown.every((l) => l.x > Math.max(...rows.map((r) => r.x + r.width)))).toBe(true);
-  expect(shown.map((l) => l.text)).toEqual([...Array(6).fill("no price"), "0.027 ex", ...Array(4).fill("no price"), "1.14 div"]);
+  expect(shown.map((l) => l.text)).toEqual([...Array(6).fill("See the price"), "0.027 ex", ...Array(4).fill("See the price"), "1.14 div"]);
   expect(shown.map((l) => l.best)).toEqual([...Array(11).fill(false), true]);
-  expect(shown.map((l) => l.icon !== "")).toEqual(shown.map((l) => l.text !== "no price"));
-  expect(column).toEqual({ x: at(1140), row: at(95), title: "Price", tag: "Experimental", note: "poe.ninja · 12 min ago" });
+  expect(shown.map((l) => l.icon !== "")).toEqual(shown.map((l) => l.text !== "See the price"));
+  // A gem without a quote keeps its button, for that gem at the level of its line.
+  expect(shown[1]!.gem).toEqual({ name: "Repulsion", level: 20, league: "New" });
+  expect(shown[9]!.gem).toMatchObject({ name: "Repulsion" });
+  expect(shown.map((l) => !!l.gem)).toEqual(shown.map((l) => l.text === "See the price"));
+  expect(column).toEqual({ x: at(1140), left: at(516) - Math.round(at(95) / 8), row: at(95), title: "Price", tag: "Experimental", note: "poe.ninja · 12 min ago" });
 });

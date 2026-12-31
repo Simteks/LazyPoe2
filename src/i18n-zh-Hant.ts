@@ -854,9 +854,13 @@ export const ZH_HANT: Record<string, string> = {
   "Set {n} in use: swap": "正在使用套組 {n}：切換",
   "Both sets count": "兩套都計入",
   "Highlight the most expensive line": "醒目顯示最貴的一行",
+  "Background of the prices": "價格的背景",
+  "Of the column beside the Runeshape window. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "符文塑形視窗旁欄位的背景。透明度與疊加視窗相同。未選擇顏色時，使用您主題的背景。",
+  "Your theme's background": "主題的背景",
+  "The column of prices: from an idea and code by Crystilac.": "價格欄位：來自 Crystilac 的構想與程式碼。",
   "Colour of the highlight": "醒目顯示的顏色",
-  "Its price label is drawn in this colour, so the best reward of a list (tome, stash tab…) shows at a glance.":
-    "它的價格標籤會以此顏色繪製，讓清單（典籍、倉庫頁…）中最好的獎勵一目了然。",
+  "Its price is drawn in this colour, so the best reward of a list (tome, stash tab…) shows at a glance.":
+    "它的價格會以此顏色繪製，讓清單（典籍、倉庫頁…）中最好的獎勵一目了然。",
   "Rarity searched at first (it can be changed in the price check)": "一開始搜尋的稀有度（可在查價中變更）",
   "Normal items as Normal, magic items as Magic; rare items: no rarity filter":
     "普通物品搜尋普通，魔法物品搜尋魔法；稀有物品：不篩選稀有度",
@@ -1235,8 +1239,8 @@ export const ZH_HANT: Record<string, string> = {
   "Colours on the game's tooltip": "遊戲物品說明上的顏色",
   "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.": "預設開啟。要關閉，或變更顏色、階層與延遲，請到「選項 → 物品檢查」。",
   "Read the screen ({key})": "讀取畫面（{key}）",
-  "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune beside its line, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
-    "用於無法複製的內容。在靈魂之井：顯示畫面上物品每個選項的階層。在符文塑形典籍：在每行旁顯示每個符文的價格，直到您按下按鍵、點擊或捲動（最多 10 秒）。LazyPoe2 僅在您按下按鍵時以 Windows 的文字辨識讀取畫面，不會向遊戲傳送任何內容。關閉後，該按鍵會還給遊戲。",
+  "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune in a column beside the window, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
+    "用於無法複製的內容。在靈魂之井：顯示畫面上物品每個選項的階層。在符文塑形典籍：在視窗旁的欄位顯示每個符文的價格，直到您按下按鍵、點擊或捲動（最多 10 秒）。LazyPoe2 僅在您按下按鍵時以 Windows 的文字辨識讀取畫面，不會向遊戲傳送任何內容。關閉後，該按鍵會還給遊戲。",
   "Read the screen (experimental)": "讀取畫面（實驗性）",
   "For what can't be copied: the tiers of the Well of Souls' options, the prices of the Runeshape tome's runes. Nothing is sent to the game. Turn it on or off in Options → Experimental.":
     "用於無法複製的內容：靈魂之井選項的階層、符文塑形典籍的符文價格。不會向遊戲傳送任何內容。可在「選項 → 實驗性」中開啟或關閉。",
@@ -1357,8 +1361,8 @@ export const ZH_HANT: Record<string, string> = {
     "選項 → 流派設定組：每個角色一個設定組，各有自己的地圖標記與階層規則。",
   "Options → Backup: export your settings, or only your profiles to share them with a friend. Your account name and supporter code are left out unless you choose otherwise.":
     "選項 → 備份：匯出您的設定，或僅匯出設定組與朋友分享。除非您另行選擇，否則不包含您的帳號名稱與支持者代碼。",
-  "Runeshape tome: open it and press {key}: each reward's price shows beside its line. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.":
-    "符文塑形典籍：開啟它並按 {key}：每個獎勵的價格會顯示在該行旁。您按下按鍵、點擊或捲動時價格就會消失，最多顯示 10 秒。再次按 {key} 可重新讀取頁面。",
+  "Runeshape tome: open it and press {key}: each reward's price shows in a column beside the window. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.":
+    "符文塑形典籍：開啟它並按 {key}：每個獎勵的價格會顯示在視窗旁的欄位。您按下按鍵、點擊或捲動時價格就會消失，最多顯示 10 秒。再次按 {key} 可重新讀取頁面。",
   "Currency tab: open it and press {key}: the price of each stack shows in its cell, the tab's total above, for the tab's own slots (not the free ones at the bottom). “?” is an amount that can't be read for certain, “–” a currency without a price: neither is in the total.":
     "通貨倉庫頁：開啟它並按 {key}：每疊的價格會顯示在其格子中，倉庫頁的總計顯示在上方，僅計算該頁的專屬欄位（不含底部的自由欄位）。「?」是無法確定讀取的數量，「–」是沒有價格的通貨：兩者都不計入總計。",
   "Well of Souls: hover the item so that its name shows, then press {key}: each option's tier shows. If the item isn't recognised, hover it and press {mod}, then press {key} again.":

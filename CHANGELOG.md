@@ -16,6 +16,15 @@
 - The score of a listing is filled with its verdict's colour, hollow for a weak one, as in Stained glass, and that colour washes over the start of its line. The ticked modifiers of Advanced Trading, the changed ones of Advanced Crafting, the item check's rules and the map check's verdict have their colour back too.
 - In the map check, the signs beside the lines no longer sit in a small dark frame with the stone themes.
 
+**Runeshape Combinations: the prices in a column beside the window** (idea and first code by Crystilac)
+
+- With **Alt + B**, the prices no longer cover the window: they are in a panel past its frame, each level with its reward, in your theme and as see-through as the overlay. One price a line: in divines from one divine up, else in the first other currency you chose.
+- The best price stands out with a star and a rim, in the colour of **Options → Experimental**. The background of the column can be chosen there too, and put back to your theme's; texts stay readable on any colour.
+- A gem's **See the price** button is in the column, and what sellers ask is shown in its place, marked as asked: it never passes for a poe.ninja price nor for the best one. The column doesn't move or grow while it answers.
+- When the game ends close to the window, the column is smaller, or goes before the rewards: it never covers them.
+- The list is read a second time to check the first read, and twice more only when the two differ. That adds 0.02 to 0.06 s on saved pictures of the window, up to 0.8 s in 4K when they differ, and nothing on any other page.
+- Checked on saved pictures of the window at 1440p and 4K; at 1080p, only on pictures made smaller. Not tried in the game itself yet.
+
 **Runeshape Combinations: the price of a gem, on a click**
 
 - With **Alt + B**, a gem poe.ninja has no price for ("Skill Level 20: Skyfall", "Support: Healing Runes"…) now has a **See the price** button instead of "no economy quote". One click makes one search on the trade site, for that gem at the level of its line, within the same limits as the price check. Nothing is searched without a click. A gem poe.ninja quotes keeps its price.

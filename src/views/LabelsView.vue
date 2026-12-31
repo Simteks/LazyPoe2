@@ -8,8 +8,8 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type ComponentPublicInstance } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { chosenBestColor, getSettings, type Settings } from "../settings";
-import { readable } from "../readable-color";
+import { chosenBestColor, getSettings, themeColor, type Settings } from "../settings";
+import { bestOnTheme, chosenColumnColor, columnColors } from "../column-colors";
 import { askGemPrice, gemPrice, worth, type Asked, type GemAsk } from "../item/gem-asking-price";
 import { currencyName } from "../item/listing";
 import { applyLanguage, language, t } from "../i18n";
@@ -35,6 +35,7 @@ interface Label {
   /** The currency's picture, after the price. */
   icon?: string;
 }
+const settings = ref<Settings | null>(null);
 const labels = ref<Label[]>([]);
 const column = ref<Column | null>(null);
 const glass = ref(1);
@@ -47,6 +48,18 @@ const place = (l: Label) =>
     ? { left: `${l.x / dpr()}px`, width: `${l.cell / dpr()}px`, top: `${(l.y + l.height) / dpr()}px`, fontSize: `${(l.cell * 0.17) / dpr()}px` }
     : { left: `${l.x / dpr() + 10}px`, top: `${(l.y + l.height / 2) / dpr()}px`, ...(l.gem ? { maxWidth: `calc(100vw - ${l.x / dpr() + 20}px)` } : {}) };
 const bestColor = ref("var(--accent)");
+const background = ref<string>();
+/** The column is as see-through as the overlay; the labels over the game's own texts stay solid. */
+watch([column, glass], () => {
+  const { style } = document.documentElement;
+  if (column.value) style.setProperty("--glass", String(glass.value));
+  else style.removeProperty("--glass");
+});
+const colors = computed<Record<string, string>>(() => {
+  if (!background.value) return { "--best": bestColor.value };
+  const accent = themeColor("--accent");
+  return columnColors(background.value, glass.value, chosenBestColor(settings.value?.screenReadBestColor) ?? accent, accent);
+});
 let unlisten: UnlistenFn | undefined;
 let unlistenSettings: UnlistenFn | undefined;
 let unlistenPress: UnlistenFn | undefined;
@@ -54,7 +67,6 @@ let unlistenHover: UnlistenFn | undefined;
 const dpr = () => window.devicePixelRatio || 1;
 const reading = ref(false);
 
-const settings = ref<Settings | null>(null);
 /** The read these labels are of (labels.rs). */
 let session = 0;
 /** The button under the mouse, by its place in `labels`. */
@@ -71,7 +83,7 @@ function askedText(price: Asked, gem: GemAsk) {
   return t("asked ≈ {price}", { price: amountText(price) + (converted && ` (${converted})`) });
 }
 /** What a gem's label says; `press`: it is a button, a click on it searches. */
-function gemLabel(gem: GemAsk): { text: string; more?: string; press?: boolean; busy?: boolean } {
+function gemLabel(gem: GemAsk): { text: string; more?: string; press?: boolean; busy?: boolean; asked?: boolean } {
   const found = gemPrice(gem, settings.value?.trade, now.value);
   const levels = gem.level == null ? [t("all levels")] : [];
   if (!found) return { text: t("See the price"), more: levels[0], press: true };
@@ -88,7 +100,7 @@ function gemLabel(gem: GemAsk): { text: string; more?: string; press?: boolean; 
       const { price, lowest, total } = found;
       const same = price.amount === lowest.amount && price.currency === lowest.currency;
       const count = total === 1 ? t("1 listing") : t("{n} listings", { n: total.toLocaleString(language.value) });
-      return { text: askedText(price, gem), more: [...(same ? [] : [t("from {price}", { price: amountText(lowest) })]), count, ...levels].join(" · ") };
+      return { text: askedText(price, gem), asked: true, more: [...(same ? [] : [t("from {price}", { price: amountText(lowest) })]), count, ...levels].join(" · ") };
     }
   }
 }
@@ -133,10 +145,9 @@ onMounted(async () => {
     enabled = s?.screenRead ?? false;
     if (!enabled) close();
     const own = chosenBestColor(s?.screenReadBestColor);
-    bestColor.value = own ? readable(own) : "var(--accent)";
-    // As see-through as the overlay.
+    bestColor.value = bestOnTheme(own);
     glass.value = glassOf(s?.overlay?.opacity);
-    document.documentElement.style.setProperty("--glass", String(glass.value));
+    background.value = chosenColumnColor(s?.screenReadColumnColor);
   };
   applySettings(await getSettings().catch(() => null));
   unlistenSettings = await listen<Settings>("settings-changed", ({ payload }) => applySettings(payload));
@@ -168,7 +179,7 @@ onUnmounted(() => {
 
 <template>
   <div class="layer" :class="{ away }">
-    <PriceColumn v-if="column" :column :labels :glass :best="bestColor" />
+    <PriceColumn v-if="column" :column :rows="shown" :hovered :keep :glass :colors @placed="placeButtons" />
     <template v-else>
     <span
       v-for="{ label: l, id, gem } in shown"
@@ -192,7 +203,7 @@ html.labels, html.labels body { background: transparent !important; overflow: hi
 <style scoped>
 .layer { position: fixed; inset: 0; pointer-events: none; }
 .layer.away { visibility: hidden; }
-.tag { position: absolute; transform: translateY(-50%); padding: 0.1em 0.6em; border-radius: 0.5em; background: var(--raised-solid); border: 1px solid var(--line2); box-shadow: 0 0 0 2px var(--lead-solid); color: var(--text); font-weight: 600; font-size: calc(var(--u) * 1); white-space: nowrap; }
+.tag { position: absolute; transform: translateY(-50%); padding: 0.1em 0.6em; border-radius: 0.5em; background: var(--raised); border: 1px solid var(--line2); box-shadow: 0 0 0 2px var(--lead-solid); color: var(--text); font-weight: 600; font-size: calc(var(--u) * 1); white-space: nowrap; }
 /* A gem's label: cut at the edge of the screen rather than drawn outside. */
 .tag.gem { overflow: hidden; text-overflow: ellipsis; }
 .tag.press { background: var(--btn); border-color: var(--accent); }

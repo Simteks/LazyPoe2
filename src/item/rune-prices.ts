@@ -14,6 +14,8 @@ export interface RuneTable {
   row: number;
   /** Where the column can start, past the window's edge. */
   side: number;
+  /** Where the rewards' texts start. */
+  left: number;
 }
 export interface RuneReward {
   y: number;

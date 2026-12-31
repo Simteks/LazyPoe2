@@ -12,14 +12,14 @@ const NAMES = ["Chaos Orb", "Orb of Annulment", "Exalted Orb", "Concussive Runes
 /** One read: a line for each row, "" for a row it missed; the rows of a game `height` px high. */
 const read = (height: number, ...texts: string[]) =>
   texts.flatMap((text, i) => (text ? [{ text, x: 400, y: Math.round(((200 + i * 63) * height) / 1440), width: 300, height: Math.round((20 * height) / 1440) }] : []));
-const rewards = (...reads: string[][]) => runeRewards({ reads: reads.map((r) => read(1440, ...r)), row: 63, side: 800 }, NAMES, modData).map((r) => (r.name ? `${r.count} ${r.name}` : r.text));
+const rewards = (...reads: string[][]) => runeRewards({ reads: reads.map((r) => read(1440, ...r)), row: 63, side: 800, left: 300 }, NAMES, modData).map((r) => (r.name ? `${r.count} ${r.name}` : r.text));
 
 beforeAll(() => {
   prices.snapshot = { league: "L", fetchedAt: 0, units: { exalted: 1, chaos: 29, divine: 383 }, values: { "Chaos Orb": 29, "Orb of Annulment": 219 } };
 });
 
 it.each([1080, 1440, 2160])("gives each reward its place in a game %i px high, a missed one left out", (height) => {
-  const found = runeRewards({ reads: [read(height, "10x Chaos Orb", "", "2x Orb of Annulment")], row: 1, side: 1 }, NAMES, modData);
+  const found = runeRewards({ reads: [read(height, "10x Chaos Orb", "", "2x Orb of Annulment")], row: 1, side: 1, left: 0 }, NAMES, modData);
   expect(found.map((r) => [r.y, r.name, r.count])).toEqual([[Math.round((200 * height) / 1440), "Chaos Orb", 10], [Math.round((326 * height) / 1440), "Orb of Annulment", 2]]);
 });
 it("takes a reward from whichever read has it", () => {

@@ -244,6 +244,8 @@ export interface Settings {
   /** The most expensive line's price label stands out, in this colour ("#rrggbb"). */
   screenReadBest: boolean;
   screenReadBestColor: string;
+  /** The background of the column of prices ("#rrggbb"); empty: the theme's. */
+  screenReadColumnColor: string;
   /** Tier marks coloured on the game's own tooltip while Alt is held; on by default. */
   tooltipMarks: { enabled: boolean; delayMs: number } & import("./item/tooltip-marks").TooltipColors;
   /** The game's languages whose "couldn't be tested" notice about these colours was shown and closed. */

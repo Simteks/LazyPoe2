@@ -872,9 +872,13 @@ export const KO: Record<string, string> = {
   "Set {n} in use: swap": "세트 {n} 사용 중: 교체",
   "Both sets count": "두 세트 모두 계산",
   "Highlight the most expensive line": "가장 비싼 줄 강조",
+  "Background of the prices": "가격 배경",
+  "Of the column beside the Runeshape window. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "Runeshape 창 옆에 있는 열의 배경입니다. 오버레이와 같은 정도로 투명합니다. 색을 고르지 않으면 테마의 배경을 사용합니다.",
+  "Your theme's background": "테마의 배경",
+  "The column of prices: from an idea and code by Crystilac.": "가격 열: Crystilac의 아이디어와 코드를 바탕으로 했습니다.",
   "Colour of the highlight": "강조 색상",
-  "Its price label is drawn in this colour, so the best reward of a list (tome, stash tab…) shows at a glance.":
-    "가격 표시가 이 색으로 그려져 목록(고서, 보관함 탭…)에서 가장 좋은 보상이 한눈에 보입니다.",
+  "Its price is drawn in this colour, so the best reward of a list (tome, stash tab…) shows at a glance.":
+    "가격이 이 색으로 그려져 목록(고서, 보관함 탭…)에서 가장 좋은 보상이 한눈에 보입니다.",
   "Rarity searched at first (it can be changed in the price check)":
     "처음에 검색되는 희귀도 (가격 확인에서 바꿀 수 있음)",
   "Normal items as Normal, magic items as Magic; rare items: no rarity filter":
@@ -1267,8 +1271,8 @@ export const KO: Record<string, string> = {
   "Colours on the game's tooltip": "게임 아이템 설명의 색상",
   "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.": "기본으로 켜져 있습니다. 끄거나 색상, 등급, 대기 시간을 바꾸려면 옵션 → 아이템 확인으로 가세요.",
   "Read the screen ({key})": "화면 읽기 ({key})",
-  "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune beside its line, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
-    "복사할 수 없는 것을 위한 기능입니다. 영혼의 우물에서는 화면에 표시된 아이템 기준으로 각 선택지의 등급을 보여 줍니다. Runeshape 고서에서는 키를 누르거나 클릭하거나 스크롤할 때까지(최대 10초) 줄 옆에 각 룬의 가격을 보여 줍니다. LazyPoe2는 키를 누를 때만 Windows의 문자 인식으로 화면을 읽으며 게임에는 아무것도 보내지 않습니다. 끄면 키는 다시 게임으로 돌아갑니다.",
+  "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune in a column beside the window, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
+    "복사할 수 없는 것을 위한 기능입니다. 영혼의 우물에서는 화면에 표시된 아이템 기준으로 각 선택지의 등급을 보여 줍니다. Runeshape 고서에서는 키를 누르거나 클릭하거나 스크롤할 때까지(최대 10초) 창 옆의 열에 각 룬의 가격을 보여 줍니다. LazyPoe2는 키를 누를 때만 Windows의 문자 인식으로 화면을 읽으며 게임에는 아무것도 보내지 않습니다. 끄면 키는 다시 게임으로 돌아갑니다.",
   "Read the screen (experimental)": "화면 읽기 (실험적)",
   "For what can't be copied: the tiers of the Well of Souls' options, the prices of the Runeshape tome's runes. Nothing is sent to the game. Turn it on or off in Options → Experimental.":
     "복사할 수 없는 것을 위한 기능: 영혼의 우물 선택지의 등급, Runeshape 고서 룬의 가격. 게임에는 아무것도 보내지 않습니다. 옵션 → 실험적에서 켜거나 끄세요.",
@@ -1389,8 +1393,8 @@ export const KO: Record<string, string> = {
     "옵션 → 빌드 프로필: 캐릭터마다 프로필 하나, 각각 지도 표시와 등급 규칙이 따로 있습니다.",
   "Options → Backup: export your settings, or only your profiles to share them with a friend. Your account name and supporter code are left out unless you choose otherwise.":
     "옵션 → 백업: 설정을 내보내거나 프로필만 내보내 친구와 공유하세요. 따로 선택하지 않으면 계정 이름과 후원자 코드는 제외됩니다.",
-  "Runeshape tome: open it and press {key}: each reward's price shows beside its line. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.":
-    "Runeshape 고서: 열고 {key} 키를 누르세요. 각 보상의 가격이 줄 옆에 표시됩니다. 키를 누르거나 클릭하거나 스크롤하면 바로, 늦어도 10초 뒤에 가격이 사라집니다. 페이지를 다시 읽으려면 {key} 키를 다시 누르세요.",
+  "Runeshape tome: open it and press {key}: each reward's price shows in a column beside the window. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.":
+    "Runeshape 고서: 열고 {key} 키를 누르세요. 각 보상의 가격이 창 옆의 열에 표시됩니다. 키를 누르거나 클릭하거나 스크롤하면 바로, 늦어도 10초 뒤에 가격이 사라집니다. 페이지를 다시 읽으려면 {key} 키를 다시 누르세요.",
   "Currency tab: open it and press {key}: the price of each stack shows in its cell, the tab's total above, for the tab's own slots (not the free ones at the bottom). “?” is an amount that can't be read for certain, “–” a currency without a price: neither is in the total.":
     "화폐 탭: 열고 {key} 키를 누르세요. 탭의 전용 칸(아래쪽의 자유 칸 제외)에 있는 각 중첩의 가격이 칸에, 탭의 합계가 위에 표시됩니다. “?”는 확실히 읽을 수 없는 수량, “–”는 가격이 없는 화폐이며, 둘 다 합계에 들어가지 않습니다.",
   "Well of Souls: hover the item so that its name shows, then press {key}: each option's tier shows. If the item isn't recognised, hover it and press {mod}, then press {key} again.":

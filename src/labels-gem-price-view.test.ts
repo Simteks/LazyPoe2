@@ -35,7 +35,7 @@ async function show(...gems: object[]) {
 const texts = () => root.all("span", "tag").map((n) => n.text);
 const press = async (id = "0") => { send("label-press", id); await flush(); };
 
-beforeAll(() => { vi.stubGlobal("document", { documentElement: { style: { setProperty: () => {} }, classList: { add: () => {} } } }); });
+beforeAll(() => { vi.stubGlobal("document", { documentElement: { style: { setProperty: () => {}, removeProperty: () => {} }, classList: { add: () => {} } } }); });
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
   league++;

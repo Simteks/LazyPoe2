@@ -903,6 +903,8 @@ pub struct Settings {
     /// The most expensive line's price label stands out, in this colour ("#rrggbb").
     pub screen_read_best: bool,
     pub screen_read_best_color: String,
+    /// The background of the column of prices ("#rrggbb"); empty: the theme's.
+    pub screen_read_column_color: String,
     /// Tier marks coloured on the game's own tooltip while Alt is held (alt_marks.rs). On by default.
     pub tooltip_marks: TooltipMarks,
     /// The game's languages whose "never tried in the game" notice about these colours was shown and closed.
@@ -980,6 +982,7 @@ impl Default for Settings {
             screen_read_interval: 2.0,
             screen_read_best: true,
             screen_read_best_color: "#2fd6a6".into(),
+            screen_read_column_color: String::new(),
             tooltip_marks: TooltipMarks::default(),
             tooltip_notices: Vec::new(),
             text_colors: TextColors::default(),

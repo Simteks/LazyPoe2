@@ -189,6 +189,8 @@ pub struct Gem {
 pub struct Column {
     /// Its left side, in screen pixels.
     pub x: i32,
+    /// Where it must end when the game has no room there: before the lines it is about.
+    pub left: i32,
     /// From one line to the next.
     pub row: i32,
     /// What it says above the prices.
@@ -231,7 +233,7 @@ pub fn show_labels(app: AppHandle, labels: Vec<Label>, names: Vec<String>, colum
     window.set_position(PhysicalPosition::new(game.left, game.top)).map_err(|e| e.to_string())?;
     let with_buttons = labels.iter().any(|l| l.gem.is_some());
     let relative = labels.into_iter().map(|l| Label { x: l.x - game.left, y: l.y - game.top, ..l }).collect();
-    let column = column.map(|c| Column { x: c.x - game.left, ..c });
+    let column = column.map(|c| Column { x: c.x - game.left, left: c.left - game.left, ..c });
     let _ = app.emit_to(LABELS, "labels", LabelsEvent { session, labels: relative, names, column });
     let hwnd = hwnd(&window).ok_or("no labels window handle")?;
     // SAFETY: a live window handle of this app. Click-through (transparent to the mouse) and

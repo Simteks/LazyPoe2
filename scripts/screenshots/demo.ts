@@ -321,7 +321,8 @@ const settings = {
   screenReadFollow: true,
   screenReadInterval: 2,
   screenReadBest: true,
-  screenReadBestColor: "#2fd6a6",
+  screenReadBestColor: params.get("best") ?? "#2fd6a6",
+  screenReadColumnColor: params.get("column") ?? "",
   tooltipMarks: { enabled: true, delayMs: 50, tierLabels: true, tiers: [1, 2], tierColor: "#ffc53d", good: "#8fd6a8", fair: "#f0a65a", low: "#ff7a6b" },
   tooltipNotices: [],
   // &colors=dark: a user's own colours, hard to read on the panes (they are lightened where they are drawn).

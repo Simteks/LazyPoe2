@@ -805,12 +805,13 @@ async function showRunePrices(table: RuneTable, session: number): Promise<boolea
   const highest = settings.value?.screenReadBest && priced.filter(Boolean).length > 1 ? Math.max(...worth) : undefined;
   const labels = rewards.map(({ y, height }, i) => ({
     x: table.side, y, height,
-    text: priced[i]?.text ?? t("no price"),
+    // A gem poe.ninja has no price for: its button, as beside a line. Never the best: what sellers ask isn't a quote.
+    ...(priced[i] ? { text: priced[i]!.text } : unquoted(rewards[i]!.text)),
     muted: !priced[i],
     best: highest !== undefined && worth[i] === highest,
     icon: (priced[i] && currencyIcon(priced[i]!.unit)) || "",
   }));
-  const column = { x: table.side, row: table.row, title: t("Price"), tag: t("Experimental"), note: `poe.ninja · ${t("{age} ago", { age: elapsed(Date.now() - snapshot.fetchedAt) })}` };
+  const column = { x: table.side, left: table.left - Math.round(table.row / 8), row: table.row, title: t("Price"), tag: t("Experimental"), note: `poe.ninja · ${t("{age} ago", { age: elapsed(Date.now() - snapshot.fetchedAt) })}` };
   // Refused (the page was touched meanwhile): nothing else is shown in its place.
   await invoke("show_labels", { session, labels, names: rewards.map((r) => r.name ?? r.text), column }).catch(() => {});
   return true;

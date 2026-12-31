@@ -941,8 +941,12 @@ export const RU: Record<string, string> = {
   "Set {n} in use: swap": "Используется набор {n}: сменить",
   "Both sets count": "Учитываются оба набора",
   "Highlight the most expensive line": "Выделять самую дорогую строку",
+  "Background of the prices": "Фон цен",
+  "Of the column beside the Runeshape window. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "Фон столбца рядом с окном рунотворческих узоров. Он так же прозрачен, как оверлей. Если цвет не выбран, используется фон темы.",
+  "Your theme's background": "Фон темы",
+  "The column of prices: from an idea and code by Crystilac.": "Столбец цен: по идее и коду Crystilac.",
   "Colour of the highlight": "Цвет выделения",
-  "Its price label is drawn in this colour, so the best reward of a list (tome, stash tab…) shows at a glance.":
+  "Its price is drawn in this colour, so the best reward of a list (tome, stash tab…) shows at a glance.":
     "Её цена выводится этим цветом, чтобы лучшая награда списка (том, вкладка тайника…) была видна сразу.",
   "Rarity searched at first (it can be changed in the price check)":
     "Редкость в начале поиска (её можно сменить в проверке цены)",
@@ -1356,8 +1360,8 @@ export const RU: Record<string, string> = {
   "Colours on the game's tooltip": "Цвета в описании предмета игры",
   "On by default. Turn it off, or change its colours, its tiers and its delay, in Options → Item check.": "Включено по умолчанию. Отключить или изменить цвета, тиры и задержку можно в «Настройки → Проверка предмета».",
   "Read the screen ({key})": "Прочитать экран ({key})",
-  "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune beside its line, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
-    "Для того, что нельзя скопировать. У Колодца душ: тир каждого варианта для предмета, показанного на экране. В томе рунотворческих узоров: цена каждой руны рядом с её строкой, пока вы не нажмёте клавишу, не щёлкнете или не прокрутите (не дольше 10 секунд). LazyPoe2 читает экран распознаванием текста Windows, только когда вы нажимаете клавишу, и ничего не отправляет в игру. Если функция выключена, клавиша возвращается игре.",
+  "For what can't be copied. On the Well of Souls: the tier of each option, for the item shown on screen. On the Runeshape tome: the price of each rune in a column beside the window, until you press a key, click or scroll (10 seconds at most). LazyPoe2 reads the screen with Windows' text recognition only when you press the key, and sends nothing to the game. Turned off, the key goes back to the game.":
+    "Для того, что нельзя скопировать. У Колодца душ: тир каждого варианта для предмета, показанного на экране. В томе рунотворческих узоров: цена каждой руны в столбце рядом с окном, пока вы не нажмёте клавишу, не щёлкнете или не прокрутите (не дольше 10 секунд). LazyPoe2 читает экран распознаванием текста Windows, только когда вы нажимаете клавишу, и ничего не отправляет в игру. Если функция выключена, клавиша возвращается игре.",
   "Read the screen (experimental)": "Чтение экрана (экспериментально)",
   "For what can't be copied: the tiers of the Well of Souls' options, the prices of the Runeshape tome's runes. Nothing is sent to the game. Turn it on or off in Options → Experimental.":
     "Для того, что нельзя скопировать: тиры вариантов Колодца душ, цены рун в томе рунотворческих узоров. В игру ничего не отправляется. Включается и выключается в «Настройки → Экспериментально».",
@@ -1483,8 +1487,8 @@ export const RU: Record<string, string> = {
     "Настройки → Профили билдов: один профиль на персонажа, у каждого свои отметки карт и правила тиров.",
   "Options → Backup: export your settings, or only your profiles to share them with a friend. Your account name and supporter code are left out unless you choose otherwise.":
     "Настройки → Резервная копия: экспортируйте настройки или только профили, чтобы поделиться ими с другом. Имя аккаунта и код поддержки не включаются, если вы не выберете иное.",
-  "Runeshape tome: open it and press {key}: each reward's price shows beside its line. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.":
-    "Том рунотворческих узоров: откройте его и нажмите {key}: цена каждой награды появится рядом с её строкой. Цены исчезают, как только вы нажмёте клавишу, щёлкнете или прокрутите, и не позднее чем через 10 секунд. Нажмите {key} ещё раз, чтобы прочитать страницу снова.",
+  "Runeshape tome: open it and press {key}: each reward's price shows in a column beside the window. The prices go as soon as you press a key, click or scroll, and after 10 seconds at most. Press {key} again to read the page again.":
+    "Том рунотворческих узоров: откройте его и нажмите {key}: цена каждой награды появится в столбце рядом с окном. Цены исчезают, как только вы нажмёте клавишу, щёлкнете или прокрутите, и не позднее чем через 10 секунд. Нажмите {key} ещё раз, чтобы прочитать страницу снова.",
   "Currency tab: open it and press {key}: the price of each stack shows in its cell, the tab's total above, for the tab's own slots (not the free ones at the bottom). “?” is an amount that can't be read for certain, “–” a currency without a price: neither is in the total.":
     "Вкладка валюты: откройте её и нажмите {key}: цена каждой стопки появится в её ячейке, а сумма вкладки — выше; считаются собственные ячейки вкладки (не свободные внизу). «?» — количество, которое не удаётся прочитать точно, «–» — валюта без цены: они не входят в сумму.",
   "Well of Souls: hover the item so that its name shows, then press {key}: each option's tier shows. If the item isn't recognised, hover it and press {mod}, then press {key} again.":
