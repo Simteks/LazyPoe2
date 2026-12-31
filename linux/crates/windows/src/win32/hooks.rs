@@ -3,7 +3,10 @@
 
 use std::sync::OnceLock;
 
-use lazypoe2_platform::hooks::{self, Input};
+use lazypoe2_platform::{
+    cursor_pos,
+    hooks::{self, Input},
+};
 
 use super::foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use super::number;
@@ -98,7 +101,9 @@ fn on_mouse(input: Input) -> bool {
         },
         Input::Key { .. } => return false,
     };
-    call(&MOUSE, message, &MSLLHOOKSTRUCT { mouseData, ..Default::default() })
+    // Asked for the left button only, the one upstream looks at the place of.
+    let (x, y) = if message == WM_LBUTTONDOWN { cursor_pos() } else { (0, 0) };
+    call(&MOUSE, message, &MSLLHOOKSTRUCT { pt: POINT { x, y }, mouseData, ..Default::default() })
 }
 
 pub unsafe fn SetWindowsHookExW(kind: WINDOWS_HOOK_ID, hook: HOOKPROC, _: Option<isize>, _: u32) -> Result<HHOOK> {

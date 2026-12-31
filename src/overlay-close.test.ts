@@ -36,7 +36,7 @@ describe("overlay close button", () => {
   });
 
   it("leaves room for the title in a narrow overlay", () => {
-    expect(overlayView).toContain("width: clamp(20px, 5.4vw, 28px)");
+    expect(overlayView).toContain("--icon: clamp(20px, calc(var(--wide) * 0.054), 28px)");
     expect(overlayView).toMatch(/\.tabs \{ display: flex; flex-wrap: wrap;/);
     expect(overlayView).toContain(".panel :deep(h2) { overflow-wrap: break-word; }");
   });

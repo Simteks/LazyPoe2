@@ -82,12 +82,18 @@ const props = defineProps<{
   ownLevels?: { min: number | null; max?: number | null; label: string; color?: string; listing?: string }[];
   /** Verdicts the listings are coloured by (undefined: not coloured). */
   scoreLevels?: { min: number | null; max?: number | null; label: string; color?: string; listing?: string }[];
+  /** The column beside the filters, where the prices go (none: under the filters). */
+  pricesTo?: HTMLElement | null;
+  /** Where the prices go isn't decided yet: they aren't shown under the filters for a moment first. */
+  waiting?: boolean;
 }>();
 const emit = defineEmits<{ back: [];
   /** Advanced Crafting, on the same item. */
   craft: [];
   /** Advanced Trading, from this search as it is ticked now. */
-  advanced: [start: ItemStart]; layout: []; frame: [colours: { grade?: string; score?: string } | null] }>();
+  advanced: [start: ItemStart];
+  /** Prices, or why there are none, came: when their search began (null: the listings only changed order). */
+  prices: [since: number | null]; layout: []; frame: [colours: { grade?: string; score?: string } | null] }>();
 
 // This item's own gear score and verdict, and its colours for the title bar or border, as in the
 // item view.
@@ -293,8 +299,8 @@ const limits = computed(() => (results.value && !results.value.total ? activeFil
 const stateLimit = computed(() => {
   const asked = limits.value.length && results.value ? searchFromQuery(JSON.parse(results.value.query)).filters.misc_filters?.corrupted?.option : undefined;
   return asked === "true"
-    ? "“Corrupted” is on “Yes”: uncorrupted items were left out. Choose “With or without” above, then press Search prices."
-    : asked === "false" ? "“Corrupted” is on “No”: corrupted items were left out. Choose “With or without” above, then press Search prices." : "";
+    ? "“Corrupted” is on “Yes”: uncorrupted items were left out. Choose “With or without” in its list, then press Search prices."
+    : asked === "false" ? "“Corrupted” is on “No”: corrupted items were left out. Choose “With or without” in its list, then press Search prices." : "";
 });
 /** The listing type of the search shown. */
 const searchedType = computed<string>(() => (results.value ? JSON.parse(results.value.query).query.status.option : opts.value.saleType));
@@ -314,12 +320,17 @@ const quoted = computed(() => (props.priceUnits ? quotedGem(props.item, props.le
 const noPrice = computed(() => !!props.item.gem && !!props.priceUnits && !loading.value && (!!priceError.value || results.value?.total === 0));
 const local = (english: string) => tradeTexts()?.text(english) ?? english;
 
-defineExpose({ search });
+/** Prices, or why there are none. */
+const priced = computed(() => !!results.value || !!priceError.value);
+defineExpose({ search, priced });
+let searchedAt: number | null = null;
+const arrived = () => nextTick(() => (priced.value ? emit("prices", searchedAt) : emit("layout")));
 /** An item whose base and kind are unknown, or no league yet: says so, and no search is sent. */
 function refused(): boolean {
   if (found.value.searchable && props.league) return false;
   priceError.value = t(found.value.searchable ? LEAGUE_UNKNOWN : UNKNOWN_BASE);
-  nextTick(() => emit("layout"));
+  searchedAt = performance.now();
+  arrived();
   return true;
 }
 /** Opens the search on the trade site, in the browser. */
@@ -375,7 +386,7 @@ async function fetchMore() {
     if (results.value === r) priceError.value = errorText(e);
   } finally {
     if (results.value === r) loading.value = false;
-    nextTick(() => emit("layout"));
+    arrived();
   }
 }
 
@@ -386,6 +397,7 @@ const fromClick = ref(false);
 /** `fresh`: sent even if the same search was just answered (the Refresh button). */
 async function searchPrices(fresh = false, sort: ListingSort = listingSort.value, clicked = false) {
   if (refused()) return;
+  searchedAt = clicked ? null : performance.now();
   const query = withSort(currentQuery(), sort);
   const currency = priceCurrency.value;
   const exclusions=[...excludedCurrencies.value];
@@ -410,7 +422,7 @@ async function searchPrices(fresh = false, sort: ListingSort = listingSort.value
     },
     { loading: (value) => { loading.value = value; }, error: (error) => { priceError.value = error ? errorText(error) : ""; } },
   );
-  nextTick(() => emit("layout"));
+  arrived();
 }
 /** A line of an opened listing clicked: highest first, lowest first, then by price again. One search
  *  at a time; an order answered in the last 2 minutes is shown again without a request. */
@@ -424,7 +436,8 @@ function sortListings(key: string | null) {
     listingSort.value = sort;
     fromClick.value = true;
     results.value = kept;
-    nextTick(() => emit("layout"));
+    searchedAt = null;
+    arrived();
   } else searchPrices(false, sort, true);
 }
 /** The unidentified item's own prices, kept while a possible unique's are shown: going back sends nothing. */
@@ -440,7 +453,8 @@ function showUnique(u?: PossibleUnique) {
     results.value = ownResults;
     listingSort.value = ownResults.sort;
     fromClick.value = false;
-    nextTick(() => emit("layout"));
+    searchedAt = performance.now();
+    arrived();
   } else {
     listingSort.value = null;
     searchPrices(false, null);
@@ -679,7 +693,10 @@ watch([found, () => props.league], () => {
       <button @click="emit('back')">{{ t("Back to the mods") }}</button>
     </footer>
 
-    <section v-if="results || priceError" class="prices">
+    <!-- Beside the filters when the game has the room for it (OverlayView), else under them. -->
+    <Teleport :to="pricesTo" :disabled="!pricesTo">
+    <section v-if="priced || pricesTo" v-show="!waiting" class="prices">
+      <p v-if="!priced && loading" class="total" role="status">{{ t("Searching…") }}</p>
       <LoginNote v-if="!isHeavy(priceError)" :busy="loading" @again="searchPrices(true)" />
       <TradeError v-if="priceError" :key="priceError" :error="priceError" @site="search" />
       <template v-if="results">
@@ -694,12 +711,12 @@ watch([found, () => props.league], () => {
         <p v-if="item.unidentified && !results.total" class="none-listed">{{ results.unique ? t("No identified copy of this unique is listed with these filters. Remove a filter, or choose another listing type in Options → Price check.") : t(NO_UNIDENTIFIED) }}</p>
         <div v-if="limits.length" class="none-listed limits">
           <template v-if="!item.unidentified && !loosenable.length">
-            <p>{{ searchedType === "any" ? t("No listing matches this item, and no filter above would find more.") : t("No {type} listing matches this item, and no filter above would find more.", { type: t(SALE_TYPES.find((s) => s.id === searchedType)?.label ?? "") }) }}</p>
+            <p>{{ searchedType === "any" ? t("No listing matches this item, and changing the filters would find no more.") : t("No {type} listing matches this item, and changing the filters would find no more.", { type: t(SALE_TYPES.find((s) => s.id === searchedType)?.label ?? "") }) }}</p>
             <p v-if="searchedType !== 'any'">{{ t("Another listing type may find sellers: Options → Price check.") }}</p>
             <p v-if="item.gem && (item.gem.level || item.quality)">{{ t("Advanced Trading can look for other levels, qualities and sockets of this gem.") }}</p>
-            <p v-if="quoted">{{ t("This gem is traded at the game's Currency Exchange, which the trade site doesn't list. The poe.ninja price above comes from there.") }}</p>
+            <p v-if="quoted">{{ t("This gem is traded at the game's Currency Exchange, which the trade site doesn't list. The poe.ninja price shown comes from there.") }}</p>
           </template>
-          <p v-else-if="!item.unidentified">{{ t("No listing passes all of these filters together. Untick or lower one above, then press Search prices.") }}</p>
+          <p v-else-if="!item.unidentified">{{ t("No listing passes all of these filters together. Untick or lower one, then press Search prices.") }}</p>
           <p v-if="stateLimit" class="state-limit">{{ t(stateLimit) }}</p>
           <ul>
             <li v-for="a in limits" :key="a.key">{{ a.stat ? local(a.stat).split("\n")[0] : t(a.label) }} <b v-if="a.value">{{ a.names ? a.names.map(local).join(" ") : t(a.value) }}</b></li>
@@ -726,6 +743,7 @@ watch([found, () => props.league], () => {
         />
       </template>
     </section>
+    </Teleport>
   </section>
 </template>
 

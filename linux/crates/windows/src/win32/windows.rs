@@ -30,9 +30,11 @@ pub const SW_HIDE: SHOW_WINDOW_CMD = SHOW_WINDOW_CMD(0);
 pub const SW_SHOWNOACTIVATE: SHOW_WINDOW_CMD = SHOW_WINDOW_CMD(4);
 pub const SWP_NOSIZE: SET_WINDOW_POS_FLAGS = SET_WINDOW_POS_FLAGS(1);
 pub const SWP_NOMOVE: SET_WINDOW_POS_FLAGS = SET_WINDOW_POS_FLAGS(2);
+pub const SWP_NOZORDER: SET_WINDOW_POS_FLAGS = SET_WINDOW_POS_FLAGS(4);
 pub const SWP_NOACTIVATE: SET_WINDOW_POS_FLAGS = SET_WINDOW_POS_FLAGS(0x10);
 pub const HWND_TOPMOST: HWND = HWND(-1isize as _);
 pub const WDA_EXCLUDEFROMCAPTURE: WINDOW_DISPLAY_AFFINITY = WINDOW_DISPLAY_AFFINITY(0x11);
+pub const GA_ROOT: GET_ANCESTOR_FLAGS = GET_ANCESTOR_FLAGS(2);
 pub const GA_ROOTOWNER: GET_ANCESTOR_FLAGS = GET_ANCESTOR_FLAGS(3);
 pub const LWA_ALPHA: LAYERED_WINDOW_ATTRIBUTES_FLAGS = LAYERED_WINDOW_ATTRIBUTES_FLAGS(2);
 
@@ -56,9 +58,9 @@ pub unsafe fn SetForegroundWindow(window: HWND) -> BOOL {
     own::activate(window.id()).into()
 }
 
-/// One of LazyPoe2's windows over the game, or none: upstream only asks whether it is one of those.
+/// One of LazyPoe2's windows over the game, the game itself while it is in front, or none.
 pub unsafe fn WindowFromPoint(point: POINT) -> HWND {
-    HWND(own::over_game_at(point.x, point.y) as _)
+    HWND(own::at(point.x, point.y) as _)
 }
 
 /// Nothing here is a dialog of another window; those of LazyPoe2 are known by their process.
@@ -144,16 +146,22 @@ pub unsafe fn ShowWindow(window: HWND, how: SHOW_WINDOW_CMD) -> BOOL {
     was.into()
 }
 
-/// Only used to put a window above the others, which showing it already did.
+/// Moves and resizes one of LazyPoe2's windows. Above the others, showing it already put it.
 pub unsafe fn SetWindowPos(
-    _window: HWND,
+    window: HWND,
     _after: Option<HWND>,
-    _x: i32,
-    _y: i32,
-    _width: i32,
-    _height: i32,
-    _: SET_WINDOW_POS_FLAGS,
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+    flags: SET_WINDOW_POS_FLAGS,
 ) -> Result<()> {
+    if flags.0 & SWP_NOSIZE.0 == 0 {
+        own::resize(window.id(), width.max(1) as u32, height.max(1) as u32).map_err(Error::new)?;
+    }
+    if flags.0 & SWP_NOMOVE.0 == 0 {
+        own::place(window.id(), x, y).map_err(Error::new)?;
+    }
     Ok(())
 }
 

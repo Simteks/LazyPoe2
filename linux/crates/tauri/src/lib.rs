@@ -119,17 +119,22 @@ impl WebviewWindow {
                 .map(|b| Monitor {
                     position: PhysicalPosition::new(b.left, b.top),
                     size: PhysicalSize::new((b.right - b.left) as u32, (b.bottom - b.top) as u32),
+                    scale: 1.0,
                 })
                 .collect());
         }
         let monitors = self.window.available_monitors()?;
-        Ok(monitors.iter().map(|m| Monitor { position: *m.position(), size: *m.size() }).collect())
+        Ok(monitors
+            .iter()
+            .map(|m| Monitor { position: *m.position(), size: *m.size(), scale: m.scale_factor() })
+            .collect())
     }
 }
 
 pub struct Monitor {
     position: PhysicalPosition<i32>,
     size: PhysicalSize<u32>,
+    scale: f64,
 }
 
 impl Monitor {
@@ -138,6 +143,9 @@ impl Monitor {
     }
     pub fn size(&self) -> &PhysicalSize<u32> {
         &self.size
+    }
+    pub fn scale_factor(&self) -> f64 {
+        self.scale
     }
 }
 
