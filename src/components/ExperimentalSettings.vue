@@ -98,7 +98,7 @@ onUnmounted(() => unlisten?.());
         />
         <button v-if="chosenColumnColor(settings.screenReadColumnColor)" type="button" class="small" :disabled="!settings.screenRead" @click="setBest({ screenReadColumnColor: '' })">{{ t("Your theme's background") }}</button>
       </p>
-      <p class="help">{{ t("Of the column beside the Runeshape window. It is as see-through as the overlay. Without a colour of your own, it is your theme's.") }}</p>
+      <p class="help">{{ t("Of the column beside the Runeshape window, and of the tiers' at the Well of Souls. It is as see-through as the overlay. Without a colour of your own, it is your theme's.") }}</p>
       <p class="help">{{ t("The column of prices: from an idea and code by Crystilac.") }}</p>
     </div>
   </section>

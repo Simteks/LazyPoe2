@@ -3,7 +3,7 @@ import modData from "../data/mod-data.json";
 import type { ModData } from "./possible-mods";
 import { readTiers } from "./screen-families";
 import type { ScreenLine } from "./screen-read";
-import { besideOptions, offered, wellOptions, wellTiers } from "./well-options";
+import { inTheWay, offered, wellOpen, wellOptions, wellTiers } from "./well-options";
 
 const data = modData as unknown as ModData;
 /** Positions of a game 2160 px high, brought to one `height` px high. */
@@ -40,7 +40,9 @@ it.each([1080, 1440, 2160])("finds the options and the space between them in a g
   const { left, right, row, top, bottom, more } = wellOptions(found)!;
   const at = (n: number) => (n * height) / 2160;
   expect(Math.abs(row - at(161))).toBeLessThanOrEqual(2);
-  expect([left, right]).toEqual(besideOptions(found));
+  // The window's sides, its roots included: 3.2 spaces for its frame, on real captures.
+  expect(Math.abs((left + right) / 2 - at(646))).toBeLessThanOrEqual(3);
+  expect(Math.abs(right - at(646) - 3.5 * row)).toBeLessThanOrEqual(2);
   // The modifier of two lines is in the middle of its row.
   expect(Math.abs((top + bottom) / 2 - at(1179))).toBeLessThanOrEqual(2);
   expect(more).toBe(1);
@@ -86,4 +88,40 @@ it("gives no tier that only a misread number has, when the item isn't known", ()
   const found = offered(readTiers(null, OPTIONS, data).matches, OPTIONS);
   const { options } = wellTiers(null, OPTIONS, found, { reads: [lost, OPTIONS, OPTIONS], area: AREA, side: 0 }, data);
   expect(options.map((m) => m.rank)).toEqual([undefined, undefined, 1]);
+});
+
+it("doesn't trust one read alone that makes two lines of what the others read as one", () => {
+  // Its first line is another number: nothing says which is right.
+  const alone = [EVASION, FLAT, { ...HYBRID[0]!, text: "42% INCREASED EVASION RATING" }, HYBRID[1]!];
+  const lost = [EVASION, FLAT, HYBRID[0]!];
+  expect(shown(lost, lost, lost, alone).tiers[2]).toBe("T?/? 1");
+  // The same first line: the others lost the second one.
+  expect(shown(lost, lost, lost, OPTIONS).tiers).toEqual(ALL);
+});
+
+it("only takes for the Well what is known to be it", () => {
+  const found = (lines: ScreenLine[]) => { const all = offered(readTiers(null, lines, data).matches, lines); return wellOpen(lines, all, 161); };
+  // Two or three modifiers centred well apart: any other window.
+  expect(found(OPTIONS)).toBe(false);
+  expect(found([...OPTIONS, line("CONFIRM", 100, 1490, 130)])).toBe(false);
+  expect(found([...OPTIONS, line("CONFIRM", 580, 1490, 130)])).toBe(true);
+  expect(found([...OPTIONS, line("CONFIRMER", 580, 1490, 130)])).toBe(true);
+  expect(found([line("THE WELL OF SOULS", 480, 300, 330), ...OPTIONS])).toBe(true);
+  expect(found([...TOOLTIP, ...OPTIONS])).toBe(true);
+});
+
+it("goes to the other side when the item's description is past the window", () => {
+  /** The window `x` further right, what is beside it given from there. */
+  const right = (lines: ScreenLine[], x = 0) => {
+    const all = lines.map((l) => ({ ...l, x: l.x + x }));
+    const of = wellOptions(offered(readTiers(null, all, data).matches, all))!;
+    return inTheWay(all, of, of.right);
+  };
+  const text = (x: number, y: number) => line("Grants a skill that fires a volley", x, y, 700);
+  expect(right([...OPTIONS, text(1300, 1100)], 600)).toBe(true);
+  // Above the column, or nothing on that side: past the window.
+  expect(right([...OPTIONS, text(1300, 500)], 600)).toBe(false);
+  // No room before the window, or a text there too.
+  expect(right([...OPTIONS, text(1300, 1100)])).toBe(false);
+  expect(right([...OPTIONS, text(1300, 1100), text(-720, 1100)], 600)).toBe(false);
 });

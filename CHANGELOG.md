@@ -25,6 +25,13 @@
 - The list is read a second time to check the first read, and twice more only when the two differ. That adds 0.02 to 0.06 s on saved pictures of the window, up to 0.8 s in 4K when they differ, and nothing on any other page.
 - Checked on saved pictures of the window at 1440p and 4K; at 1080p, only on pictures made smaller. Not tried in the game itself yet.
 
+**Well of Souls: the tiers in a column beside the window** (idea and first code by Crystilac)
+
+- With **Alt + B**, each option's tier and roll are in a column past the window, level with it, with the item's name above, or what to do when it isn't known. The best tier stands out. Same theme, opacity and background as the column of prices.
+- The options are read a second time from the same picture, and twice more only when needed: 0.03 to 0.04 s more on saved pictures. That picture stays in memory for 3 seconds at most and is never saved.
+- When a description is in the way, the column goes to the other side. Another screen's list of modifiers, or a second read that fails, keeps the labels beside each line. Heart of the Well keeps its own window.
+- Checked on saved pictures at 1440p; at 1080p and 4K, only on resized ones. Not tried in the game itself yet.
+
 **Runeshape Combinations: the price of a gem, on a click**
 
 - With **Alt + B**, a gem poe.ninja has no price for ("Skill Level 20: Skyfall", "Support: Healing Runes"…) now has a **See the price** button instead of "no economy quote". One click makes one search on the trade site, for that gem at the level of its line, within the same limits as the price check. Nothing is searched without a click. A gem poe.ninja quotes keeps its price.

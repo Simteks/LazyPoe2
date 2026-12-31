@@ -761,7 +761,7 @@ export const ES: Record<string, string> = {
   "Both sets count": "Cuentan ambos conjuntos",
   "Highlight the most expensive line": "Resaltar la línea más cara",
   "Background of the prices": "Fondo de los precios",
-  "Of the column beside the Runeshape window. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "El de la columna junto a la ventana Runeshape. Es tan transparente como el overlay. Sin un color propio, es el de su tema.",
+  "Of the column beside the Runeshape window, and of the tiers' at the Well of Souls. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "El de la columna junto a la ventana Runeshape, y el de la columna de grados en el Pozo de las almas. Es tan transparente como el overlay. Sin un color propio, es el de su tema.",
   "Your theme's background": "Fondo de su tema",
   "The column of prices: from an idea and code by Crystilac.": "La columna de precios: a partir de una idea y código de Crystilac.",
   "Colour of the highlight": "Color del resaltado",

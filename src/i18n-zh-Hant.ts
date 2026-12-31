@@ -856,7 +856,7 @@ export const ZH_HANT: Record<string, string> = {
   "Both sets count": "兩套都計入",
   "Highlight the most expensive line": "醒目顯示最貴的一行",
   "Background of the prices": "價格的背景",
-  "Of the column beside the Runeshape window. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "符文塑形視窗旁欄位的背景。透明度與疊加視窗相同。未選擇顏色時，使用您主題的背景。",
+  "Of the column beside the Runeshape window, and of the tiers' at the Well of Souls. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "符文塑形視窗旁欄位，以及靈魂之井階層欄位的背景。透明度與疊加視窗相同。未選擇顏色時，使用您主題的背景。",
   "Your theme's background": "主題的背景",
   "The column of prices: from an idea and code by Crystilac.": "價格欄位：來自 Crystilac 的構想與程式碼。",
   "Colour of the highlight": "醒目顯示的顏色",

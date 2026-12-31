@@ -195,6 +195,9 @@ pub struct Column {
     pub x: i32,
     /// Where it must end when the game has no room there: before the lines it is about.
     pub left: i32,
+    /// Something is in the way past the window: it goes before it.
+    #[serde(default)]
+    pub before: bool,
     /// From one line to the next.
     pub row: i32,
     /// The height of its letters; 0: from the space between two lines.

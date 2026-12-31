@@ -81,7 +81,7 @@ it("puts the tiers in a column past the window, level with the options, the best
   expect(labels.map((l) => [l.text, l.detail, l.best])).toEqual([["T6/7", "roll 100%", false], ["T1/7", "roll 21%", true], ["T1/6", "roll 67%", true]]);
   expect(labels.every((l) => l.x === 1220)).toBe(true);
   expect(labels.map((l) => Math.round(l.y + l.height / 2))).toEqual([1017, 1179, 1340]);
-  expect(column).toEqual({ x: 1220, left: 86, row: 161, size: 31, title: "Cavalry Boots", note: "Tiers", tag: "Experimental", tagBelow: true });
+  expect(column).toEqual({ x: 1220, left: 82, before: false, row: 161, size: 31, title: "Cavalry Boots", note: "Tiers", tag: "Experimental", tagBelow: true });
 });
 
 it.each([
@@ -90,7 +90,7 @@ it.each([
   ["zh-Hant", "無法辨識物品", "請將游標移到物品上並按 Alt + V，再按一次 Alt + B。"],
 ])("says what to do in the header when the item isn't known: %s", async (code, title, note) => {
   chosen = code;
-  const { labels, column } = await read(OPTIONS);
+  const { labels, column } = await read([...OPTIONS, line("CONFIRM", 580, 1490, 130)]);
   expect(labels.map((l) => l.text)).toEqual(["T?", "T?", "T1/6"]);
   expect(labels.some((l) => l.best)).toBe(false);
   expect(column).toMatchObject({ title, note, tag: "" });

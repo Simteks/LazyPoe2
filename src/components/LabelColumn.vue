@@ -11,6 +11,8 @@ export interface Column {
   /** Where it must end when there is no room past the window: before what it is about. */
   left: number;
   row: number;
+  /** Something is in the way past the window: it goes before it. */
+  before?: boolean;
   /** The height of its letters; from the space between two lines when left out. */
   size?: number;
   title: string;
@@ -68,7 +70,7 @@ const place = computed(() => {
   const { x, left, top, height } = size.value;
   const room = window.innerWidth - x - 2;
   // Beside the window, smaller if the game ends close to it; else before the rewards: never over them.
-  const beside = !width.value || room >= width.value * SMALLEST || room >= left;
+  const beside = !width.value || (!props.column.before && (room >= width.value * SMALLEST || room >= left));
   const scale = width.value ? Math.max(0.3, Math.min(1, (beside ? room : left) / width.value)) : 1;
   const letter = size.value.letter * scale;
   return {

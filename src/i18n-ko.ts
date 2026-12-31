@@ -874,7 +874,7 @@ export const KO: Record<string, string> = {
   "Both sets count": "두 세트 모두 계산",
   "Highlight the most expensive line": "가장 비싼 줄 강조",
   "Background of the prices": "가격 배경",
-  "Of the column beside the Runeshape window. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "Runeshape 창 옆에 있는 열의 배경입니다. 오버레이와 같은 정도로 투명합니다. 색을 고르지 않으면 테마의 배경을 사용합니다.",
+  "Of the column beside the Runeshape window, and of the tiers' at the Well of Souls. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "Runeshape 창 옆의 열과 영혼의 우물의 등급 열의 배경입니다. 오버레이와 같은 정도로 투명합니다. 색을 고르지 않으면 테마의 배경을 사용합니다.",
   "Your theme's background": "테마의 배경",
   "The column of prices: from an idea and code by Crystilac.": "가격 열: Crystilac의 아이디어와 코드를 바탕으로 했습니다.",
   "Colour of the highlight": "강조 색상",

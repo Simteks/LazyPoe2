@@ -943,7 +943,7 @@ export const RU: Record<string, string> = {
   "Both sets count": "Учитываются оба набора",
   "Highlight the most expensive line": "Выделять самую дорогую строку",
   "Background of the prices": "Фон цен",
-  "Of the column beside the Runeshape window. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "Фон столбца рядом с окном рунотворческих узоров. Он так же прозрачен, как оверлей. Если цвет не выбран, используется фон темы.",
+  "Of the column beside the Runeshape window, and of the tiers' at the Well of Souls. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "Фон столбца рядом с окном рунотворческих узоров и столбца тиров у Колодца душ. Он так же прозрачен, как оверлей. Если цвет не выбран, используется фон темы.",
   "Your theme's background": "Фон темы",
   "The column of prices: from an idea and code by Crystilac.": "Столбец цен: по идее и коду Crystilac.",
   "Colour of the highlight": "Цвет выделения",

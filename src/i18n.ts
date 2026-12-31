@@ -303,7 +303,7 @@ const FR: Record<string, string> = {
   "Total: {price}": "Total : {price}",
   "Highlight the most expensive line": "Mettre en valeur la ligne la plus chère",
   "Background of the prices": "Fond des prix",
-  "Of the column beside the Runeshape window. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "Celui de la colonne à côté de la fenêtre Runeshape. Il est aussi transparent que l'overlay. Sans couleur choisie, c'est celui de votre thème.",
+  "Of the column beside the Runeshape window, and of the tiers' at the Well of Souls. It is as see-through as the overlay. Without a colour of your own, it is your theme's.": "Celui de la colonne à côté de la fenêtre Runeshape, et de celle des tiers au Puits des âmes. Il est aussi transparent que l'overlay. Sans couleur choisie, c'est celui de votre thème.",
   "Your theme's background": "Fond de votre thème",
   "The column of prices: from an idea and code by Crystilac.": "Colonne des prix : d'après une idée et du code de Crystilac.",
   "Colour of the highlight": "Couleur de la mise en valeur",

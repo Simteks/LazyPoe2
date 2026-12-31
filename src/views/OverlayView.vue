@@ -31,9 +31,8 @@ import { readCurrency } from "../wealth/reader";
 import { shortPrice, stashLabels, type Stash } from "../wealth/stash-labels";
 import { knownGem, type GemAsk } from "../item/gem-asking-price";
 import { gemReward, noteAnchor, rewardRows, unpricedRewards, type ScreenLine } from "../item/screen-read";
-import { onWellScreen, wellNotes } from "../item/screen-base";
 import { hasModPool, readTiers, screenItem, type TierMatch } from "../item/screen-families";
-import { besideOptions, offered, wellOptions, wellTiers, type WellRead } from "../item/well-options";
+import { besideOptions, inTheWay, offered, wellOpen, wellOptions, wellTiers, type WellRead } from "../item/well-options";
 import { matchPriced } from "../item/screen-language";
 import { columnHeader, screenMessage } from "../screen-message";
 import MarketView from "../components/MarketView.vue";
@@ -893,13 +892,11 @@ async function showPriceLabels(lines: ScreenLine[], again = false, session?: num
  * over the window, so it can still be read when the OCR fails. False when they aren't the Well's: another list.
  */
 async function showTierColumn(lines: ScreenLine[], found: TierMatch[], session: number): Promise<boolean> {
-  const options = wellOptions(found);
-  if (!options) return false;
+  const options = wellOptions(found, lines);
+  if (!options || !wellOpen(lines, found, options.row)) return false;
   const again = await invoke<WellRead | null>("well_options", { session, options }).catch(() => null);
   if (!again) return false;
   const { target, options: tiers, row } = wellTiers(tierItem.value, lines, found, again, modData);
-  // One line alone could be anywhere, unless the Well is known to be open.
-  if (tiers.length < 2 && !wellNotes(lines).length && !onWellScreen(lines)) return false;
   const ranks = tiers.flatMap((m) => m.rank ?? []);
   const { height } = options;
   const labels = tiers.map((m) => ({
@@ -909,7 +906,7 @@ async function showTierColumn(lines: ScreenLine[], found: TierMatch[], session: 
     muted: !m.rank,
     best: ranks.length > 1 && m.rank === Math.min(...ranks),
   }));
-  const column = { x: again.side, left: options.left, row, size: Math.round(height * 1.12), ...columnHeader(target, tiers, settings.value) };
+  const column = { x: again.side, left: options.left, before: inTheWay(lines, options, again.side), row, size: Math.round(height * 1.12), ...columnHeader(target, tiers, settings.value) };
   // Refused (the page was touched meanwhile): nothing else is shown in its place.
   await invoke("show_labels", { session, labels, names: tiers.map((m) => m.text), column }).catch(() => {});
   return true;

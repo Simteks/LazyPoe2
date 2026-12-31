@@ -5,7 +5,7 @@
  */
 import type { ParsedItem } from "./parser";
 import type { ModData } from "./possible-mods";
-import { inTooltip, wellNotes } from "./screen-base";
+import { inTooltip, namedOnScreen, onWellScreen, wellNotes } from "./screen-base";
 import { readTiers, type ScreenTarget, type TierMatch } from "./screen-families";
 import type { ScreenLine } from "./screen-read";
 
@@ -14,8 +14,10 @@ export interface WellOptions {
   /** The sides the window usually has around them. */
   left: number;
   right: number;
-  /** Where their longest text ends. */
-  text: number;
+  /** The three are there. */
+  all: boolean;
+  /** Their lines as first read: a second read that says the same is enough. */
+  texts: string[];
   /** The first one's top and the last one's bottom, each taken as one line in the middle of its row. */
   top: number;
   bottom: number;
@@ -43,6 +45,10 @@ const APART = 3;
 const MISSED = 8;
 /** The space between two options, in heights of a line, when only one was read. */
 const USUAL_ROW = 5;
+/** From the middle of the options to the side of their window, its roots included, in spaces between two options:
+ *  its frame ends at 3.2 in the four captures known. */
+const SIDE = 3.5;
+const CONFIRM = ["Confirm", "Confirmer", "Confirmar"];
 
 const middle = (m: TierMatch) => (m.y + m.bottom) / 2;
 const centre = (m: { x: number; width: number }) => m.x + m.width / 2;
@@ -71,23 +77,41 @@ function rowOf(options: TierMatch[], height: number): number {
   return least > MISSED * height ? least / 2 : least;
 }
 
+/** The Well of Souls is what is on screen: its title, the note of its item, or its button under the options. */
+export function wellOpen(lines: ScreenLine[], options: TierMatch[], row: number): boolean {
+  if (onWellScreen(lines) || wellNotes(lines).length) return true;
+  const last = options.reduce((a, b) => (middle(b) > middle(a) ? b : a));
+  return namedOnScreen(lines.filter((l) => l.y > last.bottom && l.y < last.bottom + 2 * row && Math.abs(centre(l) - centre(last)) < row / 2), CONFIRM);
+}
+
 /** Undefined when they aren't laid out as the Well's: one under the other, centred, well apart. */
-export function wellOptions(options: TierMatch[]): WellOptions | undefined {
+export function wellOptions(options: TierMatch[], lines: ScreenLine[] = []): WellOptions | undefined {
   if (!options.length) return undefined;
   const height = median(options.map((m) => m.height));
   const row = rowOf(options, height);
   if (row < APART * height || options.some((m) => Math.abs(centre(m) - centre(options[0]!)) > 3 * height)) return undefined;
   const middles = options.map(middle);
-  const [left, right] = besideOptions(options);
+  const across = median(options.map(centre));
   return {
-    left, right,
-    text: Math.max(...options.map((m) => m.x + m.width)),
+    left: Math.round(across - SIDE * row),
+    right: Math.round(across + SIDE * row),
+    all: options.length === OFFERED,
+    texts: lines.filter((l) => options.some((m) => l.y >= m.y - height / 2 && l.y < m.bottom && Math.abs(centre(l) - centre(m)) < row)).map((l) => l.text),
     top: Math.round(Math.min(...middles) - height / 2),
     bottom: Math.round(Math.max(...middles) + height / 2),
     height,
     row: Math.round(row),
     more: Math.max(1, OFFERED - options.length),
   };
+}
+
+/** The column would go over a text on the right of the window (the tooltip of the item under the mouse), and not on its left. */
+export function inTheWay(lines: ScreenLine[], { left, top, bottom, height, row }: WellOptions, side: number): boolean {
+  // As wide as its header may be: a few words, in letters of the options' size.
+  const wide = 15 * height;
+  const over = (from: number, to: number) =>
+    lines.some((l) => /\p{L}{3}/u.test(l.text) && l.x < to && l.x + l.width > from && l.y + l.height > top - row && l.y < bottom + row / 2);
+  return over(side, side + wide) && left >= wide && !over(left - wide, left);
 }
 
 /** What most have; the first of them when as many have another. */
@@ -101,8 +125,12 @@ function most(all: TierMatch[]): TierMatch {
 function agreed(reads: TierMatch[]): TierMatch {
   // A read may lose the second line of a modifier: those that have it are right.
   const tall = (m: TierMatch) => m.bottom - m.y > 1.5 * m.height;
-  const whole = reads.filter(tall);
-  return most(whole.length ? whole : reads);
+  const [whole, short] = [reads.filter(tall), reads.filter((m) => !tall(m))];
+  if (whole.length !== 1 || !short.length) return most(whole.length ? whole : reads);
+  // Only one has it: right when its first line is what the others read. If not, nothing says which: no tier.
+  const plain = (text: string) => text.split("\n")[0]!.toLowerCase().replace(/[^\p{L}\d.]/gu, "");
+  const [one, other] = [whole[0]!, most(short)];
+  return plain(one.text) === plain(other.text) ? one : { ...other, rank: undefined, of: undefined, roll: undefined, unsure: true };
 }
 
 /**
