@@ -91,8 +91,8 @@ export const ZH_HANT: Record<string, string> = {
   "Stained glass": "彩繪玻璃",
   "Stained slate": "彩繪玻璃與石板",
   "Slate and gold": "石板與金",
-  "Choose Stained glass (default), Stained slate (the same colours on dark stone), Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.":
-    "在「選項 > 語言與視窗」中選擇「彩繪玻璃」（預設）、「彩繪玻璃與石板」（相同色彩，深色石材）、「石板與金」（沉穩：深色石材與細金線）、「紫水晶與金」或「極簡」。主題會套用並儲存到所有視窗；畫面筆記的樣式與您選擇的顏色會保留。",
+  "Choose Stained slate (default: coloured glass on dark stone), Stained glass, Slate and gold (sober: dark stone, thin gold lines), Amethyst and gold, or Minimal in Options > Language and window. The theme is saved for all windows; screen note styles and the colours you chose are preserved.":
+    "在「選項 > 語言與視窗」中選擇「彩繪玻璃與石板」（預設：深色石材上的彩色玻璃）、「彩繪玻璃」、「石板與金」（沉穩：深色石材與細金線）、「紫水晶與金」或「極簡」。主題會套用並儲存到所有視窗；畫面筆記的樣式與您選擇的顏色會保留。",
   "Choose English, French, Spanish, Russian, Korean or Traditional Chinese in Options > Language and window. An item copied from a game in one of these languages is read whatever the interface language. Spanish, Russian, Korean and Traditional Chinese are in beta: translated by AI, in languages the developer doesn't speak. Mistakes are likely and some names can stay in English: please report them on GitHub or Discord, with the buttons under the language.":
     "在「選項 > 語言與視窗」中選擇英文、法文、西班牙文、俄文、韓文或繁體中文。從這些語言的遊戲中複製的物品，無論介面語言為何都能讀取。西班牙文、俄文、韓文與繁體中文為測試版：由 AI 翻譯，開發者不會說這些語言。很可能有錯誤，部分名稱也可能仍為英文：請使用語言下方的按鈕，在 GitHub 或 Discord 回報。",
   "Save, edit, delete and copy texts or regex rules exactly. Stored locally on this device.":

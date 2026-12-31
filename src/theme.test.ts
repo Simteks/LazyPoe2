@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 // @ts-expect-error Node-only: the test reads the stylesheets from disk
 import { readFileSync, readdirSync } from "node:fs";
-import { applyStartupTheme, applyTheme, normalizeTheme, THEME_CACHE_KEY, THEMES as NAMES } from "./theme";
+import { applyStartupTheme, applyTheme, normalizeTheme, OLD_THEME_CACHE_KEY, THEME_CACHE_KEY, THEMES as NAMES } from "./theme";
 import { applyChanges, applyTextColors, chosenBestColor, chosenColor, DEFAULT_TEXT_COLORS } from "./settings";
 import { CALM_PANE, contrast, LIT_PANE, luminance, MIN_CONTRAST, RAISED_PANE, readable } from "./readable-color";
 
@@ -45,15 +45,18 @@ describe("theme persistence", () => {
     expect(dataset).toEqual({});
     applyTheme("minimal");
     applyTheme("future");
-    expect(dataset).toEqual({});
+    expect(dataset).toEqual({ theme: "stained-slate" });
+  });
+  it("starts the page itself on the default theme: no Stained glass before the scripts run", () => {
+    expect(read("../index.html")).toContain(`data-theme="${normalizeTheme(undefined)}"`);
   });
   it("paints a new window with the last saved theme before the settings load", () => {
     const dataset: Record<string, string> = {};
     const stored = new Map<string, string>();
     root(dataset);
     vi.stubGlobal("localStorage", { getItem: (k: string) => stored.get(k) ?? null, setItem: (k: string, v: string) => void stored.set(k, v) });
-    applyStartupTheme(); // Nothing remembered yet: the main theme, like the settings default.
-    expect(dataset).toEqual({});
+    applyStartupTheme(); // Nothing remembered yet: the settings default.
+    expect(dataset).toEqual({ theme: "stained-slate" });
     applyTheme("minimal"); // Settings loaded in one window…
     expect(stored.get(THEME_CACHE_KEY)).toBe("minimal");
     delete dataset.theme; // …a window opened later starts on Minimal.
@@ -61,24 +64,37 @@ describe("theme persistence", () => {
     expect(dataset.theme).toBe("minimal");
     stored.set(THEME_CACHE_KEY, "future");
     applyStartupTheme();
+    expect(dataset).toEqual({ theme: "stained-slate" });
+    applyTheme("glass"); // Chosen since: kept from the first paint.
+    dataset.theme = "stained-slate";
+    applyStartupTheme();
     expect(dataset).toEqual({});
+  });
+  it("starts after the update on what the settings are about to say: Stained glass moved, the others kept", () => {
+    const dataset: Record<string, string> = {};
+    root(dataset);
+    for (const [old, now] of [["glass", "stained-slate"], ["minimal", "minimal"], ["slate", "slate"], ["amethyst", "amethyst"]]) {
+      vi.stubGlobal("localStorage", { getItem: (k: string) => (k === OLD_THEME_CACHE_KEY ? old : null), setItem: () => {} });
+      applyStartupTheme();
+      expect(dataset.theme, old).toBe(now);
+    }
   });
   it("still applies the theme when local storage is unavailable", () => {
     const dataset: Record<string, string> = {};
     root(dataset);
     vi.stubGlobal("localStorage", { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); } });
     applyStartupTheme();
-    expect(dataset).toEqual({});
+    expect(dataset).toEqual({ theme: "stained-slate" });
     applyTheme("minimal");
     expect(dataset.theme).toBe("minimal");
   });
-  it("defaults missing and unknown values to Stained glass, and keeps the others", () => {
-    for (const value of [undefined, null, "", "future", "original", "obsidian"]) expect(normalizeTheme(value)).toBe("glass");
-    expect(NAMES).toEqual(["glass", "stained-slate", "slate", "amethyst", "minimal"]);
+  it("defaults missing and unknown values to Stained slate, and keeps the others", () => {
+    for (const value of [undefined, null, "", "future", "original", "obsidian"]) expect(normalizeTheme(value)).toBe("stained-slate");
+    expect(NAMES).toEqual(["stained-slate", "glass", "slate", "amethyst", "minimal"]);
     for (const value of NAMES) expect(normalizeTheme(value)).toBe(value);
   });
   it("keeps the migration markers, notes and colours when the theme changes", () => {
-    const before = { theme: "minimal", themeMigrated: true, glassMigrated: true, noteDetails: [{ color: "#123456" }], textColors: { currentMods: "#abcdef" } };
+    const before = { theme: "minimal", themeMigrated: true, glassMigrated: true, slateMigrated: true, noteDetails: [{ color: "#123456" }], textColors: { currentMods: "#abcdef" } };
     const saved = JSON.parse(JSON.stringify(applyChanges(before, { theme: "amethyst" })));
     expect(saved).toEqual({ ...before, theme: "amethyst" });
   });

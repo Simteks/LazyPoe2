@@ -141,6 +141,8 @@ export interface Settings {
   themeMigrated: boolean;
   /** The former default look was moved to Stained Glass, once (settings.rs). */
   glassMigrated: boolean;
+  /** Stained Glass, the former default, was moved to Stained slate, once (settings.rs). */
+  slateMigrated: boolean;
   /** The former default rarity filter ("none") was moved to "normal-magic", once (settings.rs). */
   rarityMigrated: boolean;
   notepad: string[];
