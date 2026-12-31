@@ -1123,6 +1123,7 @@ export const ZH_HANT: Record<string, string> = {
     "交易網站要求的等待已結束：您可以再次搜尋。",
   "Same search as {age} ago: result reused, nothing sent.":
     "與 {age}前的搜尋相同：沿用原結果，未傳送任何內容。",
+  "{age} ago": "{age}前",
   "Searched {age} ago.":
     "{age}前搜尋。",
   "Sends this search to the trade site again, for the current offers. It counts towards the site's limit.":

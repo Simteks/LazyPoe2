@@ -4,6 +4,7 @@
 // click or scroll, after a while, or when the game is left; the screen is not read again meanwhile.
 // A gem without a quote has a button: labels.rs keeps the click made on it from the game and tells it
 // here (this window never gets the mouse), and that one gem is searched on the trade site.
+// The Runeshape window's prices are in one panel past its edge instead: PriceColumn.vue.
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type ComponentPublicInstance } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -13,6 +14,8 @@ import { askGemPrice, gemPrice, worth, type Asked, type GemAsk } from "../item/g
 import { currencyName } from "../item/listing";
 import { applyLanguage, language, t } from "../i18n";
 import { PRICE_UNITS, valueLabel } from "../prices";
+import { glassOf } from "../see-through";
+import PriceColumn, { type Column } from "../components/PriceColumn.vue";
 
 interface Label {
   x: number;
@@ -29,8 +32,12 @@ interface Label {
   cell?: number;
   /** A gem without a quote: "See the price". */
   gem?: GemAsk | null;
+  /** The currency's picture, after the price. */
+  icon?: string;
 }
 const labels = ref<Label[]>([]);
+const column = ref<Column | null>(null);
+const glass = ref(1);
 /** Hidden while the game isn't in front (the window stays on top of everything). */
 const away = ref(false);
 let enabled = false;
@@ -114,6 +121,7 @@ function press(id: string) {
 
 function close() {
   labels.value = [];
+  column.value = null;
   invoke("hide_labels").catch(() => {});
 }
 
@@ -126,18 +134,22 @@ onMounted(async () => {
     if (!enabled) close();
     const own = chosenBestColor(s?.screenReadBestColor);
     bestColor.value = own ? readable(own) : "var(--accent)";
+    // As see-through as the overlay.
+    glass.value = glassOf(s?.overlay?.opacity);
+    document.documentElement.style.setProperty("--glass", String(glass.value));
   };
   applySettings(await getSettings().catch(() => null));
   unlistenSettings = await listen<Settings>("settings-changed", ({ payload }) => applySettings(payload));
   unlistenPress = await listen<string>("label-press", ({ payload }) => press(payload));
   unlistenHover = await listen<string | null>("label-hover", ({ payload }) => (hovered.value = payload));
   window.addEventListener("resize", placeButtons);
-  unlisten = await listen<{ session: number; labels: Label[]; names: string[] }>("labels", ({ payload }) => {
+  unlisten = await listen<{ session: number; labels: Label[]; names: string[]; column?: Column | null }>("labels", ({ payload }) => {
     if (!enabled) return;
     session = payload.session;
     hovered.value = null;
     now.value = Date.now();
     labels.value = payload.labels.map(label => ({ ...label, live: false }));
+    column.value = payload.column ?? null;
     away.value = false;
     // Also when they read as the last ones: labels.rs forgot those.
     void nextTick(placeButtons);
@@ -156,6 +168,8 @@ onUnmounted(() => {
 
 <template>
   <div class="layer" :class="{ away }">
+    <PriceColumn v-if="column" :column :labels :glass :best="bestColor" />
+    <template v-else>
     <span
       v-for="{ label: l, id, gem } in shown"
       :key="id"
@@ -167,6 +181,7 @@ onUnmounted(() => {
       ><template v-if="gem">{{ gem.text }}<span v-if="gem.more" class="more"> · {{ gem.more }}</span></template
       ><template v-else><template v-if="l.live"><span class="dot" :class="{ reading }" aria-hidden="true"></span><b class="on">OCR ON</b> · </template>{{ l.text }}</template></span
     >
+    </template>
   </div>
 </template>
 
@@ -177,7 +192,7 @@ html.labels, html.labels body { background: transparent !important; overflow: hi
 <style scoped>
 .layer { position: fixed; inset: 0; pointer-events: none; }
 .layer.away { visibility: hidden; }
-.tag { position: absolute; transform: translateY(-50%); padding: 0.1em 0.6em; border-radius: 0.5em; background: var(--raised); border: 1px solid var(--line2); box-shadow: 0 0 0 2px var(--lead-solid); color: var(--text); font-weight: 600; font-size: calc(var(--u) * 1); white-space: nowrap; }
+.tag { position: absolute; transform: translateY(-50%); padding: 0.1em 0.6em; border-radius: 0.5em; background: var(--raised-solid); border: 1px solid var(--line2); box-shadow: 0 0 0 2px var(--lead-solid); color: var(--text); font-weight: 600; font-size: calc(var(--u) * 1); white-space: nowrap; }
 /* A gem's label: cut at the edge of the screen rather than drawn outside. */
 .tag.gem { overflow: hidden; text-overflow: ellipsis; }
 .tag.press { background: var(--btn); border-color: var(--accent); }

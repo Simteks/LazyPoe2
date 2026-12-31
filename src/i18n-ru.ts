@@ -1239,6 +1239,7 @@ export const RU: Record<string, string> = {
     "Ожидание, которого требовал торговый сайт, закончилось: можно искать снова.",
   "Same search as {age} ago: result reused, nothing sent.":
     "Такой же поиск был {age} назад: показан тот же результат, ничего не отправлено.",
+  "{age} ago": "{age} назад",
   "Searched {age} ago.":
     "Поиск выполнен {age} назад.",
   "Sends this search to the trade site again, for the current offers. It counts towards the site's limit.":

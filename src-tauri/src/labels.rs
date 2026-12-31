@@ -170,6 +170,9 @@ pub struct Label {
     /// A gem without a quote: its price is searched when the player clicks on this label.
     #[serde(default)]
     pub gem: Option<Gem>,
+    /// The currency's picture, after the price; empty: none.
+    #[serde(default)]
+    pub icon: String,
 }
 
 /// The gem a label can ask the trade site about.
@@ -179,6 +182,19 @@ pub struct Gem {
     /// None: the reward doesn't say it.
     pub level: Option<u32>,
     pub league: String,
+}
+
+/// The panel the prices are written in, past the edge of the game's window: one line for each label.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Column {
+    /// Its left side, in screen pixels.
+    pub x: i32,
+    /// From one line to the next.
+    pub row: i32,
+    /// What it says above the prices.
+    pub title: String,
+    pub tag: String,
+    pub note: String,
 }
 
 /// The screen area to read again, in screen pixels.
@@ -197,6 +213,8 @@ struct LabelsEvent {
     labels: Vec<Label>,
     /// The names read, to find them again.
     names: Vec<String>,
+    /// None: each label beside its own line.
+    column: Option<Column>,
 }
 
 fn hwnd(window: &WebviewWindow) -> Option<HWND> {
@@ -205,7 +223,7 @@ fn hwnd(window: &WebviewWindow) -> Option<HWND> {
 
 /// Shows the labels over the game window, the mouse going through them.
 #[tauri::command]
-pub fn show_labels(app: AppHandle, labels: Vec<Label>, names: Vec<String>, session: u64) -> Result<(), String> {
+pub fn show_labels(app: AppHandle, labels: Vec<Label>, names: Vec<String>, column: Option<Column>, session: u64) -> Result<(), String> {
     if !may_show(session_current(session), win::is_game_focused(), input_seen()) { return Err("expired screen read".into()); }
     let window = app.get_webview_window(LABELS).ok_or("labels window missing")?;
     let game = win::game_client_rect().ok_or("no game window")?;
@@ -213,7 +231,8 @@ pub fn show_labels(app: AppHandle, labels: Vec<Label>, names: Vec<String>, sessi
     window.set_position(PhysicalPosition::new(game.left, game.top)).map_err(|e| e.to_string())?;
     let with_buttons = labels.iter().any(|l| l.gem.is_some());
     let relative = labels.into_iter().map(|l| Label { x: l.x - game.left, y: l.y - game.top, ..l }).collect();
-    let _ = app.emit_to(LABELS, "labels", LabelsEvent { session, labels: relative, names });
+    let column = column.map(|c| Column { x: c.x - game.left, ..c });
+    let _ = app.emit_to(LABELS, "labels", LabelsEvent { session, labels: relative, names, column });
     let hwnd = hwnd(&window).ok_or("no labels window handle")?;
     // SAFETY: a live window handle of this app. Click-through (transparent to the mouse) and
     // never activated: the game keeps the focus and every click.
@@ -283,7 +302,7 @@ fn clear(app: &AppHandle) {
         if was_shown {
             *CLEARED.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
         }
-        let _ = app.emit_to(LABELS, "labels", LabelsEvent { session: 0, labels: Vec::new(), names: Vec::new() });
+        let _ = app.emit_to(LABELS, "labels", LabelsEvent { session: 0, labels: Vec::new(), names: Vec::new(), column: None });
         crate::debug::line("[labels] hidden");
     }
 }

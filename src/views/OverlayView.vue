@@ -45,6 +45,8 @@ import { debugState, watchDebugState } from "../debug";
 import type { ItemCopyEvent } from "../events";
 import { applyStrikeRemoved, applyTextColors, getSettings, saveSettings, type Settings } from "../settings";
 import { priceLabel, prices, refreshPrices } from "../prices";
+import { runePrice, runeRewards, type RuneTable } from "../item/rune-prices";
+import { currencyIcon, elapsed } from "../item/listing";
 import { followLeague, LEAGUE_UNKNOWN } from "../league";
 import { modData } from "../mod-data";
 import { getReady, tooltipMarks, type ReadTooltip } from "../item/tooltip-marks";
@@ -597,7 +599,7 @@ onMounted(async () => {
     }),
   );
   unlisteners.push(
-    await listen<{ lines: ScreenLine[]; error: string | null; window: string; auto: boolean; session: number; rumours?: { rows: string[][]; sides: [number, number] } | null }>("screen-read", async ({ payload }) => {
+    await listen<{ lines: ScreenLine[]; error: string | null; window: string; auto: boolean; session: number; rumours?: { rows: string[][]; sides: [number, number] } | null; runeshape?: RuneTable | null }>("screen-read", async ({ payload }) => {
       if (!forMe(payload.window)) return;
       const revision = ocrRevision;
       // Read again by itself (the page changed): new labels, or none; never the panel.
@@ -615,6 +617,7 @@ onMounted(async () => {
       }
       // Priced items on screen (the Runeshape tome's runes…): their prices beside each line,
       // over the game, instead of this panel.
+      if (payload.runeshape && (await showRunePrices(payload.runeshape, payload.session))) return;
       if (await showPriceLabels(payload.lines, false, payload.session)) return;
       // The Well of Souls' options: the tier of each, beside its line on screen. A unique with modifiers
       // of its own (Heart of the Well) has no tiers: its options and its whole list, in the panel.
@@ -784,6 +787,33 @@ async function showStashLabels(stash: Stash, session: number): Promise<boolean> 
   } catch {
     return false;
   }
+}
+
+/**
+ * The Runeshape window's rewards: their prices in a column past the window's edge, level with each reward.
+ * Nothing goes over the window, so it can still be read when the OCR fails.
+ */
+async function showRunePrices(table: RuneTable, session: number): Promise<boolean> {
+  const { snapshot } = prices;
+  const units = settings.value?.prices?.enabled ? settings.value.prices.units : [];
+  if (!snapshot || !units.length) return false;
+  const rewards = runeRewards(table, Object.keys(snapshot.values), modData);
+  if (!rewards.length) return false;
+  const priced = rewards.map((r) => (r.name ? runePrice(r.name, r.count, units, snapshot.units.divine, snapshot.values[r.name]!) : undefined));
+  const worth = rewards.map((r, i) => (priced[i] ? snapshot.values[r.name!]! * r.count : 0));
+  // The highest price stands out (Options → Experimental), when there are several.
+  const highest = settings.value?.screenReadBest && priced.filter(Boolean).length > 1 ? Math.max(...worth) : undefined;
+  const labels = rewards.map(({ y, height }, i) => ({
+    x: table.side, y, height,
+    text: priced[i]?.text ?? t("no price"),
+    muted: !priced[i],
+    best: highest !== undefined && worth[i] === highest,
+    icon: (priced[i] && currencyIcon(priced[i]!.unit)) || "",
+  }));
+  const column = { x: table.side, row: table.row, title: t("Price"), tag: t("Experimental"), note: `poe.ninja · ${t("{age} ago", { age: elapsed(Date.now() - snapshot.fetchedAt) })}` };
+  // Refused (the page was touched meanwhile): nothing else is shown in its place.
+  await invoke("show_labels", { session, labels, names: rewards.map((r) => r.name ?? r.text), column }).catch(() => {});
+  return true;
 }
 
 /**

@@ -384,7 +384,7 @@ pub fn part(image: &Image, area: Rect) -> Image {
 }
 
 /// This part of the image, at the size it has in a 1440 px high game.
-fn crop(image: &Image, (l, t, r, b): Corner, s: f32) -> Image {
+pub fn crop(image: &Image, (l, t, r, b): Corner, s: f32) -> Image {
     let (w, h) = (((r - l) as f32 / s).round() as i32, ((b - t) as f32 / s).round() as i32);
     if (s - 1.0).abs() < 0.005 {
         return copy(image, (l, t, r, b));

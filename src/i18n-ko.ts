@@ -1154,6 +1154,7 @@ export const KO: Record<string, string> = {
     "거래소가 요구한 대기 시간이 끝났습니다. 다시 검색할 수 있습니다.",
   "Same search as {age} ago: result reused, nothing sent.":
     "{age} 전과 같은 검색입니다. 결과를 다시 사용했으며 아무것도 보내지 않았습니다.",
+  "{age} ago": "{age} 전",
   "Searched {age} ago.":
     "{age} 전에 검색했습니다.",
   "Sends this search to the trade site again, for the current offers. It counts towards the site's limit.":

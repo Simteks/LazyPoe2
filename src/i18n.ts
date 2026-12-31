@@ -798,6 +798,7 @@ const FR: Record<string, string> = {
     "L'attente demandée par le site d'échange est terminée : vous pouvez relancer la recherche.",
   "Same search as {age} ago: result reused, nothing sent.":
     "Même recherche qu'il y a {age} : résultat réutilisé, rien n'a été envoyé.",
+  "{age} ago": "il y a {age}",
   "Searched {age} ago.":
     "Recherche faite il y a {age}.",
   "Sends this search to the trade site again, for the current offers. It counts towards the site's limit.":

@@ -978,6 +978,7 @@ export const ES: Record<string, string> = {
     "La espera pedida por el sitio de comercio ha terminado: puede buscar de nuevo.",
   "Same search as {age} ago: result reused, nothing sent.":
     "La misma búsqueda que hace {age}: resultado reutilizado, no se ha enviado nada.",
+  "{age} ago": "hace {age}",
   "Searched {age} ago.":
     "Búsqueda hecha hace {age}.",
   "Sends this search to the trade site again, for the current offers. It counts towards the site's limit.":

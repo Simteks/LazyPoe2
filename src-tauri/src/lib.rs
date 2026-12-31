@@ -19,6 +19,7 @@ mod note_overlay;
 mod numbers;
 mod played;
 mod prices;
+mod runeshape;
 mod saved;
 mod settings;
 mod supporter;
@@ -212,6 +213,8 @@ struct ScreenReadEvent {
     auto: bool,
     /// The Atlas' "Uncharted Waters" window is on screen: its rumours.
     rumours: Option<expedition::Rumours>,
+    /// The game's "Runeshape Combinations" window is on screen: its rewards.
+    runeshape: Option<runeshape::Table>,
 }
 
 /// The image of a screen read, before its text: the stash part of it waits in `screen_read_stash`,
@@ -282,20 +285,21 @@ fn screen_read(app: &AppHandle) {
             }
             let lines = ocr::read_both(&image, "en", scale, (game.left, game.top))?;
             let rumours = expedition::rumours(&image, &lines, (game.left, game.top));
-            Ok((lines, rumours))
+            let runeshape = if rumours.is_none() { runeshape::table(&image, &lines, (game.left, game.top)) } else { None };
+            Ok((lines, rumours, runeshape))
         });
         drop(busy);
         let window = overlay::current_label(&app);
         let event = match read {
-            Ok((lines, rumours)) => {
+            Ok((lines, rumours, runeshape)) => {
                 // The count only: the text read stays out of the log.
                 log::line(format!("Screen read: {} lines read in {} ms.", lines.len(), start.elapsed().as_millis()));
-                ScreenReadEvent { session, lines, error: None, window, auto, rumours }
+                ScreenReadEvent { session, lines, error: None, window, auto, rumours, runeshape }
             }
             Err(error) => {
                 debug::line(format!("[ocr] failed: {error}"));
                 log::line(format!("Screen read: {error}"));
-                ScreenReadEvent { session, lines: Vec::new(), error: Some(error), window, auto, rumours: None }
+                ScreenReadEvent { session, lines: Vec::new(), error: Some(error), window, auto, rumours: None, runeshape: None }
             }
         };
         if labels::session_current(session) && win::is_game_focused() && settings::current(&app).screen_read {
