@@ -13,6 +13,7 @@
 - Stained glass's colours on Slate and gold's dark stone: coloured panes for prefixes, suffixes, implicits and defences, golden main button and white ticks, on a calmer background that is easier to read. In **Options → Language and window**. The default theme and the one you chose don't change.
 - The coloured glass of the headers has no frame: it fades into the stone, towards the name and towards the bottom, and follows the corner of the window.
 - The colour of a header (your tier marks' or the gear score's) fades towards the bottom too, with no line where it ends; what scrolls under it fades out just before it.
+- The score of a listing is filled with its verdict's colour, hollow for a weak one, as in Stained glass, and that colour washes over the start of its line. The ticked modifiers of Advanced Trading, the changed ones of Advanced Crafting, the item check's rules and the map check's verdict have their colour back too.
 - In the map check, the signs beside the lines no longer sit in a small dark frame with the stone themes.
 
 **Runeshape Combinations: the price of a gem, on a click**

@@ -43,5 +43,16 @@
 
   [data-role] { --tab-wash: var(--role); }
   /* Once it matters, its glass is lit. */
-  .glass-row.lit { --lit-plate: linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 0%) 55%), var(--lit); }
+  :is(.glass-row.lit, .stat-row.on, .mod-pick.changed) { --lit-plate: linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 0%) 55%), var(--lit); }
+  .mod.ruled { --lit-plate: var(--prefix); }
+
+  /* A listing's score: its colour fills it, hollow for a weak one, and washes over the start of its line. */
+  .listings tr > td.score { background: linear-gradient(#ffffff2e, #fff0 45%, #0000001f), var(--verdict, var(--muted)); color: var(--sel-ink); box-shadow: inset 0 1px 0 #ffffff80, inset 0 -2px 1px #0005, 0 0 0 1px #050606; }
+  .listings tr.dim > td.score { background: rgb(13 14 15 / calc(0.902 * var(--glass))); color: var(--verdict); box-shadow: inset 0 0 0 2px var(--verdict); }
+  .listings tr[style*="--verdict-rgb"] { background: linear-gradient(90deg, rgb(var(--verdict-rgb) / calc(0.5 * var(--glass))), rgb(var(--verdict-rgb) / 0%) 75%); }
+  .listings tr.high { background: linear-gradient(90deg, rgb(var(--verdict-rgb) / calc(0.8 * var(--glass))), rgb(var(--verdict-rgb) / calc(0.14 * var(--glass)))); }
+
+  /* A map's verdict: as lit as in Stained glass. */
+  .banner.danger { background: var(--defence-lit); }
+  .banner.safe { background: var(--implicit-lit); }
 }
