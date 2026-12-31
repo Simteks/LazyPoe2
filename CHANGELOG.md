@@ -1,6 +1,15 @@
 # Changelog
 ## Unreleased
 
+**Price check: the results beside the filters, no longer under them**
+
+- After a search, the prices open in a second column of the same window: at the right of the filters when the game has the room, else at their left. The filters don't move, the text keeps its size, and each column scrolls on its own. Before the first answer, the window keeps its width.
+- Everything about the results goes there: listings, sort orders, comparison, errors, the saved login's message.
+- Without room on either side (1080p with large text…), the prices stay under the filters and the view goes down to them by itself, unless you clicked, typed or scrolled meanwhile.
+- A pinned window keeps its place and width: its prices stay under the filters, unless it was pinned with both columns. The column never opens over another pinned window.
+- The wider window is never saved as your size nor as your position. **Options → Overlay → One column** keeps everything in one column.
+- At the right, the column can cover the inventory. Not tried in the game itself yet.
+
 **Fixed: a pinned overlay was replaced by the next check**
 
 - With "Opens another overlay: the pinned one stays" chosen (the default), a key pressed about a second or less after pinning still took the pinned window: the other one was loading. It is now waited for, and the pinned window is never used in its place. That goes for every key: item check, price check, compare, Advanced Crafting and Trading, and a screen read (**Alt + B**), which always took the pinned window.

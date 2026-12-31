@@ -14,6 +14,7 @@ const COMMANDS: &[&str] = &[
     "show_overlay",
     "hide_overlay",
     "overlay_room",
+    "overlay_side",
     "cursor_at",
     "fit_main_window",
     "set_overlay_pinned",

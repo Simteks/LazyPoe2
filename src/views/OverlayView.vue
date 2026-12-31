@@ -212,8 +212,18 @@ watch(league, (name) => {
 const supporter = ref(true);
 const refreshSupporter = async () => (supporter.value = await invoke<boolean>("supporter_status"));
 
+/** The price check of an item is shown (TradePanel): neither the exchange nor another view. */
+const priceView = computed(() => !!item.value && tradeMode.value && !market.value && !screenRead.value && !craftView.value && !tradingView.value && !(isMap.value && mapView.value) && !notice.value?.alone);
+/** Where its prices are: in a second panel beside the filters, or under them. Null: not decided yet. */
+const side = ref<"left" | "right" | "below" | null>(null);
+const beside = computed(() => (priceView.value && side.value !== "below" ? side.value : null));
+/** The window already has the width of two columns: the prices take the second one at once, and nothing moves. */
+const startSide = () => (priceView.value && columns.value === 2 ? "right" : null);
+watch(priceView, () => (side.value = startSide()), { flush: "sync" });
+const sidePanel = ref<HTMLElement | null>(null);
+
 /** Unscaled width of the content: columns, plus the currency bar when open. */
-const contentWidth = () => COLUMN_WIDTH * columns.value + (currencyBar.value && !notice.value?.alone && !tradeMode.value && !advancedView.value ? CURRENCY_BAR_WIDTH : 0);
+const contentWidth = () => beside.value ? COLUMN_WIDTH * 2 : COLUMN_WIDTH * columns.value + (currencyBar.value && !notice.value?.alone && !tradeMode.value && !advancedView.value ? CURRENCY_BAR_WIDTH : 0);
 
 const savedScale = () => usableZoom(settings.value?.overlay.scale);
 
@@ -238,20 +248,39 @@ onUpdated(measureActions);
 onMounted(() => { measureActions(); window.addEventListener("resize", measureActions); });
 onUnmounted(() => window.removeEventListener("resize", measureActions));
 
+/** The width of a panel: the whole window, or its half beside the prices. */
+const panelWidth = computed(() => (detached.value ? (beside.value ? "50vw" : "100vw") : `${(beside.value ? COLUMN_WIDTH : contentWidth()) * zoom.value}px`));
 const panelStyle = computed(() => ({
   ...(actionsRoom.value ? { "--actions-room": `${actionsRoom.value}px` } : {}),
-  width: detached.value ? "100vw" : `${contentWidth() * zoom.value}px`,
-  height: detached.value ? "100vh" : undefined,
+  width: panelWidth.value,
+  height: detached.value || beside.value ? "100vh" : undefined,
+  left: beside.value === "left" ? filtersLeft.value : undefined,
   fontSize: `${BASE_FONT_SIZE * zoom.value}px`,
   ...tintOf(frameAt("title")),
   ...(frameAt("border") ? { "--frame": frameAt("border") } : {}),
 }));
 
-/** Full height of the panel content, borders included, without scrolling. */
+/**
+ * With the prices at the left, the filters take the second half as soon as the window has it, not before: they stay
+ * where they are on screen. Not from the right edge: the page can be a pixel wider than its window.
+ */
+const filtersLeft = computed(() => (beside.value === "left" ? `clamp(0px, (100vw - ${panelWidth.value} * 1.5) * 1000, ${panelWidth.value})` : "0px"));
+const pricesStyle = computed(() => ({ ...panelStyle.value, "--actions-room": "0px", left: beside.value === "left" ? `calc(${filtersLeft.value} - ${panelWidth.value})` : panelWidth.value }));
+
+/** Full height of the content, borders included, without scrolling: of the taller panel with the prices beside. */
 function measure(): number {
-  const el = panel.value;
-  if (!el) return 200;
-  return Math.ceil(el.scrollHeight + (el.offsetHeight - el.clientHeight)) + 1;
+  if (!panel.value) return 200;
+  if (beside.value && sidePanel.value) return Math.max(naturalHeight(panel.value), naturalHeight(sidePanel.value));
+  return fullHeight(panel.value);
+}
+const fullHeight = (el: HTMLElement) => Math.ceil(el.scrollHeight + (el.offsetHeight - el.clientHeight)) + 1;
+/** Height of its content alone, even when the panel is taller (pinned, or beside the other: it fills the window). */
+function naturalHeight(el: HTMLElement): number {
+  const height = el.style.height;
+  el.style.height = "auto";
+  const natural = fullHeight(el);
+  el.style.height = height;
+  return natural;
 }
 
 /** The overlay is on screen. */
@@ -271,12 +300,17 @@ let placedAt: { x: number; y: number } | null = null;
 interface How { refit?: boolean; inPlace?: boolean }
 /** Being opened, and not placed yet: a change of content that overtakes the opening opens it in its stead. */
 let opening = false;
+/** Where the prices were at the last fit: once they are gone, the filters' own edge stays in place. */
+let fittedSide: "left" | "right" | null = null;
 async function fitWindow(contentWidth: number, contentHeight: number, how: How, ticket = lifetime.ticket(), ocrSession?: number) {
   if (!lifetime.current(ticket)) return;
   markAutoResize();
   const asked = opening ? {} : how;
   opening = false;
-  await invoke("show_overlay", { contentWidth, contentHeight, pageScale: pageScale(), ocrSession, how: { ...asked, stays: advancedView.value, avoid: screenRead.value ? avoid : undefined } });
+  const prices = beside.value ?? fittedSide;
+  fittedSide = beside.value;
+  const hold = prices ? { hold: prices === "left" ? "right" : "left", down: !!beside.value } : {};
+  await invoke("show_overlay", { contentWidth, contentHeight, pageScale: pageScale(), ocrSession, how: { ...asked, ...hold, stays: advancedView.value, avoid: screenRead.value ? avoid : undefined } });
   const pos = await getCurrentWindow().outerPosition();
   placedAt = { x: pos.x, y: pos.y };
 }
@@ -289,12 +323,16 @@ async function show(keepColumns = false, ocrSession?: number, how: How = {}) {
   const ticket = lifetime.open();
   if (!lifetime.current(ticket)) return;
   shown.value = true;
-  if (!how.refit) opening = true;
+  if (!how.refit) {
+    opening = true;
+    side.value = keepColumns || pinned.value ? startSide() : null;
+  }
   if (notice.value) noticeSince ||= performance.now();
   if (pinned.value) {
     opening = false;
     // Pinned: keep the user's position, size and layout (the backend ignores the size).
     await invoke("show_overlay", { contentWidth: window.innerWidth, contentHeight: window.innerHeight, pageScale: pageScale(), ocrSession, how: { ...how, stays: advancedView.value } });
+    placeWaiting();
     return;
   }
   detached.value = false;
@@ -307,6 +345,8 @@ async function show(keepColumns = false, ocrSession?: number, how: How = {}) {
   /** Both columns side by side stay inside the game, at the text size wanted. */
   const twoFit = COLUMN_WIDTH * 2 * zoom.value <= room.width;
   if (!twoFit) columns.value = 1;
+  // Never smaller text for the prices to be beside (one pixel: the window's own width, rounded).
+  if (beside.value && COLUMN_WIDTH * 2 * zoom.value > room.width + 1) side.value = "below";
   zoom.value = zoomToFit(zoom.value, contentWidth(), room);
   await nextTick();
   let height = measure();
@@ -318,6 +358,48 @@ async function show(keepColumns = false, ocrSession?: number, how: How = {}) {
     height = measure();
   }
   await fitWindow(contentWidth() * zoom.value, Math.min(height, room.height), how, ticket, ocrSession);
+  if (lifetime.current(ticket)) placeWaiting();
+}
+/** Prices that came before the window was in its place. */
+function placeWaiting() {
+  if (!side.value && tradePanel.value?.priced) onPrices(performance.now());
+}
+
+/** The last time the user did something in this window: the view never moves by itself after that. */
+let touchedAt = 0;
+const onTouch = () => (touchedAt = performance.now());
+const TOUCHES = ["pointerdown", "wheel", "keydown"];
+/** The side of the filters with room for the prices; none, and always under a pinned window's: its width is the user's. */
+async function sideWithRoom(): Promise<"left" | "right" | "below"> {
+  if (detached.value || settings.value?.overlay.twoColumns === false) return "below";
+  return (await invoke<"left" | "right" | null>("overlay_side", { contentWidth: COLUMN_WIDTH * zoom.value, pageScale: pageScale() }).catch(() => null)) ?? "below";
+}
+/** The price check has prices, or why there are none: beside its filters if the game has the room, else under them, in sight. */
+async function onPrices(since: number | null) {
+  if (!shown.value || opening) return; // Once the window is there: placeWaiting.
+  if (!side.value) {
+    const of = item.value;
+    const to = await sideWithRoom();
+    if (item.value !== of || !shown.value || !priceView.value || opening) return;
+    side.value ??= to;
+  }
+  await nextTick();
+  await onLayout();
+  if (since === null || !shown.value) return;
+  if (beside.value) sidePanel.value?.scrollTo?.(0, 0);
+  else if (touchedAt <= since) goToPrices();
+}
+/** Under the filters: down to the first prices, "Search prices" just under the item's name. */
+function goToPrices() {
+  const box = panel.value, prices = box?.querySelector(".prices");
+  if (!box || !prices) return;
+  const height = (selector: string) => box.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0;
+  const { top, bottom } = box.getBoundingClientRect(), from = prices.getBoundingClientRect().top;
+  const row = prices.querySelector(".listings tr"), first = (row ?? prices).getBoundingClientRect();
+  const foot = bottom - height(":scope > .donate") - ACTIONS_GAP;
+  if (first.bottom <= foot && first.top >= top + height(".item-head")) return;
+  const under = top + height(".item-head") + height(".trade > .actions") + ACTIONS_GAP * 1.5;
+  box.scrollTop += row ? Math.max(from - under, first.bottom - foot) : from - under;
 }
 const overlayRoom = () => invoke<Room>("overlay_room", { pageScale: pageScale() });
 
@@ -372,10 +454,13 @@ function onResize() {
     // Resizing from the top or left edges moves the window too. A pinned one whose height follows its content didn't: beside another, its place isn't the usual one.
     const pos = await getCurrentWindow().outerPosition();
     if (!lifetime.current(ticket)) return;
-    if (!placedAt || pos.x !== placedAt.x || pos.y !== placedAt.y) await invoke("remember_overlay_position");
-    if (!detached.value && shown.value) await show();
+    if (!placedAt || pos.x !== placedAt.x || pos.y !== placedAt.y) await rememberPosition();
+    if (!detached.value && shown.value) await (side.value ? onLayout() : show());
   }, 400);
 }
+
+/** Where the filters are, whatever is at their left. */
+const rememberPosition = () => invoke("remember_overlay_position", { inset: beside.value === "left" ? Math.round((window.innerWidth * pageScale()) / 2) : 0 });
 
 // Dragging the overlay (from anywhere except its buttons). Done by hand so the
 // "move" cursor only shows while the mouse button is down.
@@ -408,7 +493,7 @@ function onPointerUp(e: PointerEvent) {
   panel.value?.releasePointerCapture(e.pointerId);
   // Remember where the user put it, once the last move has been applied.
   if (drag.moved) avoid = undefined;
-  if (drag.moved) requestAnimationFrame(() => setTimeout(() => invoke("remember_overlay_position"), 50));
+  if (drag.moved) requestAnimationFrame(() => setTimeout(rememberPosition, 50));
 }
 
 function startResize(direction: ResizeDirection) {
@@ -448,17 +533,6 @@ async function toggleCurrencyBar() {
   }
 }
 
-/** Height of the content alone, even when the window is taller (pinned: the panel fills it). */
-function naturalHeight(): number {
-  const el = panel.value;
-  if (!el) return window.innerHeight;
-  const height = el.style.height;
-  el.style.height = "auto";
-  const natural = measure();
-  el.style.height = height;
-  return natural;
-}
-
 /**
  * The content changed size (currency bar, picked currency): fit the window again. Pinned, only
  * its height follows, as far as the game window allows; its place and width stay the user's.
@@ -467,7 +541,7 @@ async function onLayout() {
   if (!shown.value || (!item.value && !advancedView.value && !screenRead.value && !notice.value)) return;
   if (!detached.value) return show(true, undefined, { refit: true, inPlace: true });
   markAutoResize();
-  await invoke("fit_overlay_height", { contentHeight: naturalHeight(), pageScale: pageScale(), stays: advancedView.value });
+  await invoke("fit_overlay_height", { contentHeight: beside.value || !panel.value ? measure() : naturalHeight(panel.value), pageScale: pageScale(), stays: advancedView.value });
 }
 
 /** A tooltip taller than the window: grow it (down to the game's height), then back. */
@@ -479,7 +553,7 @@ async function onTooltipSpace(event: Event) {
   if (!lifetime.current(ticket)) return;
   const height = Math.min(Math.max(measure(), wanted), room.height);
   if (Math.abs(height - window.innerHeight) < 2) return;
-  await fitWindow(contentWidth() * zoom.value, height, { refit: true }, ticket);
+  await fitWindow(contentWidth() * zoom.value, height, { refit: true, inPlace: !!side.value }, ticket);
 }
 /** See OverlayKeyboard. A list keeps the keyboard after a box: giving it back would close the list. */
 const TYPED = "input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea";
@@ -511,7 +585,11 @@ const boxes = new MutationObserver(() => {
 
 async function togglePin() {
   pinned.value = !pinned.value;
-  if (pinned.value) detached.value = true;
+  if (pinned.value) {
+    detached.value = true;
+    // Its width stays, whatever is shown in it next.
+    if (beside.value) columns.value = 2;
+  }
   await invoke("set_overlay_pinned", { pinned: pinned.value });
 }
 
@@ -550,6 +628,7 @@ onMounted(async () => {
   window.addEventListener("change", onListChange);
   if (panel.value) boxes.observe(panel.value, { childList: true, subtree: true });
   window.addEventListener("resize", onResize);
+  for (const name of TOUCHES) window.addEventListener(name, onTouch, { capture: true, passive: true });
   window.addEventListener("tooltip-space", onTooltipSpace);
   settings.value = await getSettings();
   leagues.check();
@@ -757,6 +836,7 @@ onUnmounted(() => {
   window.removeEventListener("change", onListChange);
   boxes.disconnect();
   window.removeEventListener("resize", onResize);
+  for (const name of TOUCHES) window.removeEventListener(name, onTouch, true);
   window.removeEventListener("tooltip-space", onTooltipSpace);
 });
 /** The last screen read whose image was looked at for the Currency tab. */
@@ -1052,7 +1132,7 @@ async function searchTrade() {
   <div
     ref="panel"
     class="panel"
-    :class="{ pinned, detached, dragging, 'see-through': seeThrough, 'with-donate': !supporter }"
+    :class="[{ pinned, detached, dragging, beside, 'see-through': seeThrough, 'with-donate': !supporter }, beside && `prices-${beside}`]"
     :style="panelStyle"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
@@ -1173,6 +1253,8 @@ async function searchTrade() {
       v-else-if="item && tradeMode"
       ref="tradePanel"
       :item="item"
+      :prices-to="beside ? sidePanel : null"
+      :waiting="!side"
       :options="settings?.trade"
       :league="league"
       :price-units="settings?.prices?.enabled ? settings.prices.units : undefined"
@@ -1184,6 +1266,7 @@ async function searchTrade() {
       @back="toggleTrade"
       @craft="toggleCraft"
       @advanced="openTrading"
+      @prices="onPrices"
       @layout="onLayout"
     />
     <ItemView v-else-if="item" :item="item" :columns="columns" :currency-bar="currencyBar"
@@ -1215,6 +1298,15 @@ async function searchTrade() {
       </button>
     </footer>
   </div>
+  <!-- The price check's results, sent here by TradePanel: beside its filters, each scrolling on its own. -->
+  <div
+    v-show="beside"
+    ref="sidePanel"
+    class="panel prices-panel"
+    :class="{ detached, dragging, 'see-through': seeThrough }"
+    :style="pricesStyle"
+    @pointerdown="onPointerDown"
+  ></div>
   <!-- Resize edges, pinned or not; the corner grip only when pinned. -->
   <div
     v-for="edge in RESIZE_EDGES"
@@ -1244,6 +1336,9 @@ html.overlay, html.overlay body { background: transparent; overflow: hidden; }
 /* What a view keeps at the bottom edge stays above "Support LazyPoe2". */
 .panel.with-donate { --above-donate: 2.2em; }
 .panel.detached { max-height: none; }
+/* The filters keep their place on screen while the window takes the prices' width, at either side. */
+.panel.prices-left { position: absolute; top: 0; }
+.panel.prices-panel { position: absolute; top: 0; }
 .panel.dragging { cursor: move; }
 /* Its first lines leave the room of the buttons at the top right. */
 .notice { margin: 0 0 0.5em; }
@@ -1292,6 +1387,8 @@ html.overlay, html.overlay body { background: transparent; overflow: hidden; }
   width: clamp(20px, 5.4vw, 28px); height: clamp(20px, 5.4vw, 28px); padding: 0; flex: none;
   border-radius: 50%; box-shadow: 0 0 0 1px var(--line2);
 }
+/* Half of a window twice as wide: the same size. */
+.beside .icon { width: clamp(20px, 2.7vw, 28px); height: clamp(20px, 2.7vw, 28px); }
 /* A solid disc with its own rim: the icon reads the same over any piece of the glass. */
 .icon:not(.active, :hover) { background: var(--disc); }
 /* Red like the main window's close button. */
