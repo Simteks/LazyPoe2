@@ -1,6 +1,7 @@
 /*
- * The "stained-slate" theme: the stone of slate.css, with Stained glass's colours. Only variables, so that both
- * themes keep one set of rules; its plain colours are those of theme.css.
+ * The "stained-slate" theme: the stone of slate.css, with Stained glass's colours. Variables, so that both
+ * themes keep one set of rules, and the glass of the headers, which has no frame here; its plain colours are
+ * those of theme.css.
  */
 :root[data-theme="stained-slate"] {
   /* The lines between the parts are lead, not gold; what is chosen is lit in white. */
@@ -20,6 +21,16 @@
   --main-rim: #ffc93f55;
   --danger-wash: rgb(70 50 9 / calc(0.8 * var(--glass)));
   --wanted-wash: rgb(20 73 47 / calc(0.8 * var(--glass)));
+
+  /* The glass of the headers has no frame: it follows the corner of the window and fades into the stone, which
+     shows under it, towards the name and towards the bottom. */
+  :is(.item-head, .titlebar)::after {
+    inset: 0 0 0 auto; width: min(100%, calc(var(--actions-room, 13.5em) * 1.5 + 2em)); border-radius: 0 12px 0 0; box-shadow: none;
+    background: linear-gradient(270deg, #0000 40%, #0006), var(--head-art) 100% 60% / cover no-repeat;
+    -webkit-mask: linear-gradient(90deg, #0000, #0003 22%, #000c 58%, #000 78%), linear-gradient(#000 38%, #000a 66%, #0000 98%);
+    -webkit-mask-composite: source-in;
+  }
+  .panel .item-head::after { inset: calc(3px - 0.4em) calc(3px - 0.4em) 0 auto; }
 
   [data-role] { --tab-wash: var(--role); }
   /* Once it matters, its glass is lit. */
