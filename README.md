@@ -272,6 +272,8 @@ It isn't built or tested by LazyPoe2's author, and it can be behind the Windows 
 
 **How do I update it?** When a new version is out, a banner appears at the top of the main window: one click downloads it from this page's releases, checks its signature, installs it and restarts, keeping your settings.
 
+**Nothing is copied, whatever the item?** Close the game and Steam (or its launcher) completely, then start them again, without administrator rights: Windows keeps LazyPoe2's keys from a game that has more rights than it.
+
 **Something went wrong, is there a log?** Yes: `lazypoe2.log` in `%LOCALAPPDATA%\com.lazypoe2.app\logs`. It stays on your PC and never grows past about 512 KB. Open it with **Open the log** in the settings. The easiest way to share it: **Copy diagnostic info**, then paste it in a [bug report](../../issues/new). It has your settings and the end of the log, but no donor name or code.
 
 **How do I uninstall it?** From Windows' *Installed apps*, then delete the `%APPDATA%\com.lazypoe2.app` folder if you want your settings, saved crafts and saved trades gone too.

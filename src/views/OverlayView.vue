@@ -815,7 +815,7 @@ onMounted(async () => {
       } else {
         item.value = null;
         craftView.value = tradingView.value = false;
-        error.value = payload.error;
+        error.value = t(payload.error);
       }
       show();
     }),

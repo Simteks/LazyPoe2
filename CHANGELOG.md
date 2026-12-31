@@ -17,6 +17,13 @@
 - A pinned window whose height follows its content no longer changes the place saved for the next ones.
 - "Replace the pinned item" works as before.
 
+**When an item can't be copied, the message says what to do**
+
+- If the game runs as administrator and LazyPoe2 doesn't, Windows keeps LazyPoe2's keys from the game: the message now says so, and to restart the game and Steam without those rights. Otherwise, it advises restarting them if it happens every time.
+- These messages, and the errors of the screen read, the prices and the trade site, are translated in every language.
+- **Copy diagnostic info** also says the rights of both programs, whether the colours on the game's tooltip are on, and how the last copy went. Never what was copied.
+- A Russian belt with two charm slots is searched with them, and a belt's "Fecund" flask modifier shows its own tiers, no longer those of Life.
+
 **A new theme, now the default: Stained slate**
 
 - Stained glass's colours on Slate and gold's dark stone: coloured panes for prefixes, suffixes, implicits and defences, golden main button and white ticks, on a calmer background that is easier to read.
