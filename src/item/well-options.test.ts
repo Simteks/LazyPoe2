@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import modData from "../data/mod-data.json";
 import type { ModData } from "./possible-mods";
+import { readItem } from "../mod-data";
 import { readTiers } from "./screen-families";
 import type { ScreenLine } from "./screen-read";
 import { inTheWay, offered, wellOpen, wellOptions, wellTiers } from "./well-options";
@@ -124,4 +125,28 @@ it("goes to the other side when the item's description is past the window", () =
   // No room before the window, or a text there too.
   expect(right([...OPTIONS, text(1300, 1100)])).toBe(false);
   expect(right([...OPTIONS, text(1300, 1100), text(-720, 1100)], 600)).toBe(false);
+});
+
+// Read by Windows' OCR on real captures of a game 1440 px high.
+const FLASK = [line("8% INCREASED FLASK CHARGES GAINED", 258, 405, 404, 18), line("3% OF DAMAGE TAKEN RECOUPED AS LIFE", 246, 513, 428, 19), line("9% INCREASED STUN THRESHOLD", 288, 621, 345, 20), line("CONFIRM", 407, 713, 104, 14)];
+const CHARMS = [line("CHARMS APPLIED TO YOU HAVE 20% INCREASED EFFECT", 127, 405, 573, 18), line("12% CHANCE FOR TRIGGER SKILLS TO REFUND HALF OF", 131, 498, 566, 18), line("ENERGY SPENT", 339, 527, 150, 18), line("RECOVER 7% OF MAXIMUM MANA WHEN A CHARM IS USED", 104, 621, 619, 19), line("CONFIRM", 360, 713, 104, 14)];
+const jewel = readItem("Item Class: Jewels\nRarity: Rare\nStorm Ornament\nDiamond\n--------\nItem Level: 82\n--------\n{ Prefix Modifier \"Fortuitous\" (Tier: 1) — Life, Minion }\nMinions have 10(8-12)% increased maximum Life")!;
+
+it("gives the options of a real capture their tiers once the item was checked", () => {
+  const found = offered(readTiers(jewel, FLASK, data).matches, FLASK);
+  const { target, options, row } = wellTiers(jewel, FLASK, found, { reads: [FLASK], area: [80, 340, 840, 700], side: 840 }, data);
+  expect(wellOpen(FLASK, options, row)).toBe(true);
+  expect(target.base).toBe("Diamond");
+  expect(options.map((m) => [m.rank, m.of, Math.round(m.roll! * 100)])).toEqual([[1, 1, 67], [1, 1, 100], [1, 1, 0]]);
+  // Without it, three kinds of jewel can have them.
+  expect(readTiers(null, FLASK, data).matches.map((m) => m.rank)).toEqual([undefined, undefined, undefined]);
+});
+
+it("has no column for modifiers only Heart of the Well has: they have no tiers, its list opens instead", () => {
+  for (const checked of [null, jewel]) {
+    const { target, matches } = readTiers(checked, CHARMS, data);
+    expect(target.unique).toBe("Heart of the Well");
+    expect(matches.map((m) => [m.range, m.rank, Math.round(m.roll! * 100)])).toEqual([[true, undefined, 50], [true, undefined, 100], [true, undefined, 40]]);
+    expect(offered(matches, CHARMS)).toEqual([]);
+  }
 });
