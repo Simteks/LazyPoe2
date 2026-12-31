@@ -30,16 +30,21 @@
 
 ## What's new
 
-**In 0.3.62**
+**In 0.3.63**
 
-- 🏝️ **Expedition** — on the Atlas' Uncharted Waters, **Alt + B** shows each island rumour with its tier, its zone and a short description. The whole list can be changed in Options → Expedition.
-- 📏 **How close to the best roll** — a small percentage beside each modifier, compared with the best value possible on that base. Off by default: turn it on in Options → Item check.
-- 🎨 **Fixed: magic items with a long name** now take your colours too when you hold Alt.
+- 🏷️ **The prices beside the filters** — in the price check, the listings open at the right of the filters instead of under them. At the edge of the screen, the window moves left just enough to show both.
+- 👁️ **Runeshape: the prices in a column beside the window** — **Alt + B** no longer covers it. A gem poe.ninja has no price for has a **See the price** button: one click, one search on the trade site.
+- 🕳️ **Well of Souls: the tiers in a column beside the window** — the tier and the roll of each option, level with it.
+- 🎯 **A waystone's own stats, marked by their value** — click one in the map check to choose when it is good, best, dangerous or brick for your build. Off by default.
+- 🎨 **A new default theme, Stained slate** — coloured glass on dark stone. Stained glass changes to it once; to go back: **Options → Language and window → Theme → Stained glass**.
+- 📌 **Fixed** — a pinned window is no longer replaced by the next check; with Alt held, some items stayed without colours; a failed copy now says what to do.
 
-These were not tried in the game itself yet: if something looks wrong, please tell us on [Discord](https://discord.gg/97XVhFRtr5).
+The prices beside the filters, the pinned window and the Runeshape column were tried in the game. The rest was not yet: if something looks wrong, please tell us on [Discord](https://discord.gg/97XVhFRtr5).
 
 **In recent versions**
 
+- **Expedition**: on the Atlas' Uncharted Waters, Alt + B shows each island rumour with its tier (0.3.62).
+- **How close each modifier is to its best roll**, off by default (0.3.62).
 - **Your tier colours on the game's own tooltip**, while you hold Alt on an item (0.3.58), waystones and tablets included (0.3.60).
 - **One slider for every minimum value** in the price check (0.3.60).
 - **The gear score shows the potential** of an item that still has free slots (0.3.57).
@@ -50,7 +55,7 @@ Every change is in the [changelog](CHANGELOG.md).
 
 ## Screenshots
 
-Rendered by the actual Vue frontend of LazyPoe2 0.3.62, with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
+Rendered by the actual Vue frontend of LazyPoe2 0.3.63, most of them in its default theme, Stained slate, with a simulated backend and generic sample data. These are browser captures, not live game captures; items, sellers, prices and Wealth amounts are illustrative. Native window behaviour is not demonstrated here.
 
 | Advanced Crafting | Saved crafts |
 |:---:|:---:|
@@ -119,6 +124,10 @@ Rendered by the actual Vue frontend of LazyPoe2 0.3.62, with a simulated backend
 | Theme and window options | Map check |
 |:---:|:---:|
 | ![Theme selector and startup options](docs/options-glass.png) | ![Waystone modifier rules](docs/map-glass.png) |
+
+| Map check: a waystone's own stats, marked by their value (off by default) |
+|:---:|
+| ![Map check of a sample waystone: no revives left in red as brick, pack size and item rarity in yellow as good, then its marked modifiers](docs/map-stats-glass.png) |
 
 | Language menu: four languages are in beta | A language in beta: the warning, and where to report a mistake |
 |:---:|:---:|
@@ -237,7 +246,7 @@ The main window’s **What LazyPoe2 does** and **Detailed help** explain each wo
 
 Wealth’s stash layouts and recognition data derive from [greesyB/Exiled-Exchange-2-stashvalue](https://github.com/greesyB/Exiled-Exchange-2-stashvalue); see [reader details and attribution](src/wealth/README.md).
 
-The good and best limits of a waystone's stats come from an idea and code by Crystilac, and so does the columns beside the Runeshape and Well of Souls windows.
+The good and best limits of a waystone's stats come from an idea and code by Crystilac, and so do the columns beside the Runeshape and Well of Souls windows.
 
 The Expedition tiers (island rumours, Remnant runes, Sagas) come from [ConquestCapped's Expedition tier list](https://conquestcapped.com/guides/path-of-exile-2/expedition-tier-list/); the descriptions are in our own words, the names and zones checked with the game's files.
 

@@ -1,5 +1,5 @@
 # Changelog
-## Unreleased
+## 0.3.63
 
 **Price check: the results beside the filters, no longer under them**
 
@@ -11,7 +11,7 @@
 - A pinned window keeps its place and width: its prices stay under the filters, unless it was pinned with both columns. Dropped past the edge of the screen, that one comes back too. The window moves aside to leave another pinned one uncovered, when moving left or right is enough.
 - Neither the wider window nor its move is saved as your size or your position. **Options → Overlay → One column** keeps everything in one column.
 - Small text: "Search prices" no longer moves up a few pixels when the prices come. The window opened a little too tall after another check.
-- The column can cover the inventory. Not tried in the game itself yet.
+- The column can cover the inventory.
 
 **Fixed: a pinned overlay was replaced by the next check**
 
@@ -43,7 +43,7 @@
 - A gem's **See the price** button is in the column, and what sellers ask is shown in its place, marked as asked: it never passes for a poe.ninja price nor for the best one. The column doesn't move or grow while it answers.
 - When the game ends close to the window, the column is smaller, or goes before the rewards: it never covers them.
 - The list is read a second time to check the first read, and twice more only when the two differ. That adds 0.02 to 0.06 s on saved pictures of the window, up to 0.8 s in 4K when they differ, and nothing on any other page.
-- Checked on saved pictures of the window at 1440p and 4K; at 1080p, only on pictures made smaller. Not tried in the game itself yet.
+- Checked on saved pictures of the window at 1440p and 4K; at 1080p, only on pictures made smaller. Tried in the game itself.
 
 **Well of Souls: the tiers in a column beside the window** (idea and first code by Crystilac)
 
