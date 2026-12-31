@@ -3,12 +3,15 @@
 
 **Price check: the results beside the filters, no longer under them**
 
-- After a search, the prices open in a second column of the same window: at the right of the filters when the game has the room, else at their left. The filters don't move, the text keeps its size, and each column scrolls on its own. Before the first answer, the window keeps its width.
+- After a search, the prices open in a second column of the same window: always at the right of the filters. The text keeps its size, and each column scrolls on its own. Before the first answer, the window keeps its width.
+- At the edge of the screen, with no other display after it, the whole window moves left, just enough for both columns to be visible. It opens there at once, so that the filters don't move when the prices come. Dragged too far right, it comes back when you release the mouse. Back to the mods, it returns to where you had it.
+- With another display at the right, the column goes on over it. Not when that display has another scale in Windows, or doesn't cover the window's whole height: the window then moves left as at the edge.
 - Everything about the results goes there: listings, sort orders, comparison, errors, the saved login's message.
-- Without room on either side (1080p with large text…), the prices stay under the filters and the view goes down to them by itself, unless you clicked, typed or scrolled meanwhile.
-- A pinned window keeps its place and width: its prices stay under the filters, unless it was pinned with both columns. The column never opens over another pinned window.
-- The wider window is never saved as your size nor as your position. **Options → Overlay → One column** keeps everything in one column.
-- At the right, the column can cover the inventory. Not tried in the game itself yet.
+- When the game is too narrow for both columns (large text…), the prices stay under the filters and the view goes down to them by itself, unless you clicked, typed or scrolled meanwhile.
+- A pinned window keeps its place and width: its prices stay under the filters, unless it was pinned with both columns. Dropped past the edge of the screen, that one comes back too. The window moves aside to leave another pinned one uncovered, when moving left or right is enough.
+- Neither the wider window nor its move is saved as your size or your position. **Options → Overlay → One column** keeps everything in one column.
+- Small text: "Search prices" no longer moves up a few pixels when the prices come. The window opened a little too tall after another check.
+- The column can cover the inventory. Not tried in the game itself yet.
 
 **Fixed: a pinned overlay was replaced by the next check**
 

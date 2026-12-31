@@ -352,7 +352,7 @@ pub fn run() {
             overlay::show_overlay,
             overlay::hide_overlay,
             overlay::overlay_room,
-            overlay::overlay_side,
+            overlay::prices_in_sight,
             overlay::cursor_at,
             overlay::set_overlay_pinned,
             overlay::remember_overlay_position,

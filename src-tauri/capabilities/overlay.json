@@ -55,7 +55,7 @@
     "allow-keep-screen-list",
     "allow-update-screen-list",
     "allow-overlay-room",
-    "allow-overlay-side",
+    "allow-prices-in-sight",
     "allow-cursor-at",
     "allow-fit-overlay-height",
     "allow-overlay-keyboard",

@@ -235,7 +235,7 @@ export const ZH_HANT: Record<string, string> = {
   "Minimum values": "最低數值",
   "{percent}% of the item's": "物品的 {percent}%",
   "Changes every minimum at once, except values under 10, a waystone's tier, sockets, quality and those you set yourself. Press Search prices to apply.": "一次調整所有最低數值，但小於 10 的數值、換界石階級、插槽、品質及您自行設定的數值除外。按「搜尋價格」套用。",
-  "The results open beside the filters, at the right or else at the left, when the game has the room: each side scrolls on its own. Without room, in a pinned window, or with one column chosen in Options → Overlay, they stay under the filters and the view goes down to them.": "遊戲畫面有空間時，結果會在篩選條件旁開啟（右側，否則左側），兩側可各自捲動。若沒有空間、視窗已釘選，或在選項 → 疊加視窗選擇了單欄，結果會留在篩選條件下方，畫面會自動捲到該處。",
+  "The results open at the right of the filters, and each side scrolls on its own. At the edge of the screen, with no other display after it, the window moves left just enough to show them, and goes back once they are closed. When the game is too narrow for both, in a pinned window, or with one column chosen in Options → Overlay, they stay under the filters and the view goes down to them.": "結果會在篩選條件右側開啟，兩側可各自捲動。若已到螢幕邊緣且旁邊沒有其他螢幕，視窗會向左移動到剛好能顯示結果的位置，關閉結果後再回到原處。若遊戲畫面太窄放不下兩欄、視窗已釘選，或在選項 → 疊加視窗選擇了單欄，結果會留在篩選條件下方，畫面會自動捲到該處。",
   "Drag Minimum values, under Similar and Exact, to lower or raise every minimum at once, from 50 to 100% of the item's values. Values under 10 and those you set yourself stay. It is for this item only: the next one starts from Options → Price check.": "拖曳「相似」與「完全相同」下方的「最低數值」，即可一次調低或調高所有最低數值，範圍為物品數值的 50% 到 100%。小於 10 的數值與您自行設定的數值不變。僅適用於這件物品：下一件會從「選項 → 查價」的設定開始。",
   "Search prices": "搜尋價格",
   "Trade site": "交易網站",
