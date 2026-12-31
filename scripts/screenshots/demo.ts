@@ -540,6 +540,11 @@ mockIPC(
         return stashPixels;
       case "show_labels":
         return emit("labels", args);
+      // Its options are read once here; the column goes where the window usually ends.
+      case "well_options": {
+        const { left, top, right, bottom, height } = (args as { options: Record<"left" | "top" | "right" | "bottom" | "height", number> }).options;
+        return { reads: [], area: [left, top, right, bottom], side: right + Math.round(height / 2) };
+      }
       case "overlay_room":
         return { width: Number(params.get("maxw") ?? 4000), height: Number(params.get("maxh") ?? 4000) };
       case "take_pending_crash":

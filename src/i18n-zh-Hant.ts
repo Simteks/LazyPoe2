@@ -525,6 +525,7 @@ export const ZH_HANT: Record<string, string> = {
   "not offered: weight 0 in the game's data": "不會出現：遊戲資料中的權重為 0",
   "Heart of the Well, at the Well of Souls: a window shows where each value falls in its range, as its modifiers have no tiers. Its button opens the whole list, prefixes and suffixes; pin the window to keep it while you play. Press {key} again to update the options.": "靈魂之井的水井之心：其詞綴沒有階層，因此視窗會顯示每個數值在範圍中的位置。按鈕會開啟完整清單（前綴與後綴）；釘選視窗即可在遊玩時保留。再次按 {key} 可更新選項。",
   "Tiers for: {item}": "階層對象：{item}",
+  "Tiers": "階層",
   "Item not recognised. Hover it and press {check}, then press {read} again.":
     "無法辨識物品。請將游標移到物品上並按 {check}，再按一次 {read}。",
   "Item not recognised. Set a Mod check key in Options → Shortcuts, then use it on the item.":

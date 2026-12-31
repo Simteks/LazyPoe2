@@ -4,7 +4,7 @@
 // click or scroll, after a while, or when the game is left; the screen is not read again meanwhile.
 // A gem without a quote has a button: labels.rs keeps the click made on it from the game and tells it
 // here (this window never gets the mouse), and that one gem is searched on the trade site.
-// The Runeshape window's prices are in one panel past its edge instead: PriceColumn.vue.
+// The Runeshape window's prices and the Well of Souls' tiers are in one panel past its edge instead: LabelColumn.vue.
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, type ComponentPublicInstance } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -15,7 +15,7 @@ import { currencyName } from "../item/listing";
 import { applyLanguage, language, t } from "../i18n";
 import { PRICE_UNITS, valueLabel } from "../prices";
 import { glassOf } from "../see-through";
-import PriceColumn, { type Column } from "../components/PriceColumn.vue";
+import LabelColumn, { type Column } from "../components/LabelColumn.vue";
 
 interface Label {
   x: number;
@@ -34,6 +34,8 @@ interface Label {
   gem?: GemAsk | null;
   /** The currency's picture, after the price. */
   icon?: string;
+  /** Smaller, under the text. */
+  detail?: string;
 }
 const settings = ref<Settings | null>(null);
 const labels = ref<Label[]>([]);
@@ -179,7 +181,7 @@ onUnmounted(() => {
 
 <template>
   <div class="layer" :class="{ away }">
-    <PriceColumn v-if="column" :column :rows="shown" :hovered :keep :glass :colors @placed="placeButtons" />
+    <LabelColumn v-if="column" :column :rows="shown" :hovered :keep :glass :colors @placed="placeButtons" />
     <template v-else>
     <span
       v-for="{ label: l, id, gem } in shown"

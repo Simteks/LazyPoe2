@@ -31,10 +31,11 @@ import { readCurrency } from "../wealth/reader";
 import { shortPrice, stashLabels, type Stash } from "../wealth/stash-labels";
 import { knownGem, type GemAsk } from "../item/gem-asking-price";
 import { gemReward, noteAnchor, rewardRows, unpricedRewards, type ScreenLine } from "../item/screen-read";
-import { inTooltip, wellNotes } from "../item/screen-base";
+import { onWellScreen, wellNotes } from "../item/screen-base";
 import { hasModPool, readTiers, screenItem, type TierMatch } from "../item/screen-families";
+import { besideOptions, offered, wellOptions, wellTiers, type WellRead } from "../item/well-options";
 import { matchPriced } from "../item/screen-language";
-import { screenMessage } from "../screen-message";
+import { columnHeader, screenMessage } from "../screen-message";
 import MarketView from "../components/MarketView.vue";
 import { exchangeUrl, marketName } from "../item/market";
 import type { ParsedItem } from "../item/parser";
@@ -888,17 +889,43 @@ async function showPriceLabels(lines: ScreenLine[], again = false, session?: num
 }
 
 /**
+ * The Well of Souls' options: their tiers in a column past the window's edge, level with each option. Nothing goes
+ * over the window, so it can still be read when the OCR fails. False when they aren't the Well's: another list.
+ */
+async function showTierColumn(lines: ScreenLine[], found: TierMatch[], session: number): Promise<boolean> {
+  const options = wellOptions(found);
+  if (!options) return false;
+  const again = await invoke<WellRead | null>("well_options", { session, options }).catch(() => null);
+  if (!again) return false;
+  const { target, options: tiers, row } = wellTiers(tierItem.value, lines, found, again, modData);
+  // One line alone could be anywhere, unless the Well is known to be open.
+  if (tiers.length < 2 && !wellNotes(lines).length && !onWellScreen(lines)) return false;
+  const ranks = tiers.flatMap((m) => m.rank ?? []);
+  const { height } = options;
+  const labels = tiers.map((m) => ({
+    x: again.side, y: Math.round((m.y + m.bottom - height) / 2), height,
+    text: m.rank ? `T${m.rank}${m.of ? `/${m.of}` : ""}${m.family.abyssal ? " ◆" : ""}` : "T?",
+    detail: m.rank && m.roll !== undefined ? t("roll {pct}", { pct: `${Math.round(m.roll * 100)}%` }) : "",
+    muted: !m.rank,
+    best: ranks.length > 1 && m.rank === Math.min(...ranks),
+  }));
+  const column = { x: again.side, left: options.left, row, size: Math.round(height * 1.12), ...columnHeader(target, tiers, settings.value) };
+  // Refused (the page was touched meanwhile): nothing else is shown in its place.
+  await invoke("show_labels", { session, labels, names: tiers.map((m) => m.text), column }).catch(() => {});
+  return true;
+}
+
+/**
  * Modifiers read on screen (the Well of Souls' options): "T2/5" beside each, over the game, for
  * the item on screen, named above them. "T?" and what to do when the item isn't known and the
  * tier depends on it. False when no modifier was recognised.
  */
 async function showTierLabels(lines: ScreenLine[], session?: number): Promise<boolean> {
-  // The item's tooltip may be on screen too: only the lines under its "Well of Souls" note.
-  const notes = wellNotes(lines);
-  const top = Math.min(...notes.map((n) => n.y));
   const { target, matches } = readTiers(tierItem.value, lines, modData);
-  const found = matches.filter((m) => (m.rank || m.unsure) && (!notes.length || (m.y > top && !notes.some((n) => inTooltip(m, n)))));
+  // The item's tooltip may be on screen too: only the lines under its "Well of Souls" note.
+  const found = offered(matches, lines);
   if (!found.length) return false;
+  if (session !== undefined && (await showTierColumn(lines, found, session))) return true;
   const ranks = found.flatMap((m) => m.rank ?? []);
   const labels: { x: number; y: number; height: number; text: string; muted: boolean; live?: boolean; best?: boolean }[] = found.map((m) => ({
     x: m.x + m.width,
@@ -925,14 +952,6 @@ async function showTierLabels(lines: ScreenLine[], session?: number): Promise<bo
     // A rejected label session must never fall back to reopening the OCR panel.
     return true;
   }
-}
-
-/** What the Well of Souls takes across the screen, from its options: its frame is as wide whatever they say. */
-function besideOptions(matches: TierMatch[]): [number, number] {
-  const height = Math.max(...matches.map((m) => m.height));
-  const left = Math.min(...matches.map((m) => m.x)), right = Math.max(...matches.map((m) => m.x + m.width));
-  const middle = (left + right) / 2, half = Math.max((right - left) / 2 + 4 * height, 20 * height);
-  return [Math.round(middle - half), Math.round(middle + half)];
 }
 
 /** The panel of a screen read, instead of what this window showed. */

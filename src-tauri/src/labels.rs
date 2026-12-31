@@ -173,6 +173,9 @@ pub struct Label {
     /// The currency's picture, after the price; empty: none.
     #[serde(default)]
     pub icon: String,
+    /// Smaller, under the text; empty: none.
+    #[serde(default)]
+    pub detail: String,
 }
 
 /// The gem a label can ask the trade site about.
@@ -184,8 +187,9 @@ pub struct Gem {
     pub league: String,
 }
 
-/// The panel the prices are written in, past the edge of the game's window: one line for each label.
+/// The panel the labels are written in, past the edge of the game's window: one line for each label.
 #[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Column {
     /// Its left side, in screen pixels.
     pub x: i32,
@@ -193,9 +197,14 @@ pub struct Column {
     pub left: i32,
     /// From one line to the next.
     pub row: i32,
-    /// What it says above the prices.
+    /// The height of its letters; 0: from the space between two lines.
+    #[serde(default)]
+    pub size: i32,
+    /// What it says above the lines. The tag is beside the title, or the note when `tag_below`; empty: none.
     pub title: String,
     pub tag: String,
+    #[serde(default)]
+    pub tag_below: bool,
     pub note: String,
 }
 

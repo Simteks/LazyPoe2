@@ -529,6 +529,7 @@ export const KO: Record<string, string> = {
   "not offered: weight 0 in the game's data": "제공되지 않음: 게임 데이터의 가중치 0",
   "Heart of the Well, at the Well of Souls: a window shows where each value falls in its range, as its modifiers have no tiers. Its button opens the whole list, prefixes and suffixes; pin the window to keep it while you play. Press {key} again to update the options.": "영혼의 우물에서 우물의 심장: 이 아이템의 속성에는 등급이 없으므로 각 수치가 범위의 어디에 있는지 창에 표시됩니다. 버튼을 누르면 접두어와 접미어 전체 목록이 열립니다. 게임하는 동안 유지하려면 창을 고정하세요. 선택지를 갱신하려면 {key} 키를 다시 누르세요.",
   "Tiers for: {item}": "등급 기준 아이템: {item}",
+  "Tiers": "등급",
   "Item not recognised. Hover it and press {check}, then press {read} again.":
     "아이템을 인식하지 못했습니다. 아이템에 마우스를 올리고 {check} 키를 누른 다음 {read} 키를 다시 누르세요.",
   "Item not recognised. Set a Mod check key in Options → Shortcuts, then use it on the item.":

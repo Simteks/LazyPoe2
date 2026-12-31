@@ -546,6 +546,7 @@ export const RU: Record<string, string> = {
   "not offered: weight 0 in the game's data": "не предлагается: вес 0 в данных игры",
   "Heart of the Well, at the Well of Souls: a window shows where each value falls in its range, as its modifiers have no tiers. Its button opens the whole list, prefixes and suffixes; pin the window to keep it while you play. Press {key} again to update the options.": "Сердце Колодца у Колодца душ: окно показывает место каждого значения в его диапазоне, потому что у свойств этого предмета нет тиров. Кнопка открывает полный список, префиксы и суффиксы; закрепите окно, чтобы оно оставалось во время игры. Нажмите {key} ещё раз, чтобы обновить варианты.",
   "Tiers for: {item}": "Тиры для: {item}",
+  "Tiers": "Тиры",
   "Item not recognised. Hover it and press {check}, then press {read} again.":
     "Предмет не распознан. Наведите на него курсор и нажмите {check}, затем снова {read}.",
   "Item not recognised. Set a Mod check key in Options → Shortcuts, then use it on the item.":

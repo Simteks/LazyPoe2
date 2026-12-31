@@ -489,6 +489,7 @@ export const ES: Record<string, string> = {
   "not offered: weight 0 in the game's data": "no se ofrece: peso 0 en los datos del juego",
   "Heart of the Well, at the Well of Souls: a window shows where each value falls in its range, as its modifiers have no tiers. Its button opens the whole list, prefixes and suffixes; pin the window to keep it while you play. Press {key} again to update the options.": "Corazón del pozo, en el Pozo de las almas: una ventana muestra en qué punto de su intervalo está cada valor, porque sus modificadores no tienen grados. Su botón abre la lista completa, prefijos y sufijos; fije la ventana para conservarla mientras juega. Pulse {key} otra vez para actualizar las opciones.",
   "Tiers for: {item}": "Grados para: {item}",
+  "Tiers": "Grados",
   "Item not recognised. Hover it and press {check}, then press {read} again.": "Objeto no reconocido. Pase el cursor sobre él y pulse {check}; después pulse {read} otra vez.",
   "Item not recognised. Set a Mod check key in Options → Shortcuts, then use it on the item.": "Objeto no reconocido. Elija una tecla para Revisión de mods en Opciones → Atajos y úsela sobre el objeto.",
   "The tier depends on the item.": "El grado depende del objeto.",

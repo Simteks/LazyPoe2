@@ -1,5 +1,6 @@
 mod alt_marks;
 mod backup;
+mod beside;
 mod chat_command;
 mod crash;
 mod expedition;
@@ -31,6 +32,7 @@ mod tooltip;
 mod tray;
 mod win;
 mod wealth;
+mod well;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
@@ -286,6 +288,9 @@ fn screen_read(app: &AppHandle) {
             let lines = ocr::read_both(&image, "en", scale, (game.left, game.top))?;
             let rumours = expedition::rumours(&image, &lines, (game.left, game.top));
             let runeshape = if rumours.is_none() { runeshape::table(&image, &lines, (game.left, game.top)) } else { None };
+            if rumours.is_none() && runeshape.is_none() {
+                well::keep(session, image, (game.left, game.top));
+            }
             Ok((lines, rumours, runeshape))
         });
         drop(busy);
@@ -305,6 +310,8 @@ fn screen_read(app: &AppHandle) {
         if labels::session_current(session) && win::is_game_focused() && settings::current(&app).screen_read {
             let _ = app.emit("screen-read", event);
         }
+        std::thread::sleep(well::KEPT_FOR);
+        well::forget(session);
     });
 }
 
@@ -339,6 +346,7 @@ pub fn run() {
             note_overlay::edit_note,
             wealth::wealth_capture,
             wealth::screen_read_stash,
+            well::well_options,
             played::played_answers,
             played::send_played,
             overlay::show_overlay,

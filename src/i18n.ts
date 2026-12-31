@@ -954,6 +954,7 @@ const FR: Record<string, string> = {
   "not offered: weight 0 in the game's data": "non proposé : poids 0 dans les données du jeu",
   "Heart of the Well, at the Well of Souls: a window shows where each value falls in its range, as its modifiers have no tiers. Its button opens the whole list, prefixes and suffixes; pin the window to keep it while you play. Press {key} again to update the options.": "Le Cœur du Puits, au Puits des âmes : une fenêtre montre où se situe chaque valeur dans sa plage, car ses modificateurs n'ont pas de tiers. Son bouton ouvre la liste complète, préfixes et suffixes ; épinglez la fenêtre pour la garder pendant que vous jouez. Appuyez de nouveau sur {key} pour mettre à jour les choix.",
   "Tiers for: {item}": "Tiers pour : {item}",
+  "Tiers": "Tiers",
   "Item not recognised. Hover it and press {check}, then press {read} again.": "Objet non reconnu. Survolez-le et appuyez sur {check}, puis de nouveau sur {read}.",
   "Item not recognised. Set a Mod check key in Options → Shortcuts, then use it on the item.": "Objet non reconnu. Choisissez une touche pour Analyse des mods dans Options → Raccourcis, puis utilisez-la sur l'objet.",
   "The tier depends on the item.": "Le tier dépend de l'objet.",

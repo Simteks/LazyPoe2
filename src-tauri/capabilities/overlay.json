@@ -63,6 +63,7 @@
     "allow-open-options",
     "allow-open-help",
     "allow-screen-read-stash",
+    "allow-well-options",
     "allow-show-tooltip-early",
     "allow-show-tooltip-marks",
     "allow-show-labels",

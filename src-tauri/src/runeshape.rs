@@ -6,6 +6,7 @@
 
 use serde::Serialize;
 
+use crate::beside::on_screen;
 use crate::ocr::{self, Image, Line, Size};
 use crate::tooltip;
 
@@ -169,12 +170,6 @@ fn agree(reads: &[Vec<Line>]) -> bool {
     !reads[0].is_empty() && reads[1..].iter().all(|read| said(read) == said(&reads[0]))
 }
 
-/// A line of a part read at another size, back in screen pixels.
-fn on_screen(line: Line, scale: f32, (x, y): (i32, i32)) -> Line {
-    let at = |n: i32| (n as f32 * scale).round() as i32;
-    Line { x: x + at(line.x), y: y + at(line.y), width: at(line.width), height: at(line.height), ..line }
-}
-
 /// The lines of each read that are rewards, put on the same rows. A read may cut one in several parts: put
 /// together again.
 fn rewards(reads: Vec<Vec<Line>>, place: &Place) -> Vec<Vec<Line>> {
@@ -326,12 +321,6 @@ mod tests {
         assert_eq!(reads[0].len(), 5);
         let texts: Vec<(&str, i32)> = reads[1].iter().map(|l| (l.text.as_str(), l.y)).collect();
         assert_eq!(texts, [("3x Exalted Orb", 660), ("Verisium Pil", 848)]);
-    }
-
-    #[test]
-    fn a_part_read_smaller_goes_back_to_its_place() {
-        let back = on_screen(line("Verisium Pile", 100, 40, 150, 20), 1.5, (300, 200));
-        assert_eq!((back.x, back.y, back.width, back.height), (450, 260, 225, 30));
     }
 
     #[test]
