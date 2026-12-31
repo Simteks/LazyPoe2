@@ -52,7 +52,7 @@ async function open(text: string, more: object = {}) {
   return text_;
 }
 const PRICE = "35.7 ex · 0.096 div";
-const UNTICK = "Untick or lower one above";
+const UNTICK = "Untick or lower one,";
 
 it("shows poe.ninja's price and league when the trade site has none, and sends nothing for it", async () => {
   const text = await open(LINEAGE);
