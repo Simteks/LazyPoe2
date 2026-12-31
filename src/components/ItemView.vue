@@ -1133,7 +1133,7 @@ p.grades { gap: 0.1em 0.8em; font-weight: 700; font-size: 0.93em; }
 .qp-head { margin: 0; color: var(--muted); }
 .qp-row { display: grid; grid-template-columns: minmax(7em, auto) minmax(4em, 1fr) auto; gap: 0.5em; align-items: center; }
 .qp-label { color: var(--text2); }
-.qp-bar { height: 0.55em; border-radius: 0.3em; background: rgba(128, 128, 128, 0.3); overflow: hidden; }
+.qp-bar { height: 0.55em; border-radius: 0.3em; background: var(--line); overflow: hidden; }
 .qp-fill { display: block; height: 100%; background: var(--accent); }
 .qp-num { color: var(--text2); font-variant-numeric: tabular-nums; }
 .qp-num b { color: var(--text); }
