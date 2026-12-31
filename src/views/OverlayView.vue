@@ -111,7 +111,9 @@ watch(() => settings.value?.textColors, applyTextColors, { immediate: true, deep
 const glass = computed(() => glassOf(settings.value?.overlay.opacity));
 watch(glass, (value) => document.documentElement.style.setProperty("--glass", String(value)), { immediate: true });
 const seeThrough = computed(() => glass.value < 1);
-useHiddenBeneath(panel, seeThrough);
+// Stained slate's header fades into the stone: nothing covers what scrolls under it, solid or not.
+const fadedHead = computed(() => settings.value?.theme === "stained-slate");
+useHiddenBeneath(panel, computed(() => seeThrough.value || fadedHead.value), fadedHead);
 watch(() => settings.value?.overlay.strikeRemoved, applyStrikeRemoved, { immediate: true });
 const columns = ref(1);
 const pinned = ref(false);

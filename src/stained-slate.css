@@ -32,6 +32,15 @@
   }
   .panel .item-head::after { inset: calc(3px - 0.4em) calc(3px - 0.4em) 0 auto; }
 
+  /* So does the colour of the header, whatever gives it: towards the bottom, with no line where it ends. What
+     scrolls under it is cut off there (hidden-beneath.ts), so no slab has to cover it. */
+  :is(.item-head, .titlebar) { background: none; }
+  :is(.item-head, .titlebar)::before { content: ""; position: absolute; z-index: -2; pointer-events: none; inset: 0; border-radius: inherit; }
+  :is(.item-head, .titlebar)::before, .panel .item-head::before, .panel.see-through .item-head::before {
+    background: var(--head-shade);
+    -webkit-mask: linear-gradient(#000 34%, #000c 55%, #0006 78%, #0002 92%, #0000);
+  }
+
   [data-role] { --tab-wash: var(--role); }
   /* Once it matters, its glass is lit. */
   .glass-row.lit { --lit-plate: linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 0%) 55%), var(--lit); }
