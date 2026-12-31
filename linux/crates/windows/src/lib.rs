@@ -25,6 +25,10 @@ pub mod Win32 {
         }
     }
     pub mod Security {
+        pub use crate::win32::security::{
+            GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, PSID, SID_AND_ATTRIBUTES,
+            TOKEN_ACCESS_MASK, TOKEN_INFORMATION_CLASS, TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TokenIntegrityLevel,
+        };
         pub mod Cryptography {
             pub use crate::win32::cryptography::*;
         }
@@ -43,6 +47,11 @@ pub mod Win32 {
         }
         pub mod SystemInformation {
             pub use crate::win32::system::GetLocalTime;
+        }
+        pub mod Threading {
+            pub use crate::win32::security::{
+                OpenProcess, OpenProcessToken, PROCESS_ACCESS_RIGHTS, PROCESS_QUERY_LIMITED_INFORMATION,
+            };
         }
     }
     pub mod UI {

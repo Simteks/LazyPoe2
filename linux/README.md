@@ -161,6 +161,8 @@ log, on the lines with `[linux]`.
 - The colours on the game's tooltip while Alt is held need a desktop that draws see-through windows
   (a compositing manager, on X11), and in KDE mode the input devices too (above). KDE mode takes its
   screenshot with Spectacle, so they come later than on Windows.
+- The button of a gem's price beside the Runeshape list: the game gets the click too, since neither X11 nor
+  Wayland lets a left click be kept from it. KDE mode needs the input devices for it (above).
 - The colours on the tooltip work in English, French and Spanish: the text recognition here isn't used for
   Russian, Korean or Chinese.
 - Wealth needs a game from 1080 to 2880 pixels high, after the screen's scaling.
