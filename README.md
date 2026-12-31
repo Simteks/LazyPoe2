@@ -94,11 +94,19 @@ Rendered by the actual Vue frontend of LazyPoe2 0.3.62, with a simulated backend
 
 | Item and crafting | Price check |
 |:---:|:---:|
-| ![Item tiers and crafting choices](docs/item-glass.png) | ![Editable trade search with sample listings](docs/price-glass.png) |
+| ![Item tiers and crafting choices](docs/item-glass.png) | ![Editable trade search, with sample listings in a second column beside the filters](docs/price-glass.png) |
 
 | Mod check of a unique: the skill it grants and its runes, with their names |
 |:---:|
 | ![Mod check of the unique body armour Cospri's Will: the granted skill Withering Presence, the effects of its two runes with each rune's name, then its unique modifiers](docs/mod-check-lines-glass.png) |
+
+| Alt + B on the Runeshape tome: the price of each reward beside the window (illustration, sample prices) |
+|:---:|
+| ![Illustration with a drawn window: two rewards of the Runeshape tome, three Perfect Orbs of Transmutation and The Runefather's Alloy, with their sample prices level with them in a column past the window's frame, the best one with a star](docs/runeshape-column-slate.png) |
+
+| Alt + B at the Well of Souls: each option's tier and roll beside the window (illustration) |
+|:---:|
+| ![Illustration with a drawn window: three options of the Well of Souls, with the tier and the roll of each level with it in a column past the window, for a sample Diamond](docs/well-column-slate.png) |
 
 | Alt + B on Heart of the Well: where each option falls in its range, and the whole list |
 |:---:|
